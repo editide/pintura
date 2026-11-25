@@ -375,6 +375,12 @@ if (book) {
   slideArea.addEventListener('pointerover', preloadBook);
   document.getElementById('trace-hint-close').addEventListener('click', endHint);
   slideArea.addEventListener('pointerdown', startPress);
+  // Firefox selects a table cell on a Ctrl-press, and the click would take that selection for the reader's own.
+  slideArea.addEventListener('mousedown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && traceAt(event.target)) {
+      event.preventDefault();
+    }
+  });
   slideArea.addEventListener('pointermove', movePress);
   slideArea.addEventListener('pointerup', endPress);
   slideArea.addEventListener('pointercancel', endPress);

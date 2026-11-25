@@ -182,6 +182,12 @@ function isOpen(shape) {
   return shape === 'brace' || shape === 'bracket';
 }
 
+// A shape with nothing inside it to see, which a click passes through except on its outline, as in PowerPoint.
+function isHollow(item) {
+  const words = (item.text?.paragraphs ?? []).some((paragraph) => paragraph.runs.some((run) => run.text.trim()));
+  return (isOpen(item.shape) || !item.fill) && !words;
+}
+
 // Arrowheads as SVG markers in a 10 × 10 box, drawn three line-widths long as PowerPoint's medium size is. The anchor
 // sits on the line's end, and the shaft stops short of a pointed tip, which is narrower than the line near its end.
 const MARKERS = {
@@ -203,5 +209,5 @@ function dashArray(dash, width) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { shapePath, shapeCommands, isOpen, MARKERS, dashArray, clamp, arcPath };
+  module.exports = { shapePath, shapeCommands, isOpen, isHollow, MARKERS, dashArray, clamp, arcPath };
 }

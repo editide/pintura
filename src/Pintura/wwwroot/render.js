@@ -236,7 +236,8 @@ function flipped(item, svg, width, height) {
 }
 
 function renderShape(item, parent) {
-  const node = element('div', 'item shape', parent);
+  const hollow = isHollow(item);
+  const node = element('div', `item shape${hollow ? ' hollow' : ''}`, parent);
   place(node, item.frame);
   transform(item, node);
   shade(item, node);
@@ -258,6 +259,10 @@ function renderShape(item, parent) {
       'stroke-linejoin': 'round',
       ...strokeAttributes(item.stroke, opacity)
     }, group);
+    if (hollow) {
+      svgElement('path', { class: 'hit', d, fill: 'none', stroke: 'transparent',
+        'stroke-width': Math.max(8, (item.stroke?.width ?? 0) + 6) }, group);
+    }
   };
   node.draw(item.frame[3]);
   if (item.text) {

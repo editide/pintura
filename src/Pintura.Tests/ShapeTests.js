@@ -2,8 +2,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const test = require('node:test');
 
-const { shapeCommands, shapePath, isOpen, dashArray, arcPath } = require(path.join(__dirname, '..', 'Pintura', 'wwwroot',
-  'shapes.js'));
+const { shapeCommands, shapePath, isOpen, isHollow, dashArray, arcPath } = require(path.join(__dirname, '..', 'Pintura',
+  'wwwroot', 'shapes.js'));
 
 function points(commands) {
   return commands.filter(([command]) => command !== 'Z').map(([, ...coordinates]) => coordinates.slice(-2));
@@ -128,4 +128,19 @@ test('an arc pulls back an end by a length along its curve, where an arrowhead t
 
   // Assert
   assert.equal(path, 'M100 0 A100 100 0 0 1 170.711 29.289');
+});
+
+test('an unfilled shape with no words is hollow, so a click inside it reaches what lies beneath', () => {
+  // Arrange
+  const blank = { paragraphs: [{ runs: [{ text: '' }] }, { runs: [{ text: ' \n' }] }] };
+  const worded = { paragraphs: [{ runs: [{ text: 'GTA VI' }] }] };
+
+  // Act
+  const outline = isHollow({ shape: 'rectangle', stroke: { width: 1 }, text: blank });
+  const filled = isHollow({ shape: 'rectangle', fill: '#ffffff', text: blank });
+  const labelled = isHollow({ shape: 'rectangle', text: worded });
+  const brace = isHollow({ shape: 'brace', fill: '#ffffff' });
+
+  // Assert
+  assert.deepEqual([outline, filled, labelled, brace], [true, false, false, true]);
 });
