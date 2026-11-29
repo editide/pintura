@@ -27,6 +27,10 @@ public class CommandLineOptions
   public bool Json { get; private init; }
   /// <summary>Makes <c>--comments</c> or <c>--picks</c> list the resolved ones instead of the open ones.</summary>
   public bool Resolved { get; private init; }
+  /// <summary>Makes <c>--comments</c> include done and skipped threads, not only open ones.</summary>
+  public bool All { get; private init; }
+  /// <summary>Limits <c>--comments --resolved</c> to the last N entries.</summary>
+  public int? Last { get; private init; }
   /// <summary>The comments <c>--resolve</c> resolves.</summary>
   public List<string>? Ids { get; private init; }
   /// <summary>What <c>--diff</c> compares: a revision against the working tree, or <c>a..b</c> for two revisions.
@@ -71,6 +75,8 @@ public class CommandLineOptions
     string? revision = null;
     bool json = false;
     bool resolved = false;
+    bool all = false;
+    int? last = null;
     List<string>? ids = null;
     bool export = false;
     string? documentation = null;
@@ -140,6 +146,17 @@ public class CommandLineOptions
           break;
         case "--resolved":
           resolved = true;
+          break;
+        case "--all":
+          all = true;
+          break;
+        case "--last":
+          Require(arguments, index, 1);
+          if (!int.TryParse(arguments[++index], out int count) || count < 1)
+          {
+            throw new ArgumentException("--last requires a positive number.");
+          }
+          last = count;
           break;
         case "--resolve":
           RequireNoCommand(command, argument);
@@ -280,6 +297,14 @@ public class CommandLineOptions
     {
       throw new ArgumentException("--resolved requires --comments or --picks.");
     }
+    if (all && (command is not HeadlessCommand.Comments || resolved))
+    {
+      throw new ArgumentException("--all requires --comments without --resolved.");
+    }
+    if (last is not null && (command is not HeadlessCommand.Comments || !resolved))
+    {
+      throw new ArgumentException("--last requires --comments --resolved.");
+    }
     if ((command is null or HeadlessCommand.Screenshot or HeadlessCommand.Url or HeadlessCommand.ExportJson or
       HeadlessCommand.ExportHtml or HeadlessCommand.ExportPptx or HeadlessCommand.Resolve) && json)
     {
@@ -309,11 +334,11 @@ public class CommandLineOptions
     {
       throw new ArgumentException("--theme requires --import.");
     }
-    if (slides is not null && (themeOnly || resolved || import is null &&
+    if (slides is not null && (themeOnly || import is null &&
       command is not (HeadlessCommand.ExportPptx or HeadlessCommand.Diff or HeadlessCommand.Check or
         HeadlessCommand.Comments or HeadlessCommand.Outline)))
     {
-      throw new ArgumentException("--slides requires --check, --comments without --resolved, --outline, --diff, " +
+      throw new ArgumentException("--slides requires --check, --comments, --outline, --diff, " +
         "--export <deck.pptx>, or --import without --theme.");
     }
     return new CommandLineOptions
@@ -329,6 +354,8 @@ public class CommandLineOptions
       Revision = revision,
       Json = json,
       Resolved = resolved,
+      All = all,
+      Last = last,
       Ids = ids,
       Export = export,
       Documentation = documentation,
@@ -350,7 +377,7 @@ public class CommandLineOptions
     writer.WriteLine("  --element <slide> <id> [--json]   effective properties and origins");
     writer.WriteLine("  --screenshot <slide>|all|theme [--diff [<rev>]] [--output <png>]   render PNG");
     writer.WriteLine("  --check [--export] [--diff [<rev>|<a>..<b>]] [--slides <list>] [--json]   check deck");
-    writer.WriteLine("  --comments [--resolved|--slides <list>] [--json]   reviewer comments");
+    writer.WriteLine("  --comments [--all|--resolved [--last <n>]] [--slides <list>] [--json]   reviewer comments");
     writer.WriteLine("  --resolve <id>[,<id>...]   archive comments");
     writer.WriteLine("  --picks [--resolved] [--json]   variant picks");
     writer.WriteLine("  --url   running server URL");

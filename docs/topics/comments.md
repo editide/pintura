@@ -7,10 +7,11 @@ Right-click a slide to write one, pinned to the element under the pointer or to 
 
 ```bash
 pintura presentations/q3 --comments
+pintura presentations/q3 --comments --all
 pintura presentations/q3 --comments --json
 ```
 
-`--comments` lists them in slide order, each beside the file and line that writes what it points at, which is the line to change, and `--slides 3-5` only those on the slides it names.
+`--comments` lists open comments in slide order, each beside the file and line that writes what it points at, which is the line to change; `--all` includes comments already marked `done` or `skipped`, and `--slides 3-5` keeps only those on the slides it names.
 Act on each open comment, then mark it in `comments.yaml`: `done:` with what you changed, or `skipped:` with why you didn't.
 Leave the entry: the reviewer checks each marked comment against its pin, then resolves it or answers it with a reply.
 A comment with replies waits on its last one: act on that reply, and mark it `done:` or `skipped:` rather than the comment.
@@ -25,6 +26,7 @@ An empty file means no comments.
 ```bash
 pintura presentations/q3 --resolve k3fq,m7wd
 pintura presentations/q3 --comments --resolved
+pintura presentations/q3 --comments --resolved --slides revenue --last 5
 ```
 
 Resolving a comment moves it, with its whole thread, to the end of `comments-resolved.yaml` beside `comments.yaml`, under a `resolved` key saying who resolved it, when, the commit the deck was at, and how the thread ended:
@@ -38,7 +40,7 @@ Resolving a comment moves it, with its whole thread, to the end of `comments-res
 | `withdrawn` | Resolved while still waiting on an agent. |
 | `removed` | Went with its slide, deleted in the preview. |
 
-`--comments --resolved` lists them in the order they were resolved, each with its outcome.
+`--comments --resolved` lists them in the order they were resolved, each with its outcome; `--slides <list>` filters by slide (including renamed or deleted slide stems) and `--last <n>` keeps only the last `n` resolutions.
 Commit both files with the slides they're about, as Save does: in a repository, `--check` warns of either when git doesn't track it.
 New comments take ids no resolved comment had, so an id names one thread for good.
 

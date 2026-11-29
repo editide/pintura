@@ -48,6 +48,7 @@ public class CommandLineTests
     CommandLineOptions check = CommandLineOptions.Parse(["deck", "--check", "--diff", "--slides", "2"]);
     CommandLineOptions diff = CommandLineOptions.Parse(["deck", "--diff", "main", "--slides", "2"]);
     CommandLineOptions comments = CommandLineOptions.Parse(["deck", "--comments", "--slides", "2"]);
+    CommandLineOptions resolved = CommandLineOptions.Parse(["deck", "--comments", "--resolved", "--slides", "2"]);
 
     // Assert
     export.Slides.ShouldNotBeNull();
@@ -55,11 +56,12 @@ public class CommandLineTests
     check.Slides.ShouldNotBeNull();
     diff.Slides.ShouldNotBeNull();
     comments.Slides.ShouldNotBeNull();
+    resolved.Slides.ShouldNotBeNull();
   }
 
   [Theory]
   [InlineData("deck --list --slides 1")]
-  [InlineData("deck --comments --resolved --slides 1")]
+  [InlineData("deck --picks --resolved --slides 1")]
   [InlineData("deck --screenshot all --slides 1")]
   [InlineData("--import deck.pptx out --theme --slides 1")]
   public void Slides_combine_with_nothing_else(string arguments)
@@ -174,6 +176,12 @@ public class CommandLineTests
   [InlineData("--check --no-open")]
   [InlineData("--docs --no-open")]
   [InlineData("--login --no-open")]
+  [InlineData("deck --list --all")]
+  [InlineData("deck --comments --resolved --all")]
+  [InlineData("deck --comments --last 5")]
+  [InlineData("deck --picks --resolved --last 5")]
+  [InlineData("deck --comments --resolved --last 0")]
+  [InlineData("deck --comments --resolved --last abc")]
   public void Contradictory_or_incomplete_options_are_rejected(string arguments)
   {
     // Act

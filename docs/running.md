@@ -304,8 +304,8 @@ The title is `title`, and a placeholder is its name.
 
 Add `--json` to any of these for the same content as JSON.
 
-`pintura presentations/example --comments` lists reviewers' comments in slide order, each beside the file and line that writes what it points at; `--json` works here too.
-`--comments --slides 3-5` lists only those on the slides it names, `--comments --resolved` lists the resolved ones in the order they were resolved, each with how its thread ended, and `--resolve <id>,<id>` resolves the ones a reviewer names.
+`pintura presentations/example --comments` lists open reviewers' comments in slide order, each beside the file and line that writes what it points at; `--all` includes those already marked `done` or `skipped`, and `--json` works here too.
+`--comments --slides 3-5` lists only those on the slides it names, `--comments --resolved` lists the resolved ones in the order they were resolved (with `--slides <list>` and `--last <n>` to narrow it), and `--resolve <id>,<id>` resolves the ones a reviewer names.
 `--picks` lists the picks waiting on the reviewer, each with its variants and their intents, and `--picks --resolved` the resolved ones, with what was kept and why.
 
 ## Look at the rendered slides

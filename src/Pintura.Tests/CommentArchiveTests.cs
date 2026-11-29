@@ -241,6 +241,70 @@ public class CommentArchiveTests
   }
 
   [Fact]
+  public void Comments_resolved_filters_by_slides_including_deleted_stems_and_by_last()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/comments-resolved.yaml", """
+      - id: a1
+        slide: one
+        at: [0, 0]
+        text: First
+        done: Did first
+        resolved: { by: Ana, date: 2026-10-07 17:00, outcome: accepted }
+
+      - id: b2
+        slide: two
+        at: [0, 0]
+        text: Second
+        resolved: { by: Ana, date: 2026-10-07 17:10, outcome: withdrawn }
+
+      - id: c3
+        slide: deleted-slide
+        at: [0, 0]
+        text: Third
+        resolved: { by: Ana, date: 2026-10-07 17:20, outcome: removed }
+
+      - id: d4
+        slide: two
+        at: [0, 0]
+        text: Fourth
+        done: Did fourth
+        resolved: { by: Ana, date: 2026-10-07 17:30, outcome: accepted }
+      """);
+    string root = deck.Folder.PathTo("deck");
+    var bySlide = new StringWriter();
+    var byDeleted = new StringWriter();
+    var lastTwo = new StringWriter();
+    var slideAndLast = new StringWriter();
+
+    // Act
+    CommentList.WriteResolved(root, false, bySlide, SlideSelection.Parse("2"));
+    CommentList.WriteResolved(root, false, byDeleted, SlideSelection.Parse("deleted-slide"));
+    CommentList.WriteResolved(root, false, lastTwo, last: 2);
+    CommentList.WriteResolved(root, true, slideAndLast, SlideSelection.Parse("two"), last: 1);
+
+    // Assert
+    bySlide.ToString().ShouldContain("b2  two");
+    bySlide.ToString().ShouldContain("d4  two");
+    bySlide.ToString().ShouldNotContain("a1");
+    bySlide.ToString().ShouldContain("2 resolved comments on the slides named: 1 accepted, 1 withdrawn.");
+
+    byDeleted.ToString().ShouldContain("c3  deleted-slide");
+    byDeleted.ToString().ShouldContain("1 resolved comment on the slides named: 1 removed.");
+
+    lastTwo.ToString().ShouldNotContain("a1");
+    lastTwo.ToString().ShouldNotContain("b2");
+    lastTwo.ToString().ShouldContain("c3  deleted-slide");
+    lastTwo.ToString().ShouldContain("d4  two");
+    lastTwo.ToString().ShouldContain("showing last 2 of 4 resolved comments: 2 accepted, 1 withdrawn, 1 removed.");
+
+    JsonElement json = JsonDocument.Parse(slideAndLast.ToString()).RootElement;
+    json.GetArrayLength().ShouldBe(1);
+    json[0].GetProperty("id").GetString().ShouldBe("d4");
+  }
+
+  [Fact]
   [Trait("Needs", "git")]
   public void The_check_warns_when_comments_go_uncommitted_in_a_repository()
   {
@@ -424,14 +488,19 @@ public class CommentArchiveTests
   {
     // Act
     CommandLineOptions resolve = CommandLineOptions.Parse(["deck", "--resolve", "a1,b2"]);
-    CommandLineOptions list = CommandLineOptions.Parse(["deck", "--comments", "--resolved", "--json"]);
+    CommandLineOptions list = CommandLineOptions.Parse(["deck", "--comments", "--resolved", "--slides", "2", "--last",
+      "5", "--json"]);
+    CommandLineOptions all = CommandLineOptions.Parse(["deck", "--comments", "--all"]);
 
     // Assert
     resolve.Command.ShouldBe(HeadlessCommand.Resolve);
     resolve.Ids.ShouldBe(["a1", "b2"]);
     list.Command.ShouldBe(HeadlessCommand.Comments);
     list.Resolved.ShouldBeTrue();
+    list.Slides.ShouldNotBeNull();
+    list.Last.ShouldBe(5);
     list.Json.ShouldBeTrue();
+    all.All.ShouldBeTrue();
     Should.Throw<ArgumentException>(() => CommandLineOptions.Parse(["deck", "--check", "--resolved"]))
       .Message.ShouldBe("--resolved requires --comments or --picks.");
   }

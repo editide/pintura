@@ -62,6 +62,27 @@ public class SlideSelection
       ranges.Any(range => index + 1 >= range.First && index + 1 <= range.Last)).ToList();
   }
 
+  /// <summary>Splits out ids not in the deck that appear in <paramref name="extra"/> (such as renamed or deleted
+  /// slides in an archive), keeping ranges and all other ids in the returned selection.</summary>
+  public (SlideSelection InDeck, HashSet<string> Extra) Split(Func<string, bool> inDeck, IReadOnlySet<string> extra)
+  {
+    var remaining = new SlideSelection();
+    remaining.ranges.AddRange(ranges);
+    var matched = new HashSet<string>(StringComparer.Ordinal);
+    foreach (string id in ids)
+    {
+      if (!inDeck(id) && extra.Contains(id))
+      {
+        matched.Add(id);
+      }
+      else
+      {
+        remaining.ids.Add(id);
+      }
+    }
+    return (remaining, matched);
+  }
+
   private static int? Number(string text)
   {
     return int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int number) && number > 0

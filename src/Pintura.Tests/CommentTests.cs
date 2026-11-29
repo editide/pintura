@@ -485,16 +485,32 @@ public class CommentTests
     deck.Write("deck/comments.yaml", TwoComments + "\n\n- { id: c3, slide: one, element: subtitle, at: [0, 0], " +
       "text: Date it, done: Dated it March 2026 }\n" +
       "- { id: d4, slide: two, element: page, at: [0, 0], text: Drop the number, skipped: The layout sets it }");
-    var output = new StringWriter();
+    var openOnly = new StringWriter();
+    var all = new StringWriter();
 
     // Act
-    int exit = HeadlessRunner.Run(deck.Folder.PathTo("deck"), HeadlessCommand.Comments, null, null, false, output);
+    int exitOpen = HeadlessRunner.Run(deck.Folder.PathTo("deck"), HeadlessCommand.Comments, null, null, false, openOnly);
+    int exitAll = HeadlessRunner.Run(deck.Folder.PathTo("deck"), HeadlessCommand.Comments, null, null, false, all,
+      all: true);
 
     // Assert
-    exit.ShouldBe(0);
+    exitOpen.ShouldBe(0);
+    exitAll.ShouldBe(0);
     string root = Shown(deck.Folder.PathTo("deck"));
     string theme = Shown(deck.Folder.PathTo("theme"));
-    output.ToString().ReplaceLineEndings("\n").ShouldBe($"""
+    openOnly.ToString().ReplaceLineEndings("\n").ShouldBe($"""
+      a1  two/title  {root}/slides/two.yaml:2
+          Daniel, 2026-10-07 13:00: Say what the results are
+
+      b2  two at [480, 300]  {root}/slides/two.yaml:1
+          Daniel, 2026-10-07 13:05: Too empty.
+          Add the chart from the book.
+
+      4 comments in {root}/comments.yaml: 2 open, 1 done, 1 skipped.
+      Act on each open one, then mark it done: with what you changed, or skipped: with why, for the reviewer to resolve; in a thread, mark its last reply.
+
+      """);
+    all.ToString().ReplaceLineEndings("\n").ShouldBe($"""
       c3  one/subtitle  {root}/slides/one.yaml:4  done
           Date it
           done: Dated it March 2026
@@ -514,6 +530,26 @@ public class CommentTests
       Act on each open one, then mark it done: with what you changed, or skipped: with why, for the reviewer to resolve; in a thread, mark its last reply.
 
       """);
+  }
+
+  [Fact]
+  public void Comments_omits_the_action_prompt_when_none_are_open()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/comments.yaml", "- { id: c3, slide: one, element: subtitle, at: [0, 0], " +
+      "text: Date it, done: Dated it March 2026 }\n" +
+      "- { id: d4, slide: two, element: page, at: [0, 0], text: Drop the number, skipped: The layout sets it }");
+    var output = new StringWriter();
+
+    // Act
+    int exit = HeadlessRunner.Run(deck.Folder.PathTo("deck"), HeadlessCommand.Comments, null, null, false, output);
+
+    // Assert
+    exit.ShouldBe(0);
+    string root = Shown(deck.Folder.PathTo("deck"));
+    output.ToString().ReplaceLineEndings("\n")
+      .ShouldBe($"2 comments in {root}/comments.yaml: 0 open, 1 done, 1 skipped.\n");
   }
 
   [Fact]
@@ -568,9 +604,12 @@ public class CommentTests
     var output = new StringWriter();
 
     // Act
-    HeadlessRunner.Run(deck.Folder.PathTo("deck"), HeadlessCommand.Comments, null, null, true, output);
+    var openOnly = new StringWriter();
+    HeadlessRunner.Run(deck.Folder.PathTo("deck"), HeadlessCommand.Comments, null, null, true, openOnly);
+    HeadlessRunner.Run(deck.Folder.PathTo("deck"), HeadlessCommand.Comments, null, null, true, output, all: true);
 
     // Assert
+    JsonDocument.Parse(openOnly.ToString()).RootElement.GetArrayLength().ShouldBe(1);
     JsonElement first = JsonDocument.Parse(output.ToString()).RootElement[0];
     first.GetProperty("id").GetString().ShouldBe("a1");
     first.GetProperty("text").GetString().ShouldBe("Say what the results are");
