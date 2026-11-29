@@ -1,66 +1,47 @@
 # slides
 
-A slide is a file in `slides/` that picks a layout, writes its title and placeholders, and places elements.
+A slide is a file in `slides/` that picks a layout, sets its title and placeholders, and places elements.
 
 ## Keys
 
 | Key | Value |
 | --- | --- |
-| `layout` | A layout's file stem. |
-| `background` | A color, replacing the layout's, such as one matching the edge of a picture that doesn't fill the slide. |
-| `title` | The title's text, or a map overriding the layout: `{ text: …, frame: [x, y, w, h] }`. |
-| `placeholders` | Each placeholder's text, or a map, by the names its layout defines in the theme's `layouts/` files (see `layouts`). |
-| `elements` | Everything else on the slide, back to front, in front of the title and placeholders unless it names them. |
-| `hide` | Ids of the layout's elements this slide leaves out, such as `[page]` for the slide number. |
-| `rejected` | The pick the reviewer kept none of, which left this slide, its first variant, in its place; delete it with the redo (see `picks`). |
+| `layout` | Layout file stem. |
+| `background` | Color overriding the layout's. |
+| `title` | Title text, or map overriding layout: `{ text, frame, … }`. |
+| `placeholders` | Map of placeholder names (defined in layout) to text or override maps (see `layouts`). |
+| `elements` | Elements back to front, drawn in front of title/placeholders unless named here. |
+| `hide` | Layout element ids to omit on this slide (e.g. `[page]`). |
+| `rejected` | Pick id when reviewer chose none; remove when redoing the slide (see `picks`). |
 
-The title and placeholders take one paragraph of plain text, in the layout's style: fields such as `${date}` work, markup doesn't, and a `$` not followed by `{` is literal, as everywhere.
-A newline in it breaks the line, as `title: "Borrowing to\nBuild the AI Cloud"` or a block (`|-`) of two lines.
+Title and placeholders take one paragraph of plain text in the layout's style: `${field}` works, markup does not, `$` without `{` is literal, and `\n` (or `|-`) breaks lines.
 
 ## Elements
 
-The key naming the kind carries its content or its reference.
+The kind key carries the element's content or reference:
 
 | Key | Kind | Value |
 | --- | --- | --- |
-| `text` | text box | Content in the markup (see `text`). |
-| `shape` | shape | A shape's name; may also carry `text` (see `shapes`). |
+| `text` | text box | Text markup (see `text`). |
+| `shape` | shape | Shape name; may also carry `text` (see `shapes`). |
 | `line` | line | `{ from: [x, y], to: [x, y] }` (see `shapes`). |
-| `arc` | arc | `{ from, to }`, angles in degrees (see `shapes`). |
-| `picture` | picture | A media path (see `shapes`). |
-| `chart` | chart | A file stem in `charts/` (see `charts`). |
-| `table` | table | A file stem in `tables/` (see `tables`). |
+| `arc` | arc | `{ from, to }` degrees (see `shapes`). |
+| `picture` | picture | Media path (see `shapes`). |
+| `chart` | chart | File stem in `charts/` (see `charts`). |
+| `table` | table | File stem in `tables/` (see `tables`). |
 
-Every element has an `id`, unique within its slide, which `--check` and `--element` use to name it.
-Every element but a line has a `frame`: `[x, y, w, h]` in points from the top-left corner, or an area's name.
+Every element needs a unique `id` on its slide (used by `--check` and `--element`) and, except lines, a `frame`: `[x, y, w, h]` in points from top-left or an area name.
 
-The title and placeholders draw behind the slide's elements.
-To draw one in front of some of them, name it in `elements` where it belongs, as `- title` or `- number`: elements before the entry sit behind it, and those after it in front.
+Title and placeholders draw behind `elements`; to layer one in front of earlier elements, include `- title` or `- <placeholder>` at that position in `elements`.
 
-```yaml
-title: The compute hall
-elements:
-  - id: hall
-    picture: ../media/hall.png
-    frame: [0, 0, 960, 540]
-    fit: cover
-    decorative: true
-  - title
-```
+- Shared keys: `id`, `frame`, `rotate` (degrees clockwise), `flip` (`horizontal`, `vertical`), `style`, `fill`, `stroke`, `shadow`, `opacity`, `decorative` (`true` excludes from geometry checks; disallowed on charts/tables). Lines, arcs, charts, and tables take no `shadow`.
+- Shape keys: `direction`, `adjust`, `tail` (see `shapes`).
+- Line/arc keys: `start`, `end` (see `shapes`).
+- Text keys: `insets` (`[left, top, right, bottom]`), `fit` (`none`, `grow`, `shrink`), `wrap`, `columns`, and any text property as a one-off (see `styles`).
 
-Shared keys: `id`, `frame`, `rotate` (degrees clockwise), `flip` (`horizontal`, `vertical`), `style`, `fill`, `stroke`, `shadow`, `opacity`, `decorative`.
-Lines, arcs, charts, and tables take no `shadow` (see `shapes`).
-`decorative: true` marks decoration rather than content, such as a watermark or a band bleeding off the slide, and the geometry checks leave it out; charts and tables can't be decorative.
-Shape keys: `direction`, `adjust`, and `tail` (see `shapes`).
-Line and arc keys: `start` and `end` (see `shapes`).
-Text keys: `insets` (`[left, top, right, bottom]`), `fit` (`none`, `grow`, `shrink`), `wrap`, `columns`, and any text property as a one-off, such as `align` or `color` (see `styles`).
-
-Alignment, insets, and fit default to the theme's `text` style, and `shape_text` for text in a shape.
-The title and placeholders take text keys too, `fit` included, from the layout or as a slide's override.
-`fit: none` is the default: text may fill the insets, as in PowerPoint, and text running past the frame is an error in `--check`.
-`grow` makes the box as tall as its text, a shape's outline included, and `shrink` scales the text down until it fits.
-`wrap: false` breaks lines only where the text does, running past the frame if a line is longer; text wraps unless something says otherwise.
-With `fit: grow`, unwrapped text sets the box's width as well, to its longest line, as PowerPoint does: a left-aligned box grows rightward, a right-aligned one leftward, and a centred one about its centre, following the first paragraph's alignment, so a label's box follows its text.
+Defaults come from theme `text` (`shape_text` for shapes); title and placeholders accept text keys including `fit`.
+`fit: none` (default) allows text into insets and errors in `--check` on overflow; `grow` expands height (including shape outline); `shrink` scales text down to fit.
+`wrap: false` breaks only on explicit newlines; with `fit: grow`, width also grows to the longest line (rightward if left-aligned, leftward if right-aligned, centered if centered, following paragraph 1).
 
 ## Example
 
@@ -69,9 +50,9 @@ layout: content
 title: Connectivity revenue nearly tripled in two years
 
 elements:
-  - id: chart
-    chart: revenue-by-segment
-    frame: left
+  - { id: bg, picture: ../media/bg.png, frame: [0, 0, 960, 540], fit: cover, decorative: true }
+  - title
+  - { id: chart, chart: revenue-by-segment, frame: left }
   - id: takeaway
     shape: rounded_rectangle
     adjust: { corner: 8 }
@@ -85,19 +66,15 @@ elements:
       2025 revenue by segment
       - Connectivity: [$11.4B]{.emphasis}
       - Space: $4.1B
-      - AI: $3.2B
-  - id: source
-    text: "Source: Acme S-1/A"
-    style: source
-    frame: [40, 484, 430, 14]
+  - { id: source, text: "Source: Acme S-1/A", style: source, frame: [40, 484, 430, 14] }
 ```
 
 ## Usual mistakes
 
-- Pixels, inches, or percentages: every length is in points.
-- `x`, `y`, `width`, `height`, or `position`: write `frame: [x, y, w, h]`.
-- A frame for a line: lines have `from` and `to` instead.
-- A layout of its own to put a slide's picture behind its title: name the title in the slide's `elements`, after the picture.
-- Text YAML reads as a number or a boolean, such as `2025`, `1.5`, `yes`, or `no`: quote it, `text: "2025"`.
-- Markup in a title: bold, spans, and links aren't allowed there; the layout's style decides how a title looks.
-- Text containing `: ` or starting with `[`, `{`, `*`, or `#`: quote it or use a block scalar (`|`), since YAML reads those characters itself.
+- Using pixels, inches, or `%`: all lengths are points.
+- Writing `x`, `y`, `width`, `height`, or `position`: use `frame: [x, y, w, h]`.
+- Putting `frame` on a line: lines use `from` and `to`.
+- Creating a custom layout just to put a picture behind the title: list `- title` after the picture in `elements`.
+- Unquoted YAML numbers/booleans (`2025`, `1.5`, `yes`, `no`): quote them (`text: "2025"`).
+- Using markup in a title: titles are plain text styled by the layout.
+- Unquoted text with `: ` or starting with `[`, `{`, `*`, or `#`: quote it or use `|`.

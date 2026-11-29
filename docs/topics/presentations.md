@@ -1,34 +1,31 @@
 # presentations
 
-A presentation is a folder holding `presentation.yaml`.
+A presentation is a folder holding `presentation.yaml` (`pintura --new <folder>` creates one with the default theme in `theme/` and a cover slide):
 
 ```text
 q3-board-update/
   presentation.yaml
-  comments.yaml  reviewers' comments, if any; see pintura --docs comments
-  picks.yaml     variants of a slide offered to the reviewer, if any; see pintura --docs picks
-  slides/        one file per slide
-  charts/        chart files and their CSV
-  tables/        table files and their CSV
+  comments.yaml  reviewers' comments (pintura --docs comments)
+  picks.yaml     slide variants offered for review (pintura --docs picks)
+  slides/        one YAML per slide
+  charts/        chart YAML and CSV
+  tables/        table YAML and CSV
   media/         pictures
 ```
 
-`pintura --new <folder>` creates one: the default theme copied into `theme/`, to read and change, and a cover slide.
-
-Slides, charts, and tables are named by file stem: `revenue` means `slides/revenue.yaml`.
-A slide's comments and its history across versions go by its name, so rename one only when the name has stopped describing it: move its comments' `slide` to the new name, and commit the rename with the edit, since the versions follow a slide to the name it had by the renames git records.
-Paths are relative to the file that names them.
+Slides, charts, and tables are referenced by file stem (`revenue` → `slides/revenue.yaml`), and all paths are relative to the file naming them.
+Comments and version history track slides by stem: rename a slide only when needed, update `slide` in `comments.yaml`, and commit the rename with the edit so git tracks history.
 
 ## Keys
 
 | Key | Value |
 | --- | --- |
-| `name` | The presentation's name. |
-| `theme` | Path to a theme folder. |
-| `size` | `[width, height]` in points; `[960, 540]` is 16:9. |
-| `fields` | Text any slide or layout shows as `${name}`. |
-| `books` | Libreta books the slides quote; see `pintura --docs books`. |
-| `slides` | The slides in order, by file stem, with `section:` entries between them, and `pick:` entries where a pick's variants wait on the reviewer. |
+| `name` | Presentation name. |
+| `theme` | Path to theme folder. |
+| `size` | `[width, height]` in points (`[960, 540]` = 16:9). |
+| `fields` | Map of text fields shown anywhere as `${name}`. |
+| `books` | Libreta books quoted by slides (`pintura --docs books`). |
+| `slides` | Ordered list of slide stems, `section:` dividers, and `pick:` ids. |
 
 ## Example
 
@@ -36,11 +33,9 @@ Paths are relative to the file that names them.
 name: Q3 Board Update
 theme: ../../themes/acme
 size: [960, 540]
-
 fields:
   footer: Confidential. Prepared for board discussion.
   date: September 30, 2026
-
 slides:
   - cover
   - section: Financial performance
@@ -50,16 +45,12 @@ slides:
   - guidance
 ```
 
-A `section` entry starts a group: slides after it show its name as `${section}`, up to the next `section`.
-Slides before the first section show `${section}` as empty.
-A `section` entry draws nothing: a divider is an ordinary slide, usually on a section layout, and can write `title: ${section}`.
-
-A theme and its layouts can show fields too, such as a footer showing `${footer}`, so `fields` defines every field they use.
-Two fields need no entry: `${slide}` is the slide number, and `${section}` is the current section's name.
+`section:` sets `${section}` for following slides until the next `section:` (empty before the first) and draws nothing itself — use an ordinary slide on a section layout with `title: ${section}` for a divider.
+Built-in fields: `${slide}` (slide number) and `${section}`; define every other field the theme/layouts reference in `fields`.
 
 ## Usual mistakes
 
-- Numbering file names (`01-cover.yaml`): the order is `slides`, so reordering is a one-line move.
-- Listing a slide file with its extension or folder: write `revenue`, not `slides/revenue.yaml`.
-- Writing a field that `fields` doesn't define: it is an error, not empty text.
-- Leaving out a field the theme shows: search the theme's and layouts' files for `${`.
+- Numbering file names (`01-cover.yaml`): `slides` controls order.
+- Including folder or extension: write `revenue`, not `slides/revenue.yaml`.
+- Using an undefined `${field}`: causes an error, not empty text.
+- Omitting a field used by the theme/layouts: search them for `${`.

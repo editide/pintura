@@ -1,23 +1,20 @@
 # colors
 
-A color is written the same way everywhere: `fill`, `stroke`, `color`, `background`, and styles.
+Colors use the same syntax everywhere (`fill`, `stroke`, `color`, `background`, styles):
 
-| Write | Means |
+| Write | Meaning |
 | --- | --- |
-| `accent1` | A theme color. |
-| `accent1 lighter 40` | PowerPoint's "Lighter 40%". |
-| `accent1 darker 25` | PowerPoint's "Darker 25%". |
-| `positive` | A named color from the theme's `named_colors`. |
-| `"#C0392B"` | A fixed color. |
+| `accent1` | Theme color. |
+| `accent1 lighter 40` | PowerPoint "Lighter 40%" (steps 1–99). |
+| `accent1 darker 25` | PowerPoint "Darker 25%" (steps 1–99). |
+| `positive` | Named color from `named_colors`. |
+| `"#C0392B"` | Fixed hex color. |
 | `none` | No fill or stroke. |
 
-The twelve theme colors: `dark1`, `light1`, `dark2`, `light2`, `accent1` to `accent6`, `hyperlink`, `followed_hyperlink`.
-Text defaults to `dark1` on `light1`, as the theme's `text` style says; a dark layout states its own text colors.
-
-Any step from 1 to 99 works.
-PowerPoint's palette shows lighter `80`, `60`, `40` and darker `25`, `50` for most colors, and finer steps for near-black and near-white, so those are the ones a person editing the export will recognize.
-
-`opacity: 60` sits beside a color, as a key of its own, never inside it.
+Twelve theme colors: `dark1`, `light1`, `dark2`, `light2`, `accent1`–`accent6`, `hyperlink`, `followed_hyperlink`.
+Text defaults to `dark1` on `light1` via theme `text`; dark layouts set explicit text colors.
+PowerPoint's standard palette steps are lighter `80`/`60`/`40` and darker `25`/`50` (finer for near-black/near-white).
+`opacity` (0–100) is always a separate key beside the color, never inside it.
 
 ## Example
 
@@ -29,6 +26,6 @@ opacity: 60
 
 ## Usual mistakes
 
-- Hex where a theme color would do: a theme color follows the theme into PowerPoint, and a hex value never changes.
-- `opacity` inside a color (`accent1 60%`): write it as its own key.
+- Using hex instead of a theme color: hex won't retheme in PowerPoint.
+- Writing `opacity` inside a color (`accent1 60%`): use a separate `opacity: 60` key.
 - Unquoted hex: `#` starts a YAML comment.

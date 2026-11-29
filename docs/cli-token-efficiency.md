@@ -11,7 +11,7 @@ After finishing an item, mark its checkbox done, run `dotnet test src/Pintura.Te
 - [x] #3 Stop printing findings on `--screenshot` and deck-level noise on `--check --slides`
 - [x] #4 Slim down `--element` and switch CLI `--json` to compact serialization
 - [x] #5 Tighten `docs/topics/` (part 1: `charts`, `shapes`, `tables`, `styles`)
-- [ ] #6 Tighten `docs/topics/` (part 2: `picks`, `comments`, `slides`, `books`, `checks`, and remaining topics)
+- [x] #6 Tighten `docs/topics/` (part 2: `picks`, `comments`, `slides`, `books`, `checks`, and remaining topics)
 - [ ] #7 Add section lookup to `--docs`
 
 ---

@@ -1,41 +1,34 @@
 # books
 
-A presentation can quote a Libreta book, so its figures come from the book rather than being typed: text reads one cell, a chart reads lines, and a table presents a view.
-Reading a book needs the `libreta` CLI on the path, or `PINTURA_LIBRETA` pointing at it.
-Comparing against a version reads its books with `libreta --at`, which needs a Libreta new enough to have it.
+A presentation can pull figures from a Libreta book: text reads a cell, charts read lines, and tables read views.
+Requires `libreta` on `PATH` (or `PINTURA_LIBRETA`); git revision comparisons also use `libreta --at` and require the book inside the same repository.
 
 ## Including a book
 
 ```yaml
 # presentation.yaml
 books:
-  - id: acme
-    path: ../../../libreta/books/acme
+  - { id: acme, path: ../../../libreta/books/acme }
 ```
 
 | Key | Value |
 | --- | --- |
-| `id` | The name references use, letters, digits, `_`, and `-`, starting with a letter. |
-| `path` | The book's folder, the one holding `book.yaml`, relative to `presentation.yaml`. |
+| `id` | Reference name: letters, digits, `_`, `-`, starting with a letter. |
+| `path` | Folder holding `book.yaml`, relative to `presentation.yaml`. |
 
 ## Text
 
-`${acme::historical.segments.connectivity_revenue["2025"]}` shows one cell: the book's id, `::`, the line's qualified name, and the column in brackets and quotes.
-It shows as Libreta displays it, and `| format` after the column spells the exact value in a format from `styles.yaml` instead:
+`${acme::historical.segments.connectivity_revenue["2025"]}` inserts one cell (`book::qualified.line["column"]`) using Libreta's display formatting, or add `| <format>` for a format from `styles.yaml` (including date formats):
 
 ```yaml
 title: Connectivity revenue reached ${acme::historical.segments.connectivity_revenue["2025"] | billions_of_dollars}
 ```
 
-A date format spells a line whose value is a date, as `${acme::financing.first_test["2025"] | long_date}` spells `December 31, 2026`.
-Qualified names and columns are as `libreta <book> --lines` lists them; `--lines` with names prints just those.
-A reference never takes arithmetic: a figure the book doesn't have becomes a formula in the book.
-Typing over a reference in the page, as over a field, writes the typed text in its place.
-References work wherever text does, a table's CSV cells included, where the field is quoted and its quotes doubled, as in any CSV: `"Revenue ${acme::historical.revenue[""2025""]}"`.
+Find qualified names and columns with `libreta <book> --lines [names]`.
+References allow no arithmetic (add a formula to the book instead).
+Works anywhere text works, including CSV cells with doubled quotes: `"Revenue ${acme::historical.revenue[""2025""]}"`.
 
 ## Charts
-
-`data` names a book and a series per line instead of a CSV:
 
 ```yaml
 # charts/revenue-by-segment.yaml
@@ -51,25 +44,20 @@ data_labels: { format: billions_of_dollars }
 
 | Key | Value |
 | --- | --- |
-| `book` | The book's id. |
-| `columns` | The categories, as the book's columns, each a name or `{ column, label }` to show another name; every column the first line has if left out. |
-| `series` | `{ line, label }` per series; `label` defaults to the line's label in the book, and names the series under the chart's `series` key, or the category with `series_in: columns`. |
+| `book` | Book `id`. |
+| `columns` | Categories as book column names or `{ column, label }`; defaults to all columns of the first line. |
+| `series` | `{ line, label }` per series; `label` defaults to the book's line label and is the key used under chart `series` (or the category with `series_in: columns`). |
 
-Values are the book's exact values in natural direction, and a cell with no value is a gap.
-`series_in: columns` turns it, as for a CSV: each column is a series and each line a category, so a pie of segments in one year lists the segments' lines under `series` and the year under `columns`.
+Values are exact numbers in natural direction; missing cells are gaps.
+`series_in: columns` transposes as in CSV (e.g., a single-year pie lists segments under `series` and the year under `columns`).
 
 ## Tables
-
-`data` names a view instead of a CSV:
 
 ```yaml
 # tables/revenue.yaml
 data:
   view: acme::historical/segments/revenue
-  lines:
-    - space_revenue
-    - connectivity_revenue
-    - { line: total_revenue, label: Total }
+  lines: [space_revenue, connectivity_revenue, { line: total_revenue, label: Total }]
   columns: ["2025", H1 2026]
 style: financial
 columns:
@@ -80,29 +68,24 @@ columns:
 
 | Key | Value |
 | --- | --- |
-| `view` | The book's id, `::`, and a view id as `libreta <book> --list` lists it. |
-| `label` | The header above the rows' labels; empty if left out. |
-| `lines` | The view's lines to show, in this order, by qualified name or the last part of it, each with an optional `label`; every row but spacers if left out. |
-| `columns` | The view's columns to show, by name or label, in this order, each with an optional `label` as `{ column, label }`; all of them if left out. |
+| `view` | `book::view_id` as listed by `libreta <book> --list`. |
+| `label` | Top-left header above row labels (empty by default). |
+| `lines` | Ordered lines by qualified or short name (optional `{ line, label }`); defaults to all non-spacer rows. |
+| `columns` | Ordered columns by name or label (optional `{ column, label }`); defaults to all. |
 
-The first row is the columns' labels and the first column the rows' labels, and `header_rows` defaults to 1.
-A line the view shows twice, such as one a bridge adds back, has the same values both times, so naming it picks either.
-A cell the view shows negated, a `sign: contra` line, keeps its sign under a `format`.
-A row's role in the view, such as `header`, `subtotal`, or `total`, names the table style's row style of that name when it has one, unless `rows` gives the row a style of its own.
-A row the view indents has its label indented by the table style's `indent` per step, and flush when the table style has none.
-Cells show Libreta's displayed values, and a column, row, or cell `format` spells the exact value instead.
-Everything else in the table file, `columns`, `rows`, `cells`, and `merge`, counts rows and columns as the table shows them.
+Row 1 is column labels, column 1 is row labels, and `header_rows` defaults to 1.
+Duplicate lines in a view share identical values so naming picks either; `sign: contra` keeps its negated sign under a `format`.
+View row roles (`header`, `subtotal`, `total`) apply matching table row styles unless `rows` overrides; view indentation applies the table style's `indent` per step.
+Cells show Libreta's formatted text unless a column/row/cell `format` formats the exact value; `columns`, `rows`, `cells`, and `merge` index the displayed table.
 
-## In the page
+## Revisions and live updates
 
-Every slide showing a number from a book redraws when a file in the book changes, with no edit to the presentation.
-Comparing against a revision reads the book as that commit left it, which needs the book in the presentation's repository.
-A number the book at that commit no longer has draws as `#REF!` in text and tables, and as a gap in a chart, rather than failing its slide, since a book can move on a commit before the slides catch up.
-Holding Ctrl (Cmd on a Mac) underlines the linked numbers, and Ctrl-clicking one, in text, a table, or a chart's bar, slice, point, or label, opens the book in Libreta at that cell; the inspector has a button for each number in text or a table.
+Slides redraw automatically when book files change.
+When comparing against a git revision, a line missing at that commit draws as `#REF!` in text/tables and as a gap in charts rather than failing the slide.
 
 ## Usual mistakes
 
-- Writing a line's short name in text: references take the qualified name, `historical.segments.ai_revenue`, not `ai_revenue`.
-- Writing the column without quotes: `["2025"]`, not `[2025]`.
-- Doing arithmetic in a reference: add a formula to the book and reference it.
-- Typing a figure the book has: it drifts from the book the first time a fact is restated.
+- Using a short line name in text: text requires qualified names (`historical.segments.ai_revenue`), not `ai_revenue`.
+- Leaving column names unquoted: write `["2025"]`, not `[2025]`.
+- Putting arithmetic in a reference: add a formula to the book.
+- Hardcoding a figure the book already has: it drifts when facts are restated.
