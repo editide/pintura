@@ -84,8 +84,8 @@ public static class BrowserCommands
     }
   }
 
-  /// <summary>The findings on the slides <paramref name="only"/> names. Every slide is still checked, since
-  /// consistency compares each with the rest.</summary>
+  /// <summary>The findings on the slides <paramref name="only"/> names, and errors on no slide, which fail the deck
+  /// whichever slides are named. Every slide is still checked, since consistency compares each with the rest.</summary>
   private static List<Finding> Named(List<Finding> findings, Presentation presentation, SlideSelection? only)
   {
     if (only is null)
@@ -93,7 +93,8 @@ public static class BrowserCommands
       return findings;
     }
     HashSet<string> picked = [.. presentation.Named(only).Select(slide => slide.Id)];
-    return [.. findings.Where(finding => finding.Slide is not null && picked.Contains(finding.Slide))];
+    return [.. findings.Where(finding =>
+      finding.Slide is null ? finding.Level == "error" : picked.Contains(finding.Slide))];
   }
 
   /// <summary>The findings the change introduced, each side checked as <c>--check</c> checks it: a revision is drawn

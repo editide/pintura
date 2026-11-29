@@ -131,6 +131,27 @@ public class BrowserCommandTests
   }
 
   [Fact]
+  public async Task Check_on_named_slides_still_fails_on_an_error_on_no_slide()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    string root = deck.Folder.PathTo("deck");
+    deck.Write("deck/slides/three.yaml", "layout: content");
+    deck.Write("deck/picks.yaml", "- id: p4kx\n  variants:\n    - { slide: three, intent: It }");
+    var registry = new InstanceRegistry(deck.Folder.PathTo("servers"));
+    await using StubServer stub = await StartStub(root, registry, _ => CleanMeasurement());
+    var output = new StringWriter();
+
+    // Act
+    int code = await BrowserCommands.Run(root,
+      CommandLineOptions.Parse([root, "--check", "--slides", "one"]), registry, output);
+
+    // Assert
+    code.ShouldBe(1);
+    output.ToString().ShouldContain("pick p4kx offers only three");
+  }
+
+  [Fact]
   public async Task Screenshot_writes_the_png_and_prints_only_its_path()
   {
     // Arrange
