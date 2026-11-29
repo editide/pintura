@@ -10,12 +10,16 @@ pintura presentations/q3 --comments --all
 pintura presentations/q3 --comments --json
 ```
 
-`--comments` lists open comments in slide order with the file and line of each target; `--all` includes `done`/`skipped` entries, and `--slides 3-5` filters by slide.
-Act on each open comment and mark it in `comments.yaml` with `done:` (what changed) or `skipped:` (why not); leave the entry for the reviewer to resolve or reply.
+`--comments` lists open comments in slide order with the file and line of each target.
+`--all` includes `done`/`skipped` entries, and `--slides 3-5` filters by slide.
+Act on each open comment and mark it in `comments.yaml` with `done:` (what changed) or `skipped:` (why not), and leave the entry for the reviewer to resolve or reply.
 If a comment has `replies`, act on the last reply and mark that reply `done:` or `skipped:` instead of the parent comment.
-A reply with `revert: true` asks to undo the prior change (for the reason in `text`, if any); restore what was replaced and mark the reply `done:`.
-Resolve only comments the reviewer names, using `--resolve`; if asked to clear comments, list those marked `done:` and let the reviewer resolve them from their pins so `accepted` reflects their review.
-Never delete an entry by hand; an empty file means no comments.
+A reply with `revert: true` asks to undo the prior change (for the reason in `text`, if any).
+Restore what was replaced and mark the reply `done:`.
+Resolve only comments the reviewer names, using `--resolve`.
+If asked to clear comments, list those marked `done:` and let the reviewer resolve them from their pins so `accepted` reflects their review.
+Never delete an entry by hand.
+An empty file means no comments.
 
 ## Resolved comments
 
