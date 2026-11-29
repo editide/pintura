@@ -830,10 +830,20 @@ public static class CommentList
     return 0;
   }
 
+  /// <summary>The slides <paramref name="only"/> names, in the deck or only in the archive. A deck that fails to load
+  /// still lists the archive by stem, since it can't number its slides.</summary>
   private static HashSet<string> PickResolvedSlides(string root, List<Comment> resolved, SlideSelection only)
   {
-    Presentation presentation = PresentationLoader.Load(root);
     HashSet<string> archived = [.. resolved.Select(comment => comment.Slide)];
+    Presentation presentation;
+    try
+    {
+      presentation = PresentationLoader.Load(root);
+    }
+    catch (LoadException) when (only.Split(_ => false, archived) is { InDeck.IsEmpty: true } split)
+    {
+      return split.Extra;
+    }
     (SlideSelection inDeck, HashSet<string> extra) = only.Split(
       id => presentation.Find(id) is not null || presentation.Slides.Any(slide => slide.Pick == id),
       archived);

@@ -305,6 +305,28 @@ public class CommentArchiveTests
   }
 
   [Fact]
+  public void Resolved_on_named_slides_lists_the_archive_of_a_deck_that_fails_to_load()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/presentation.yaml", "name: Broken\ntheme: ../missing\nslides: [one, two]");
+    deck.Write("deck/comments-resolved.yaml", """
+      - id: a1
+        slide: two
+        at: [0, 0]
+        text: First
+        resolved: { by: Ana, date: 2026-10-07 17:00, outcome: withdrawn }
+      """);
+    var output = new StringWriter();
+
+    // Act
+    CommentList.WriteResolved(deck.Folder.PathTo("deck"), false, output, SlideSelection.Parse("two"));
+
+    // Assert
+    output.ToString().ShouldContain("a1  two");
+  }
+
+  [Fact]
   [Trait("Needs", "git")]
   public void The_check_warns_when_comments_go_uncommitted_in_a_repository()
   {

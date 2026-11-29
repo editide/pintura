@@ -9,6 +9,8 @@ public class SlideSelection
   private readonly List<string> ids = new List<string>();
   private readonly List<(int First, int Last)> ranges = new List<(int First, int Last)>();
 
+  public bool IsEmpty => ids.Count == 0 && ranges.Count == 0;
+
   public static SlideSelection Parse(string list)
   {
     var selection = new SlideSelection();
