@@ -613,7 +613,7 @@ public static class PickList
     List<Pick> picks = presentation.Picks;
     if (json)
     {
-      output.WriteLine(JsonSerializer.Serialize(picks, PayloadJson.Indented));
+      output.WriteLine(JsonSerializer.Serialize(picks, PayloadJson.Options));
       return 0;
     }
     if (picks.Count == 0)
@@ -638,7 +638,7 @@ public static class PickList
     List<Pick> resolved = PickFile.LoadResolved(root, Directory.GetCurrentDirectory());
     if (json)
     {
-      output.WriteLine(JsonSerializer.Serialize(resolved, PayloadJson.Indented));
+      output.WriteLine(JsonSerializer.Serialize(resolved, PayloadJson.Options));
       return 0;
     }
     if (resolved.Count == 0)

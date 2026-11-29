@@ -25,9 +25,10 @@ The build stays inside the repository because a development build serves the pag
 ```bash
 pintura --docs
 pintura --docs slides
+pintura --docs charts waterfalls
 ```
 
-The first prints the index of topics, and the second prints one topic whole.
+The first prints the index of topics, the second prints one topic whole, and the third prints one `## ` section of a topic by case-insensitive slug or substring.
 Every load error names the topic that explains its fix.
 
 ## Preview a presentation
@@ -172,6 +173,7 @@ A pick takes one place in the slides, its thumbnail and grid cell a card saying 
 Clicking a variant enlarges it; ← and → or the mouse wheel flip through the others, and Escape or × returns to all of them.
 Keep and None ask why in a dialog with its box focused, where Enter confirms: why is optional for Keep and needed for None, which keeps the first variant in place.
 Keep writes the kept slide in the pick's place in `presentation.yaml`, deletes the other variants, and records the offer, the order you saw it in, what was kept, and why in `picks-resolved.yaml`; Ctrl+Z puts it all back.
+None marks that slide rejected, showing a card with the reason and Choose again to reopen the pick from that commit.
 Until a pick is resolved, presenting and every export show its first variant, and an export lists it among its warnings.
 
 ## Numbers from a Libreta book
@@ -267,7 +269,7 @@ pintura presentations/example --screenshot all --diff
 ```
 
 `--check --diff` checks both sides and reports only the findings the change introduced, and counts those it cleared.
-`--slides` keeps those on the slides it names, as the working tree numbers them, and those on no slide, such as a font that isn't installed.
+`--slides` keeps only those on the slides it names, as the working tree numbers them.
 A finding is the one already there when the revision had the same kind on the same element, so text that overflows further than it did isn't new.
 It exits 1 only when the change introduced an error.
 `--json` adds `since`, the revision compared against, and `gone`, the findings cleared.
@@ -304,8 +306,8 @@ The title is `title`, and a placeholder is its name.
 
 Add `--json` to any of these for the same content as JSON.
 
-`pintura presentations/example --comments` lists reviewers' comments in slide order, each beside the file and line that writes what it points at; `--json` works here too.
-`--comments --slides 3-5` lists only those on the slides it names, `--comments --resolved` lists the resolved ones in the order they were resolved, each with how its thread ended, and `--resolve <id>,<id>` resolves the ones a reviewer names.
+`pintura presentations/example --comments` lists open reviewers' comments in slide order, each beside the file and line that writes what it points at; `--all` includes those already marked `done` or `skipped`, and `--json` works here too.
+`--comments --slides 3-5` lists only those on the slides it names, `--comments --resolved` lists the resolved ones in the order they were resolved (with `--slides <list>` and `--last <n>` to narrow it), and `--resolve <id>,<id>` resolves the ones a reviewer names.
 `--picks` lists the picks waiting on the reviewer, each with its variants and their intents, and `--picks --resolved` the resolved ones, with what was kept and why.
 
 ## Look at the rendered slides
@@ -318,18 +320,16 @@ pintura presentations/example --check
 pintura presentations/example --check --export --json
 ```
 
-`--screenshot` draws the slide in headless Chromium at twice its size in points, writes a PNG, and prints its path, followed by the slide's text findings.
+`--screenshot` draws the slide in headless Chromium at twice its size in points, writes a PNG, and prints its path.
 `all` writes a contact sheet of every slide under its section instead.
 `theme` writes the preview's theme view, whole, at 1440 pixels wide.
 Take screenshots through `--screenshot` rather than a browser of your own: Pintura sets up its browser so that what it draws matches `--check` and the export, which a browser started some other way may not, with fonts that differ or are missing.
 Without `--output`, the PNG goes to `screenshots/<presentation>/<slide>.png` in Pintura's own folder for what it can make again: `~/.cache/pintura` on Linux, where the temporary folder is shared between users, and the temporary folder's `pintura` elsewhere, unless `PINTURA_CACHE` names another.
 
-`--screenshot` also prints the slide's findings.
-
 `--check` reports seven kinds of finding, which `pintura --docs checks` lists: structure, such as a slide that fails to load; text, measured in every box; geometry; consistency across slides; comments on a slide or element that no longer exists, or in a file git doesn't track; picks waiting on the reviewer; and, with `--export`, what the PowerPoint export can't reproduce.
 It exits 1 when there are errors and 0 when there are only warnings, as Libreta's does, and `--json` prints the findings as JSON, a structure error with its `file`, `line`, and `topic`.
 A theme or layout element with a finding on several slides is one finding, named by its first slide.
-`--slides 3,revenue` still checks every slide, since consistency compares each with the rest, and reports the findings on those it names and on no slide.
+`--slides 3,revenue` still checks every slide, since consistency compares each with the rest, and reports only the findings on the slides it names.
 
 Both reload the presentation first, so a command run straight after a save sees the save.
 A preview already running the presentation lends them its browser, when the same build of Pintura started it, since it loads the slides with that build's code.

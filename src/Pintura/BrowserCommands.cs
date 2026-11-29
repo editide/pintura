@@ -45,11 +45,11 @@ public static class BrowserCommands
     string url = await HeadlessServer.Find(root, registry);
     using var client = new HttpClient { BaseAddress = new Uri($"{url}/"), Timeout = Timeout };
     return options.Command == HeadlessCommand.Screenshot
-      ? await Screenshot(client, presentation, root, slide!, options.Revision, options.Output, output)
+      ? await Screenshot(client, root, slide!, options.Revision, options.Output, output)
       : await Check(client, presentation, options, output);
   }
 
-  private static async Task<int> Screenshot(HttpClient client, Presentation presentation, string root, string slide,
+  private static async Task<int> Screenshot(HttpClient client, string root, string slide,
     string? revision, string? path, TextWriter output)
   {
     string query = $"slide={Uri.EscapeDataString(slide)}" +
@@ -61,14 +61,6 @@ public static class BrowserCommands
     Directory.CreateDirectory(Path.GetDirectoryName(path)!);
     await File.WriteAllBytesAsync(path, png);
     output.WriteLine(path);
-
-    if (slide == "theme" || (slide != "all" && presentation.Find(slide) is null))
-    {
-      return 0;
-    }
-    string slides = slide == "all" ? "" : $"?slides={Uri.EscapeDataString(slide)}";
-    List<Finding> findings = Checks.All(presentation, await Measure(client, slides), FontSetting.Default, false);
-    Write(findings.Where(finding => slide == "all" || finding.Slide is null || finding.Slide == slide), output);
     return 0;
   }
 
@@ -92,8 +84,8 @@ public static class BrowserCommands
     }
   }
 
-  /// <summary>The findings on the slides <paramref name="only"/> names, and those on no slide, such as the theme's.
-  /// Every slide is still checked, since consistency compares each with the rest.</summary>
+  /// <summary>The findings on the slides <paramref name="only"/> names, and errors on no slide, which fail the deck
+  /// whichever slides are named. Every slide is still checked, since consistency compares each with the rest.</summary>
   private static List<Finding> Named(List<Finding> findings, Presentation presentation, SlideSelection? only)
   {
     if (only is null)
@@ -101,7 +93,8 @@ public static class BrowserCommands
       return findings;
     }
     HashSet<string> picked = [.. presentation.Named(only).Select(slide => slide.Id)];
-    return [.. findings.Where(finding => finding.Slide is null || picked.Contains(finding.Slide))];
+    return [.. findings.Where(finding =>
+      finding.Slide is null ? finding.Level == "error" : picked.Contains(finding.Slide))];
   }
 
   /// <summary>The findings the change introduced, each side checked as <c>--check</c> checks it: a revision is drawn
@@ -154,7 +147,7 @@ public static class BrowserCommands
     if (options.Json)
     {
       output.WriteLine(JsonSerializer.Serialize(new { since, errors, warnings, findings = introduced, gone },
-        PayloadJson.Indented));
+        PayloadJson.Options));
     }
     else
     {
@@ -175,7 +168,7 @@ public static class BrowserCommands
     int warnings = findings.Count - errors;
     if (json)
     {
-      output.WriteLine(JsonSerializer.Serialize(new { errors, warnings, findings }, PayloadJson.Indented));
+      output.WriteLine(JsonSerializer.Serialize(new { errors, warnings, findings }, PayloadJson.Options));
     }
     else
     {

@@ -100,7 +100,7 @@ public class BrowserCommandTests
     string root = deck.Folder.PathTo("deck");
     var registry = new InstanceRegistry(deck.Folder.PathTo("servers"));
     var overflow = new Measurement(
-      [],
+      [new FontMeasure("MissingFont", false)],
       [new BoxMeasure("two", "title", "slide", "none", 1, [1], 12, null, null)],
       [], [], []);
     bool fail = false;
@@ -124,12 +124,35 @@ public class BrowserCommandTests
     clean.ToString().ShouldContain("no findings");
     errorCode.ShouldBe(1);
     errored.ToString().ShouldContain("runs past its frame by 12pt");
+    errored.ToString().ShouldContain("MissingFont");
     filteredCode.ShouldBe(0);
     filtered.ToString().ShouldContain("no findings");
+    filtered.ToString().ShouldNotContain("MissingFont");
   }
 
   [Fact]
-  public async Task Screenshot_writes_the_png_and_skips_measurement_for_the_theme_view()
+  public async Task Check_on_named_slides_still_fails_on_an_error_on_no_slide()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    string root = deck.Folder.PathTo("deck");
+    deck.Write("deck/slides/three.yaml", "layout: content");
+    deck.Write("deck/picks.yaml", "- id: p4kx\n  variants:\n    - { slide: three, intent: It }");
+    var registry = new InstanceRegistry(deck.Folder.PathTo("servers"));
+    await using StubServer stub = await StartStub(root, registry, _ => CleanMeasurement());
+    var output = new StringWriter();
+
+    // Act
+    int code = await BrowserCommands.Run(root,
+      CommandLineOptions.Parse([root, "--check", "--slides", "one"]), registry, output);
+
+    // Assert
+    code.ShouldBe(1);
+    output.ToString().ShouldContain("pick p4kx offers only three");
+  }
+
+  [Fact]
+  public async Task Screenshot_writes_the_png_and_prints_only_its_path()
   {
     // Arrange
     using var deck = new DeckFixture();
@@ -152,11 +175,11 @@ public class BrowserCommandTests
     // Assert
     slideCode.ShouldBe(0);
     File.ReadAllBytes(slideOut).ShouldBe(fakePng);
-    slideOutput.ToString().ShouldContain(slideOut);
+    slideOutput.ToString().Trim().ShouldBe(slideOut);
     themeCode.ShouldBe(0);
     File.ReadAllBytes(themeOut).ShouldBe(fakePng);
-    stub.Requests.ShouldContain("/api/measure?slides=one");
-    stub.Requests.Count(request => request.StartsWith("/api/measure", StringComparison.Ordinal)).ShouldBe(1);
+    themeOutput.ToString().Trim().ShouldBe(themeOut);
+    stub.Requests.Count(request => request.StartsWith("/api/measure", StringComparison.Ordinal)).ShouldBe(0);
   }
 
   [Fact]

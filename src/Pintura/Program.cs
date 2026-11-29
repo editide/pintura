@@ -38,7 +38,7 @@ try
   catch (ArgumentException exception)
   {
     Console.Error.WriteLine(exception.Message);
-    CommandLineOptions.PrintUsage(Console.Error);
+    Console.Error.WriteLine("run pintura --help for usage.");
     return 1;
   }
 
@@ -72,7 +72,7 @@ try
 
   if (options.Documentation is not null)
   {
-    Documentation.Write(options.Documentation, Console.Out);
+    Documentation.Write(options.Documentation, Console.Out, options.DocumentationSection);
     return 0;
   }
 
@@ -108,7 +108,7 @@ try
     if (found.Count == 0)
     {
       Console.Error.WriteLine($"no presentation found under {start}; pass a presentation folder.");
-      CommandLineOptions.PrintUsage(Console.Error);
+      Console.Error.WriteLine("run pintura --help for usage.");
       return 1;
     }
     if (found.Count > 1)
@@ -160,7 +160,7 @@ try
   if (options.Command is not null)
   {
     return HeadlessRunner.Run(root, options.Command.Value, options.Slide, options.Element, options.Json,
-      Console.Out, options.Resolved, options.Ids, options.Slides);
+      Console.Out, options.Resolved, options.Ids, options.Slides, options.All, options.Last);
   }
 
   // dotnet watch restarts the process on edits it cannot apply in place, so only its first run opens a tab, and neither

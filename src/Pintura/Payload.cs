@@ -12,8 +12,6 @@ public static class PayloadJson
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
   };
-
-  public static readonly JsonSerializerOptions Indented = new JsonSerializerOptions(Options) { WriteIndented = true };
 }
 
 public record DeckPayload

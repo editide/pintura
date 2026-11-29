@@ -733,7 +733,8 @@ public static class CommentList
     return SceneBuilder.Build(presentation, slide).Items.FirstOrDefault(item => item.Id == comment.Element)?.Origin;
   }
 
-  public static int Write(Presentation presentation, bool json, TextWriter output, SlideSelection? only = null)
+  public static int Write(Presentation presentation, bool json, TextWriter output, SlideSelection? only = null,
+    bool all = false)
   {
     List<CommentEntry> entries = Entries(presentation);
     string named = "";
@@ -743,9 +744,15 @@ public static class CommentList
       entries = [.. entries.Where(entry => picked.Contains(entry.Slide))];
       named = " on the slides named";
     }
+    int done = entries.Count(entry => Last(entry).Done is not null);
+    int skipped = entries.Count(entry => Last(entry).Skipped is not null);
+    int open = entries.Count - done - skipped;
+    List<CommentEntry> shown = all
+      ? entries
+      : [.. entries.Where(entry => Last(entry).Done is null && Last(entry).Skipped is null)];
     if (json)
     {
-      output.WriteLine(JsonSerializer.Serialize(entries, PayloadJson.Indented));
+      output.WriteLine(JsonSerializer.Serialize(shown, PayloadJson.Options));
       return 0;
     }
     if (entries.Count == 0)
@@ -753,7 +760,7 @@ public static class CommentList
       output.WriteLine($"no comments{named}");
       return 0;
     }
-    foreach (CommentEntry entry in entries)
+    foreach (CommentEntry entry in shown)
     {
       string where = entry.Element is null
         ? $"{entry.Slide} at [{YamlWriter.Number(entry.At[0])}, {YamlWriter.Number(entry.At[1])}]"
@@ -766,31 +773,41 @@ public static class CommentList
         Skipped = entry.Skipped }, entry.Replies, output);
     }
     string file = presentation.Comments[0].Origin.File;
-    int done = entries.Count(entry => Last(entry).Done is not null);
-    int skipped = entries.Count(entry => Last(entry).Skipped is not null);
     output.WriteLine($"{entries.Count} comment{(entries.Count == 1 ? "" : "s")}{named} in {file}: " +
-      $"{entries.Count - done - skipped} open, {done} done, {skipped} skipped.");
-    output.WriteLine("Act on each open one, then mark it done: with what you changed, or skipped: with why, for the " +
-      "reviewer to resolve; in a thread, mark its last reply.");
+      $"{open} open, {done} done, {skipped} skipped.");
+    if (open > 0)
+    {
+      output.WriteLine("Act on each open one, then mark it done: with what you changed, or skipped: with why, for the " +
+        "reviewer to resolve; in a thread, mark its last reply.");
+    }
     return 0;
   }
 
   /// <summary><c>--comments --resolved</c>: the resolved comments in the order they were resolved, each with how
   /// its thread ended.</summary>
-  public static int WriteResolved(string root, bool json, TextWriter output)
+  public static int WriteResolved(string root, bool json, TextWriter output, SlideSelection? only = null,
+    int? last = null)
   {
     List<Comment> resolved = CommentFile.LoadResolved(root, Directory.GetCurrentDirectory());
+    string named = "";
+    if (only is not null)
+    {
+      HashSet<string> picked = PickResolvedSlides(root, resolved, only);
+      resolved = [.. resolved.Where(comment => picked.Contains(comment.Slide))];
+      named = " on the slides named";
+    }
+    List<Comment> shown = last is int limit && limit < resolved.Count ? resolved[^limit..] : resolved;
     if (json)
     {
-      output.WriteLine(JsonSerializer.Serialize(resolved, PayloadJson.Indented));
+      output.WriteLine(JsonSerializer.Serialize(shown, PayloadJson.Options));
       return 0;
     }
     if (resolved.Count == 0)
     {
-      output.WriteLine("no resolved comments");
+      output.WriteLine($"no resolved comments{named}");
       return 0;
     }
-    foreach (Comment comment in resolved)
+    foreach (Comment comment in shown)
     {
       string where = comment.Element is null
         ? $"{comment.Slide} at [{YamlWriter.Number(comment.At[0])}, {YamlWriter.Number(comment.At[1])}]"
@@ -807,9 +824,32 @@ public static class CommentList
       .Select(outcome => (outcome, count: resolved.Count(comment => comment.Resolved!.Outcome == outcome)))
       .Where(pair => pair.count > 0)
       .Select(pair => $"{pair.count} {pair.outcome}");
-    output.WriteLine($"{resolved.Count} resolved comment{(resolved.Count == 1 ? "" : "s")}: " +
+    string prefix = shown.Count < resolved.Count ? $"showing last {shown.Count} of " : "";
+    output.WriteLine($"{prefix}{resolved.Count} resolved comment{(resolved.Count == 1 ? "" : "s")}{named}: " +
       $"{string.Join(", ", counts)}.");
     return 0;
+  }
+
+  /// <summary>The slides <paramref name="only"/> names, in the deck or only in the archive. A deck that fails to load
+  /// still lists the archive by stem, since it can't number its slides.</summary>
+  private static HashSet<string> PickResolvedSlides(string root, List<Comment> resolved, SlideSelection only)
+  {
+    HashSet<string> archived = [.. resolved.Select(comment => comment.Slide)];
+    Presentation presentation;
+    try
+    {
+      presentation = PresentationLoader.Load(root);
+    }
+    catch (LoadException) when (only.Split(_ => false, archived) is { InDeck.IsEmpty: true } split)
+    {
+      return split.Extra;
+    }
+    (SlideSelection inDeck, HashSet<string> extra) = only.Split(
+      id => presentation.Find(id) is not null || presentation.Slides.Any(slide => slide.Pick == id),
+      archived);
+    HashSet<string> picked = [.. presentation.Named(inDeck).Select(slide => slide.Id)];
+    picked.UnionWith(extra);
+    return picked;
   }
 
   /// <summary>A thread as a reader follows it: each ask with who wrote it and when, and the agent's note under it.

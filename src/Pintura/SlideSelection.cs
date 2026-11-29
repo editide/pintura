@@ -9,6 +9,8 @@ public class SlideSelection
   private readonly List<string> ids = new List<string>();
   private readonly List<(int First, int Last)> ranges = new List<(int First, int Last)>();
 
+  public bool IsEmpty => ids.Count == 0 && ranges.Count == 0;
+
   public static SlideSelection Parse(string list)
   {
     var selection = new SlideSelection();
@@ -60,6 +62,27 @@ public class SlideSelection
     }
     return slides.Where((slide, index) => ids.Contains(id(slide) ?? "") || ids.Any(names[index].Contains) ||
       ranges.Any(range => index + 1 >= range.First && index + 1 <= range.Last)).ToList();
+  }
+
+  /// <summary>Splits out ids not in the deck that appear in <paramref name="extra"/> (such as renamed or deleted
+  /// slides in an archive), keeping ranges and all other ids in the returned selection.</summary>
+  public (SlideSelection InDeck, HashSet<string> Extra) Split(Func<string, bool> inDeck, IReadOnlySet<string> extra)
+  {
+    var remaining = new SlideSelection();
+    remaining.ranges.AddRange(ranges);
+    var matched = new HashSet<string>(StringComparer.Ordinal);
+    foreach (string id in ids)
+    {
+      if (!inDeck(id) && extra.Contains(id))
+      {
+        matched.Add(id);
+      }
+      else
+      {
+        remaining.ids.Add(id);
+      }
+    }
+    return (remaining, matched);
   }
 
   private static int? Number(string text)
