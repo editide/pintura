@@ -22,10 +22,10 @@ Types: `clustered_column`, `stacked_column`, `percent_stacked_column`, `clustere
 | `series` | Per-series overrides by CSV name (chart file only; see Series). |
 | `series_colors` | Colors in series order (default: `accent1`–`accent6`). |
 | `gap_width`, `overlap` | Bar spacing in % (defaults `150`, `0`; stacked always 100%). |
-| `first_slice_angle` | Degrees 0–360 clockwise from 12 o'clock for pie/doughnut first slice (default `0`). |
+| `first_slice_angle` | Whole degrees 0–360 clockwise from 12 o'clock for pie/doughnut first slice (default `0`). |
 | `connector_lines` | `true` (default) or `false` for waterfall connectors. |
 | `plot` | `{ insets: [left, top, right, bottom] }` pt between frame and plot/axis labels; omitted on export. |
-| `markers` | `{ shape, size, fill }` on line points; `shape`: `circle`, `square`, `diamond`, `triangle`, `none` (default); `size`: 2–72 pt (default `5`); `fill` defaults to line color (outlined in line color/width; `fill: light1` is hollow). |
+| `markers` | `{ shape, size, fill }` on line points; `shape`: `circle`, `square`, `diamond`, `triangle`, `none` (default); `size`: 2–72 whole points (default `5`); `fill` defaults to line color (outlined in line color/width; `fill: light1` is hollow). |
 | `text` | `{ size, color, font }` for all labels; unset keys inherit base `text`. |
 
 `data_labels.position`: `center`, `inside`, `inside_base` (columns/bars); `outside` (clustered, waterfall, pie; past bar end, below/left for negative/decrease); `above`, `below`, `left`, `right`, `center` (lines).
