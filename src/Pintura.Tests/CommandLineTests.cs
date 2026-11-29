@@ -258,6 +258,37 @@ public class CommandLineTests
   }
 
   [Fact]
+  public void Every_documentation_section_prints_by_its_heading()
+  {
+    foreach (string topic in Documentation.Topics)
+    {
+      // Arrange
+      var whole = new StringWriter();
+      Documentation.Write(topic, whole);
+      bool inFence = false;
+      var headings = new List<string>();
+      foreach (string line in whole.ToString().ReplaceLineEndings("\n").Split('\n'))
+      {
+        inFence ^= line.StartsWith("```", StringComparison.Ordinal);
+        if (!inFence && line.StartsWith("## ", StringComparison.Ordinal))
+        {
+          headings.Add(line);
+        }
+      }
+
+      foreach (string heading in headings)
+      {
+        // Act
+        var writer = new StringWriter();
+        Documentation.Write(topic, writer, heading[3..]);
+
+        // Assert
+        writer.ToString().ShouldStartWith(heading, customMessage: $"--docs {topic} {heading[3..]}");
+      }
+    }
+  }
+
+  [Fact]
   public void Docs_section_reports_available_or_ambiguous_sections()
   {
     // Act
