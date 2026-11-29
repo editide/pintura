@@ -135,12 +135,14 @@ body {
 }
 
 .item.line,
-.item.arc {
+.item.arc,
+.item.shape.hollow {
   pointer-events: none;
 }
 
 .item.line .hit,
-.item.arc .hit {
+.item.arc .hit,
+.item.shape.hollow .hit {
   pointer-events: stroke;
 }
 

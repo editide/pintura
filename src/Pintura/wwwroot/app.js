@@ -925,6 +925,13 @@ async function loadOnce() {
   loadDetail();
 }
 
+// Firefox selects a table cell on a Ctrl-press, leaving a cell highlight around the traced number.
+document.getElementById('slide-view').addEventListener('mousedown', (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.target.closest('[data-trace]')) {
+    event.preventDefault();
+  }
+});
+
 document.getElementById('slide-view').addEventListener('click', (event) => {
   // A drag ends in a click, which mustn't select what the pointer was released over.
   if (editing.suppressClick) {

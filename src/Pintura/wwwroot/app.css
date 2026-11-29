@@ -1459,6 +1459,7 @@ body.moving * {
 #slide-frame .item.editing {
   outline: calc(2px / var(--scale, 1)) dashed var(--accent);
   outline-offset: calc(1px / var(--scale, 1));
+  pointer-events: auto;
 }
 
 .format-bar {
