@@ -38,7 +38,7 @@ try
   catch (ArgumentException exception)
   {
     Console.Error.WriteLine(exception.Message);
-    CommandLineOptions.PrintUsage(Console.Error);
+    Console.Error.WriteLine("run pintura --help for usage.");
     return 1;
   }
 
@@ -108,7 +108,7 @@ try
     if (found.Count == 0)
     {
       Console.Error.WriteLine($"no presentation found under {start}; pass a presentation folder.");
-      CommandLineOptions.PrintUsage(Console.Error);
+      Console.Error.WriteLine("run pintura --help for usage.");
       return 1;
     }
     if (found.Count > 1)

@@ -6,7 +6,7 @@ After finishing an item, mark its checkbox done, run `dotnet test src/Pintura.Te
 
 ## Checklist
 
-- [ ] #1 Stop dumping `--help` on errors and tighten `PrintUsage`
+- [x] #1 Stop dumping `--help` on errors and tighten `PrintUsage`
 - [ ] #2 Filter `--comments` and `--comments --resolved`
 - [ ] #3 Stop printing findings on `--screenshot` and deck-level noise on `--check --slides`
 - [ ] #4 Slim down `--element` and switch CLI `--json` to compact serialization

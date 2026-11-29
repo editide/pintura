@@ -341,67 +341,33 @@ public class CommandLineOptions
 
   public static void PrintUsage(TextWriter writer)
   {
-    writer.WriteLine("usage:");
-    writer.WriteLine("  pintura --new <folder>   (a presentation with the default theme copied in, to change as it " +
-      "needs)");
-    writer.WriteLine("  pintura [<presentation>] [--port <n>] [--no-open]   (without --port, the first free port from " +
-      "5180; --no-open leaves opening the page to the caller)");
-    writer.WriteLine("  pintura [<presentation>] --list [--json]   (slides with their layouts and titles)");
-    writer.WriteLine("  pintura [<presentation>] --outline [--slides <list>] [--json]   (every slide's words in deck " +
-      "order: its title, then its text, charts' categories and values, and tables' cells in reading order, with each " +
-      "pick's variants and the slides rejected; nothing about frames or styles)");
-    writer.WriteLine("  pintura [<presentation>] --slide <slide> [--json]   (its elements and their frames)");
-    writer.WriteLine("  pintura [<presentation>] --element <slide> <id> [--json]   (effective properties, " +
-      "each with the file and line that set it)");
-    writer.WriteLine("  pintura [<presentation>] --screenshot <slide>|all|theme [--diff [<rev>]] [--output <png>]   " +
-      "(the slide, by id or number, as a PNG, a contact sheet of every slide, or the preview's theme view; --diff " +
-      "draws a slide before and after, with the changes marked)");
-    writer.WriteLine("  pintura [<presentation>] --check [--export] [--diff [<rev>|<a>..<b>]] [--slides <list>] " +
-      "[--json]   (structure, text, geometry, and consistency findings; --export adds what the PowerPoint export " +
-      "can't reproduce, --diff keeps only those the change introduced, and --slides those on the slides it names " +
-      "and the theme)");
-    writer.WriteLine("  pintura [<presentation>] --comments [--resolved|--slides <list>] [--json]   (reviewers' " +
-      "comments in slide order, each beside the file and line of what it points at; --slides lists those on the " +
-      "slides it names, and --resolved the resolved ones instead, in the order they were resolved, with how each " +
-      "thread ended)");
-    writer.WriteLine("  pintura [<presentation>] --resolve <id>[,<id>...]   (moves the comments the reviewer names " +
-      "to comments-resolved.yaml, with how each thread ended)");
-    writer.WriteLine("  pintura [<presentation>] --picks [--resolved] [--json]   (the picks waiting on the reviewer, " +
-      "each with its variants and what each tries to show; --resolved the resolved ones instead, in the order they " +
-      "were resolved, with what was kept and why)");
-    writer.WriteLine("  pintura [<presentation>] --url   (the address of the server already running it)");
-    writer.WriteLine("  pintura [<presentation>] --export <deck.pptx> [--slides <list>]   (a PowerPoint deck written " +
-      "on editide, with what it can't reproduce; --slides takes ids, numbers, and ranges such as cover,3-5)");
-    writer.WriteLine("  pintura [<presentation>] --export-json   (the model the exporter reads: styles resolved, " +
-      "theme colors and fonts kept as references)");
-    writer.WriteLine("  pintura [<presentation>] --export-html <file>   (one HTML file that shows the slides with no " +
-      "server, for sending)");
-    writer.WriteLine("  pintura [<presentation>] --diff [<rev>|<a>..<b>] [--slides <list>] [--json]   (what changed " +
-      "since a git revision, HEAD by default, or between two; --slides keeps the slides it names and the theme " +
-      "changes that reach them)");
-    writer.WriteLine("  pintura [<presentation>] --diff <deck.pptx> [--slides <list>] [--json]   (what was changed " +
-      "in PowerPoint since the export: a line a slide, or each change on the slides --slides names)");
-    writer.WriteLine("  pintura --import <deck.pptx>|<deck.json> <folder> [--theme|--slides <list>]   (a " +
-      "presentation folder with its theme inside, from a PowerPoint deck or the model's JSON as --export-json writes " +
-      "it; --theme writes the theme alone, and --slides only the slides it names)");
-    writer.WriteLine("  pintura --docs [<topic>]   (the format, one topic at a time)");
-    writer.WriteLine("  pintura --version");
-    writer.WriteLine("  pintura --login   (signs in with an API key from editide's dashboard, read from standard " +
-      "input; EDITIDE_API_KEY stands in for it)");
-    writer.WriteLine("  pintura --logout");
-    writer.WriteLine("  pintura --whoami   (the plan the key is on, and the slides exported this billing period)");
-    writer.WriteLine("  pintura --install-browser   (fetches the headless Chromium a machine without Edge or Chrome " +
-      "would fetch on its first --screenshot or --check, through HTTPS_PROXY if set)");
+    writer.WriteLine("usage: pintura [<presentation>] [<command>] [options]");
     writer.WriteLine();
-    writer.WriteLine("--export, --import, and --diff against a .pptx run on editide's API with an API key; " +
-      "everything else needs no account");
-    writer.WriteLine("without a presentation, the one presentation up to three folders below the working folder");
-    writer.WriteLine("the server opens a browser tab, reuses one already serving the presentation, and stops with " +
-      "no tab open");
-    writer.WriteLine("--screenshot and --check borrow its headless browser, or start a headless server that stops " +
-      "after five idle minutes");
-    writer.WriteLine("screenshot through --screenshot rather than a browser of your own, which may lack the fonts and " +
-      "settings Pintura gives its own, and draw differently from --check and the export");
+    writer.WriteLine("  [<presentation>] [--port <n>] [--no-open]   live preview (port 5180+)");
+    writer.WriteLine("  --list [--json]   slides, layouts, and titles");
+    writer.WriteLine("  --outline [--slides <list>] [--json]   deck text, charts, and tables");
+    writer.WriteLine("  --slide <slide> [--json]   slide elements and frames");
+    writer.WriteLine("  --element <slide> <id> [--json]   effective properties and origins");
+    writer.WriteLine("  --screenshot <slide>|all|theme [--diff [<rev>]] [--output <png>]   render PNG");
+    writer.WriteLine("  --check [--export] [--diff [<rev>|<a>..<b>]] [--slides <list>] [--json]   check deck");
+    writer.WriteLine("  --comments [--resolved|--slides <list>] [--json]   reviewer comments");
+    writer.WriteLine("  --resolve <id>[,<id>...]   archive comments");
+    writer.WriteLine("  --picks [--resolved] [--json]   variant picks");
+    writer.WriteLine("  --url   running server URL");
+    writer.WriteLine("  --export <deck.pptx> [--slides <list>]   export .pptx*");
+    writer.WriteLine("  --export-json   resolved model JSON");
+    writer.WriteLine("  --export-html <file>   standalone HTML");
+    writer.WriteLine("  --diff [<rev>|<a>..<b>|<deck.pptx>] [--slides <list>] [--json]   diff git rev or .pptx*");
+    writer.WriteLine();
+    writer.WriteLine("standalone:");
+    writer.WriteLine("  --new <folder>   new presentation (default theme)");
+    writer.WriteLine("  --import <deck.pptx>|<deck.json> <folder> [--theme|--slides <list>]   import .pptx* or JSON");
+    writer.WriteLine("  --docs [<topic>]   format reference");
+    writer.WriteLine("  --login | --logout | --whoami   editide API key (or EDITIDE_API_KEY)");
+    writer.WriteLine("  --install-browser | --version | --help   fetch Chromium, version, help");
+    writer.WriteLine();
+    writer.WriteLine("<presentation> defaults to the single presentation within 3 folders below cwd.");
+    writer.WriteLine("--slides takes ids, numbers, ranges (e.g. cover,3-5). *Needs editide API key.");
   }
 
   private static void Require(string[] arguments, int optionIndex, int valueCount)
