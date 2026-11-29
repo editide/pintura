@@ -146,7 +146,7 @@ public static class BrowserCommands
     if (options.Json)
     {
       output.WriteLine(JsonSerializer.Serialize(new { since, errors, warnings, findings = introduced, gone },
-        PayloadJson.Indented));
+        PayloadJson.Options));
     }
     else
     {
@@ -167,7 +167,7 @@ public static class BrowserCommands
     int warnings = findings.Count - errors;
     if (json)
     {
-      output.WriteLine(JsonSerializer.Serialize(new { errors, warnings, findings }, PayloadJson.Indented));
+      output.WriteLine(JsonSerializer.Serialize(new { errors, warnings, findings }, PayloadJson.Options));
     }
     else
     {

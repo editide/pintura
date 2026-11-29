@@ -37,7 +37,7 @@ public static class Outline
     int exit = outline.Any(slide => slide.Error is not null) ? 1 : 0;
     if (json)
     {
-      output.WriteLine(JsonSerializer.Serialize(outline, PayloadJson.Indented));
+      output.WriteLine(JsonSerializer.Serialize(outline, PayloadJson.Options));
       return exit;
     }
     string? section = null;

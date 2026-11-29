@@ -744,7 +744,7 @@ public static partial class DiffCommand
     }
     if (json)
     {
-      output.WriteLine(System.Text.Json.JsonSerializer.Serialize(diff, PayloadJson.Indented));
+      output.WriteLine(System.Text.Json.JsonSerializer.Serialize(diff, PayloadJson.Options));
       return 0;
     }
     string Name(string name)
@@ -772,7 +772,7 @@ public static partial class DiffCommand
     if (json)
     {
       output.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { diff.Slides, diff.Causes, Unread = findings },
-        PayloadJson.Indented));
+        PayloadJson.Options));
       return 0;
     }
     string heading = $"{Path.GetFileName(Path.GetFullPath(root))} → {Path.GetFileName(source)}";

@@ -293,6 +293,77 @@ public class CommandLineTests
   }
 
   [Fact]
+  public void Element_json_is_compact_and_omits_inspector_only_fields()
+  {
+    // Arrange
+    string root = Path.Combine(Repository.Root, "presentations", "example");
+    var output = new StringWriter();
+
+    // Act
+    HeadlessRunner.Run(root, HeadlessCommand.Element, "revenue", "takeaway", true, output);
+
+    // Assert
+    string raw = output.ToString().TrimEnd('\r', '\n');
+    raw.ShouldNotContain("\n");
+    using JsonDocument doc = JsonDocument.Parse(raw);
+    JsonElement rootElement = doc.RootElement;
+    rootElement.TryGetProperty("source", out _).ShouldBeFalse();
+
+    Dictionary<string, JsonElement> properties = rootElement.GetProperty("properties").EnumerateArray()
+      .ToDictionary(property => property.GetProperty("key").GetString()!);
+    foreach (JsonElement property in properties.Values)
+    {
+      property.TryGetProperty("source", out _).ShouldBeFalse();
+      property.TryGetProperty("shown", out _).ShouldBeFalse();
+    }
+    properties["frame"].TryGetProperty("display", out _).ShouldBeFalse();
+    properties["shape"].TryGetProperty("display", out _).ShouldBeFalse();
+    properties["size"].TryGetProperty("display", out _).ShouldBeFalse();
+    properties["fill"].GetProperty("display").GetString()!.ShouldStartWith("accent1 lighter 80 (#");
+    properties["font"].GetProperty("display").GetString()!.ShouldStartWith("body (");
+
+    JsonElement runProperty = rootElement.GetProperty("paragraphs")[1].GetProperty("runs")[1]
+      .GetProperty("properties")[0];
+    runProperty.TryGetProperty("source", out _).ShouldBeFalse();
+    runProperty.TryGetProperty("shown", out _).ShouldBeFalse();
+
+    // The HTTP inspector endpoint still receives full ElementDetail with Source and Shown.
+    Presentation presentation = PresentationLoader.Load(root);
+    Slide slide = HeadlessRunner.FindSlide(presentation, "revenue");
+    SceneItem item = SceneBuilder.Build(presentation, slide).Items.Single(candidate => candidate.Id == "takeaway");
+    ElementDetail inspector = HeadlessRunner.Detail(presentation.Theme, slide, item);
+    inspector.Source.ShouldNotBeNull();
+    inspector.Properties.Single(property => property.Key == "fill").Shown.ShouldNotBeNull();
+    inspector.Properties.Single(property => property.Key == "fill").Source.ShouldNotBeNull();
+  }
+
+  [Fact]
+  public void Element_text_caps_key_padding_at_32_characters()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Chart("""
+      type: line
+      data: revenue.csv
+      series:
+        Space:
+          points:
+            "2024": { markers: { shape: diamond } }
+      """);
+    var output = new StringWriter();
+
+    // Act
+    HeadlessRunner.Run(deck.Folder.PathTo("deck"), HeadlessCommand.Element, "chart", "chart", false, output);
+
+    // Assert
+    string[] lines = output.ToString().ReplaceLineEndings("\n").Split('\n');
+    string longKeyLine = lines.Single(line => line.Contains("series.Space.points.2024.markers.shape"));
+    longKeyLine.ShouldContain("series.Space.points.2024.markers.shape  diamond");
+    string shortKeyLine = lines.Single(line => line.TrimStart().StartsWith("type "));
+    shortKeyLine.IndexOf("line", StringComparison.Ordinal).ShouldBe(2 + 32 + 2);
+  }
+
+  [Fact]
   public void Element_names_the_ids_on_the_slide_when_one_is_unknown()
   {
     // Arrange

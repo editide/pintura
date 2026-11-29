@@ -131,7 +131,7 @@ public static class HeadlessRunner
   private static int Export(Presentation presentation, TextWriter output)
   {
     ExportDeck deck = ExportBuilder.Build(presentation);
-    output.WriteLine(JsonSerializer.Serialize(deck, PayloadJson.Indented));
+    output.WriteLine(JsonSerializer.Serialize(deck, PayloadJson.Options));
     return deck.Slides.Any(slide => slide.Error is not null) ? 1 : 0;
   }
 
@@ -150,7 +150,7 @@ public static class HeadlessRunner
     bool failed = entries.Any(entry => entry.Error is not null);
     if (json)
     {
-      output.WriteLine(JsonSerializer.Serialize(entries, PayloadJson.Indented));
+      output.WriteLine(JsonSerializer.Serialize(entries, PayloadJson.Options));
       return failed ? 1 : 0;
     }
     int width = entries.Count == 0 ? 0 : entries.Max(entry => entry.Id.Length);
@@ -184,7 +184,7 @@ public static class HeadlessRunner
     List<ElementEntry> entries = scene.Items.Select(ElementEntry).ToList();
     if (json)
     {
-      output.WriteLine(JsonSerializer.Serialize(entries, PayloadJson.Indented));
+      output.WriteLine(JsonSerializer.Serialize(entries, PayloadJson.Options));
       return 0;
     }
     output.WriteLine($"{slide.Id}: slide {slide.Number} on layout {slide.Layout}" +
@@ -234,7 +234,7 @@ public static class HeadlessRunner
     ElementDetail detail = Detail(presentation.Theme, slide, item);
     if (json)
     {
-      output.WriteLine(JsonSerializer.Serialize(detail, PayloadJson.Indented));
+      output.WriteLine(JsonSerializer.Serialize(Slim(detail), PayloadJson.Options));
       return 0;
     }
 
@@ -505,7 +505,7 @@ public static class HeadlessRunner
     {
       return;
     }
-    int keyWidth = properties.Max(property => property.Key.Length);
+    int keyWidth = Math.Min(32, properties.Max(property => property.Key.Length));
     int valueWidth = Math.Min(40, properties.Max(property => property.Display.Length));
     foreach (PropertyEntry property in properties)
     {
@@ -516,6 +516,64 @@ public static class HeadlessRunner
         $"← {origin}");
     }
   }
+
+  /// <summary>Drops inspector-only fields (<c>source</c>, <c>shown</c>, and <c>display</c> when it repeats
+  /// <c>value</c>) for CLI <c>--element --json</c>.</summary>
+  private static CliElement Slim(ElementDetail detail)
+  {
+    return new CliElement(
+      detail.Slide,
+      detail.Id,
+      detail.Owner,
+      detail.Kind,
+      detail.Role,
+      detail.Origin,
+      Slim(detail.Properties),
+      detail.Paragraphs?.Select(Slim).ToList(),
+      detail.Cells?.Select(cell => new CliCell(cell.Row, cell.Column, cell.Rows, cell.Columns, cell.Text,
+        Slim(cell.Properties), cell.Paragraphs.Select(Slim).ToList(), cell.Trace)).ToList());
+  }
+
+  private static CliParagraph Slim(ParagraphEntry paragraph)
+  {
+    return new CliParagraph(paragraph.Number, paragraph.Text, paragraph.Level, paragraph.Style,
+      Slim(paragraph.Properties), paragraph.Runs.Select(run => new CliRun(run.Text, run.Styles, run.Field,
+        Slim(run.Properties), run.Trace)).ToList());
+  }
+
+  private static List<CliProperty> Slim(List<PropertyEntry> properties)
+  {
+    return properties.Select(property => new CliProperty(property.Key, property.Value,
+      RedundantDisplay(property) ? null : property.Display, property.Origin)).ToList();
+  }
+
+  private static bool RedundantDisplay(PropertyEntry property)
+  {
+    return property.Value switch
+    {
+      string text => property.Display == text,
+      bool flag => property.Display == (flag ? "true" : "false"),
+      double number => property.Display == Number(number),
+      int number => property.Display == number.ToString(CultureInfo.InvariantCulture),
+      double[] numbers => property.Display == Numbers(numbers),
+      List<string> names => property.Display == string.Join(", ", names),
+      _ => property.Key == "frame"
+    };
+  }
+
+  private record CliProperty(string Key, object Value, string? Display, string? Origin);
+
+  private record CliRun(string Text, List<string>? Styles, string? Field, List<CliProperty> Properties,
+    TracePayload? Trace);
+
+  private record CliParagraph(int Number, string Text, int Level, string? Style, List<CliProperty> Properties,
+    List<CliRun> Runs);
+
+  private record CliCell(int Row, int Column, int Rows, int Columns, string Text, List<CliProperty> Properties,
+    List<CliParagraph> Paragraphs, TracePayload? Trace);
+
+  private record CliElement(string Slide, string Id, string Owner, string Kind, string? Role, string Origin,
+    List<CliProperty> Properties, List<CliParagraph>? Paragraphs, List<CliCell>? Cells);
 
   public static Slide FindSlide(Presentation presentation, string id)
   {

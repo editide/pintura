@@ -752,7 +752,7 @@ public static class CommentList
       : [.. entries.Where(entry => Last(entry).Done is null && Last(entry).Skipped is null)];
     if (json)
     {
-      output.WriteLine(JsonSerializer.Serialize(shown, PayloadJson.Indented));
+      output.WriteLine(JsonSerializer.Serialize(shown, PayloadJson.Options));
       return 0;
     }
     if (entries.Count == 0)
@@ -799,7 +799,7 @@ public static class CommentList
     List<Comment> shown = last is int limit && limit < resolved.Count ? resolved[^limit..] : resolved;
     if (json)
     {
-      output.WriteLine(JsonSerializer.Serialize(shown, PayloadJson.Indented));
+      output.WriteLine(JsonSerializer.Serialize(shown, PayloadJson.Options));
       return 0;
     }
     if (resolved.Count == 0)
