@@ -170,6 +170,7 @@ public class CommandLineTests
   [InlineData("--list --slide cover")]
   [InlineData("--element cover")]
   [InlineData("--docs fonts")]
+  [InlineData("--docs charts waterfalls --json")]
   [InlineData("--list --port 5000")]
   [InlineData("deck --login")]
   [InlineData("--whoami --json")]
@@ -221,6 +222,53 @@ public class CommandLineTests
       // Assert
       writer.ToString().ShouldStartWith(topic.Length == 0 ? "# Pintura" : $"# {topic}");
     }
+  }
+
+  [Fact]
+  public void Docs_section_parses_and_prints_only_the_matching_section()
+  {
+    // Act
+    CommandLineOptions options = CommandLineOptions.Parse(["--docs", "charts", "waterfalls"]);
+    var writer = new StringWriter();
+    Documentation.Write(options.Documentation!, writer, options.DocumentationSection);
+
+    // Assert
+    options.Documentation.ShouldBe("charts");
+    options.DocumentationSection.ShouldBe("waterfalls");
+    string output = writer.ToString();
+    output.ShouldStartWith("## Waterfalls");
+    output.ShouldNotContain("## Series");
+    output.ShouldNotContain("## Data");
+  }
+
+  [Theory]
+  [InlineData("tables", "table-styles", "## Table styles")]
+  [InlineData("tables", "table_styles", "## Table styles")]
+  [InlineData("tables", "styles", "## Table styles")]
+  [InlineData("charts", "mistakes", "## Usual mistakes")]
+  [InlineData("charts", "USUAL MISTAKES", "## Usual mistakes")]
+  public void Docs_section_matches_by_slug_or_substring(string topic, string section, string expectedHeading)
+  {
+    // Act
+    var writer = new StringWriter();
+    Documentation.Write(topic, writer, section);
+
+    // Assert
+    writer.ToString().ShouldStartWith(expectedHeading);
+  }
+
+  [Fact]
+  public void Docs_section_reports_available_or_ambiguous_sections()
+  {
+    // Act
+    Action missing = () => Documentation.Write("charts", new StringWriter(), "nonexistent");
+    Action ambiguous = () => Documentation.Write("charts", new StringWriter(), "s");
+
+    // Assert
+    missing.ShouldThrow<ArgumentException>().Message.ShouldBe(
+      "Unknown section 'nonexistent' in 'charts'. Available: keys, series, waterfalls, data, example, usual-mistakes.");
+    ambiguous.ShouldThrow<ArgumentException>().Message.ShouldBe(
+      "Section 's' in 'charts' matches multiple sections: keys, series, waterfalls, usual-mistakes.");
   }
 
   [Fact]

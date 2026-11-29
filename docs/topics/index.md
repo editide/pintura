@@ -1,6 +1,6 @@
 # Pintura
 
-A presentation is a folder of YAML rendered as slides; run `pintura --docs <topic>` for keys, examples, and usual mistakes.
+A presentation is a folder of YAML rendered as slides; run `pintura --docs <topic> [<section>]` for keys, examples, and usual mistakes.
 
 - `presentations`: `presentation.yaml`, folder layout, slide order, sections, fields.
 - `themes`: `theme.yaml`, colors, fonts, background, title, areas.

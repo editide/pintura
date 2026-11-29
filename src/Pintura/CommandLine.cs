@@ -42,6 +42,8 @@ public class CommandLineOptions
   public bool Help { get; private init; }
   /// <summary>Empty for the index, otherwise a topic name.</summary>
   public string? Documentation { get; private init; }
+  /// <summary>Optional section within the topic for <c>--docs</c>.</summary>
+  public string? DocumentationSection { get; private init; }
   /// <summary>The model's JSON <c>--import</c> reads, and the folder it writes.</summary>
   public string? Import { get; private init; }
   public string? ImportFolder { get; private init; }
@@ -80,6 +82,7 @@ public class CommandLineOptions
     List<string>? ids = null;
     bool export = false;
     string? documentation = null;
+    string? documentationSection = null;
     string? import = null;
     string? importFolder = null;
     bool themeOnly = false;
@@ -217,6 +220,10 @@ public class CommandLineOptions
             {
               throw new ArgumentException($"Unknown documentation topic '{documentation}'. Available: " +
                 $"{string.Join(", ", Pintura.Documentation.Topics)}.");
+            }
+            if (index + 1 < arguments.Length && !arguments[index + 1].StartsWith('-'))
+            {
+              documentationSection = arguments[++index];
             }
           }
           break;
@@ -359,6 +366,7 @@ public class CommandLineOptions
       Ids = ids,
       Export = export,
       Documentation = documentation,
+      DocumentationSection = documentationSection,
       Import = import,
       ImportFolder = importFolder,
       ThemeOnly = themeOnly,
@@ -389,7 +397,7 @@ public class CommandLineOptions
     writer.WriteLine("standalone:");
     writer.WriteLine("  --new <folder>   new presentation (default theme)");
     writer.WriteLine("  --import <deck.pptx>|<deck.json> <folder> [--theme|--slides <list>]   import .pptx* or JSON");
-    writer.WriteLine("  --docs [<topic>]   format reference");
+    writer.WriteLine("  --docs [<topic> [<section>]]   format reference");
     writer.WriteLine("  --login | --logout | --whoami   editide API key (or EDITIDE_API_KEY)");
     writer.WriteLine("  --install-browser | --version | --help   fetch Chromium, version, help");
     writer.WriteLine();

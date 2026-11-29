@@ -25,9 +25,10 @@ The build stays inside the repository because a development build serves the pag
 ```bash
 pintura --docs
 pintura --docs slides
+pintura --docs charts waterfalls
 ```
 
-The first prints the index of topics, and the second prints one topic whole.
+The first prints the index of topics, the second prints one topic whole, and the third prints one `## ` section of a topic by case-insensitive slug or substring.
 Every load error names the topic that explains its fix.
 
 ## Preview a presentation

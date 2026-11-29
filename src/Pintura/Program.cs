@@ -72,7 +72,7 @@ try
 
   if (options.Documentation is not null)
   {
-    Documentation.Write(options.Documentation, Console.Out);
+    Documentation.Write(options.Documentation, Console.Out, options.DocumentationSection);
     return 0;
   }
 
