@@ -1418,12 +1418,20 @@ public partial class Exporter
       scale *= 1000;
       commas += ",";
     }
+    JsonNode? separatorNode = Get(format, "separator");
+    string separator = separatorNode switch
+    {
+      null => ",",
+      JsonValue value when value.TryGetValue(out bool flag) => flag ? "," : "",
+      _ => Text(separatorNode) ?? ","
+    };
+    string decimalMark = Text(Get(format, "decimal")) ?? ".";
+    bool hasCustomSeparator = (separator is not "," and not "") || decimalMark != ".";
     gaps.UnionWith(ExportGaps.Format(Number(Get(format, "scale")), Text(Get(format, "suffix")),
-      Truthy(Get(format, "negativeColor")), null));
+      Truthy(Get(format, "negativeColor")), null, hasCustomSeparator));
     static string Quote(string? text) => string.IsNullOrEmpty(text) ? "" : $"\"{text.Replace("\"", "")}\"";
     int decimals = (int)(Number(Get(format, "decimals")) ?? 0);
-    bool separator = Get(format, "separator") is not JsonNode flag || Truthy(flag);
-    string digits = (separator ? "#,##0" : "0") + (decimals != 0 ? $".{new string('0', decimals)}" : "");
+    string digits = (separator.Length > 0 ? "#,##0" : "0") + (decimals != 0 ? $".{new string('0', decimals)}" : "");
     string positive = $"{Quote(Text(Get(format, "prefix")))}{digits}{commas}" +
       (percent.Length > 0 ? percent : Quote(Text(Get(format, "suffix"))));
     return (Text(Get(format, "negative")) ?? "parentheses") == "parentheses" ? $"{positive};({positive})" : positive;

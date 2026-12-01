@@ -44,12 +44,13 @@ Formats spell numbers in tables, charts, and book references (not literal text);
 | --- | --- |
 | `scale` | Multiplier before display (`0.001` = millions → billions, `100` = ratio → percent). |
 | `decimals` | Decimal places, 0–15. |
-| `separator` | `true` for thousands separators. |
+| `separator` | Thousands separator: `true` for `,`, `false` for none, or a character such as `"."` or `" "`. |
+| `decimal` | Decimal mark (default `"."`, e.g. `","`). |
 | `prefix`, `suffix` | Surrounding text (`$`, `%`); `"\n"` in double quotes breaks a data label. |
 | `negative` | `parentheses` (`($19.6B)`) or `minus` (`-$19.6B`). |
 | `negative_style` | Named style applied to negative numbers. |
 
-Defaults: `scale: 1`, `decimals: 0`, `separator: true`, no prefix/suffix, `negative: parentheses`.
+Defaults: `scale: 1`, `decimals: 0`, `separator: true`, `decimal: "."`, no prefix/suffix, `negative: parentheses`.
 
 A date format sets `date` only (no other keys): `YYYY`/`YY`, `MMMM` (`January`), `MMM` (`Jan`), `MM` (`01`), `M` (`1`), `DD`/`D`, other characters literal (e.g. `MMM-D-'YY` → `Jan-2-'26`).
 Formats `YYYY-MM-DD` dates on chart category axes, table cells, and book date refs; non-dates print as written.

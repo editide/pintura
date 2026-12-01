@@ -2206,7 +2206,9 @@ public partial class Importer
     {
       Scale = (double?)definition["scale"],
       Decimals = (int?)definition["decimals"],
-      Separator = (bool?)definition["separator"],
+      Separator = definition["separator"] is JsonValue sepValue && sepValue.TryGetValue(out bool sepFlag)
+        ? (sepFlag ? "," : "")
+        : (string?)definition["separator"],
       Prefix = (string?)definition["prefix"],
       Suffix = (string?)definition["suffix"],
       Negative = (string?)definition["negative"]

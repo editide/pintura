@@ -660,5 +660,32 @@ public class LoaderTests
     spelled.ShouldBe("10,000,000,000,000,000,000");
   }
 
+  [Fact]
+  public void A_format_supports_custom_thousands_and_decimal_separators()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    string styles = File.ReadAllText(deck.Folder.PathTo("theme/styles.yaml")).Replace(
+      "  long_date: { date: \"MMMM D, YYYY\" }",
+      """
+        long_date: { date: "MMMM D, YYYY" }
+        count_es: { decimals: 0, separator: "." }
+        euros: { decimals: 2, separator: ".", decimal: ",", suffix: " €" }
+        year: { decimals: 0, separator: false }
+        space_sep: { decimals: 1, separator: " ", decimal: "," }
+      """);
+    deck.Write("theme/styles.yaml", styles);
+
+    // Act
+    Dictionary<string, NumberFormat> formats = deck.Load().Theme.Styles.Formats;
+
+    // Assert
+    formats["count_es"].Spell(20500).ShouldBe("20.500");
+    formats["euros"].Spell(1234567.89).ShouldBe("1.234.567,89 €");
+    formats["euros"].Spell(-1234.5).ShouldBe("(1.234,50 €)");
+    formats["year"].Spell(2026).ShouldBe("2026");
+    formats["space_sep"].Spell(12345.6).ShouldBe("12 345,6");
+  }
+
 
 }

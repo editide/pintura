@@ -355,6 +355,22 @@ public class ExporterTests
   }
 
   [Fact]
+  public void A_custom_separator_exports_as_locale_placeholders_and_reports_a_gap()
+  {
+    // Arrange
+    Exporter exporter = NewExporter();
+
+    // Act
+    string code = exporter.NumberFormat(Json("""
+      { "decimals": 2, "separator": ".", "decimal": ",", "suffix": " €", "negative": "minus" }
+      """));
+
+    // Assert
+    code.ShouldBe("#,##0.00\" €\"");
+    exporter.Gaps.ShouldContain(gap => gap.Contains("custom number separator"));
+  }
+
+  [Fact]
   public void A_stacked_chart_becomes_one_series_per_row_with_its_color_and_the_unset_legend_is_removed()
   {
     // Arrange

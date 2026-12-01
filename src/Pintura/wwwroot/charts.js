@@ -25,10 +25,12 @@ function formatNumber(value, format) {
   }
   const scaled = value * format.scale;
   let [whole, fraction] = Math.abs(scaled).toFixed(format.decimals).split('.');
-  if (format.separator) {
-    whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const separator = format.separator === true ? ',' : (format.separator || '');
+  if (separator) {
+    whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
   }
-  const text = `${format.prefix}${whole}${fraction === undefined ? '' : `.${fraction}`}${format.suffix}`;
+  const decimal = format.decimal ?? '.';
+  const text = `${format.prefix}${whole}${fraction === undefined ? '' : `${decimal}${fraction}`}${format.suffix}`;
   if (scaled >= 0) {
     return text;
   }
