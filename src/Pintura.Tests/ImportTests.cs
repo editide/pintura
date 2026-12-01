@@ -31,6 +31,30 @@ public class ImportTests
   }
 
   [Fact]
+  public void A_formatted_table_imports_its_numeric_values_with_custom_separators()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("theme/styles.yaml", DeckFixture.Styles.Replace(
+      "dollars: {", "dollars: { separator: '.', decimal: ',', decimals: 2,"));
+    deck.Table("""
+      data: results.csv
+      header_rows: 1
+      columns:
+        - { format: dollars }
+      """, "Amount\n1234.5\n-9876.25");
+    JsonObject model = Importer.Snapshot(deck.Load());
+    string imported = deck.Folder.PathTo("imported");
+
+    // Act
+    Importer.Import(model.ToJsonString(), deck.Folder.PathTo("deck"), imported);
+
+    // Assert
+    string csv = Directory.GetFiles(Path.Combine(imported, "tables"), "*.csv").Single();
+    File.ReadAllLines(csv).ShouldBe(new[] { "Amount", "1234.5", "-9876.25" });
+  }
+
+  [Fact]
   public void A_title_drawn_over_an_element_survives_import()
   {
     // Arrange

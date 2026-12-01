@@ -2209,6 +2209,7 @@ public partial class Importer
       Separator = definition["separator"] is JsonValue sepValue && sepValue.TryGetValue(out bool sepFlag)
         ? (sepFlag ? "," : "")
         : (string?)definition["separator"],
+      Decimal = (string?)definition["decimal"],
       Prefix = (string?)definition["prefix"],
       Suffix = (string?)definition["suffix"],
       Negative = (string?)definition["negative"]
@@ -2233,8 +2234,23 @@ public partial class Importer
     {
       digits = digits[..^suffix.Length];
     }
-    if (!double.TryParse(digits.Replace(",", ""), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture,
-      out double shown))
+    string separator = format.Separator ?? ",";
+    string decimalMark = format.Decimal ?? ".";
+    int decimals = format.Decimals ?? 0;
+    string fraction = "";
+    if (decimals > 0)
+    {
+      // The fixed number of decimal places identifies the mark even when it also groups thousands.
+      int mark = digits.Length - decimals - decimalMark.Length;
+      if (mark < 1 || !digits.AsSpan(mark).StartsWith(decimalMark, StringComparison.Ordinal))
+      {
+        return null;
+      }
+      fraction = "." + digits[(mark + decimalMark.Length)..];
+      digits = digits[..mark];
+    }
+    string whole = separator.Length == 0 ? digits : digits.Replace(separator, "");
+    if (!double.TryParse(whole + fraction, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double shown))
     {
       return null;
     }
