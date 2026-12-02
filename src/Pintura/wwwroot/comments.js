@@ -1,9 +1,9 @@
 'use strict';
 
 // Reviewers' comments: a right-click on the slide pins one there, on the element under the pointer if any, and a pin
-// opens it again to reword, reply to, revert, or resolve. They live in comments.yaml beside the slides, where an agent
-// reads them with --comments and marks each done or skipped with a note, leaving the pin here for the reviewer to check
-// and resolve, or answer with a reply that the agent marks in turn.
+// opens it again to reword, delete, reply to, revert, or resolve. They live in comments.yaml beside the slides, where
+// an agent reads them with --comments and marks each done or skipped with a note, leaving the pin here for the reviewer
+// to check and resolve, or answer with a reply that the agent marks in turn.
 
 const COMMENT_HINT = 'Enter saves, Esc cancels';
 
@@ -70,6 +70,15 @@ function commentAsks(comment) {
 function commentState(comment) {
   const last = commentAsks(comment).at(-1);
   return last.done ? 'done' : last.skipped ? 'skipped' : 'open';
+}
+
+// A comment no agent has marked yet deletes outright; once an agent has answered, it resolves into history.
+function commentUntouched(comment) {
+  return !comment.done && !comment.skipped && !(comment.replies?.length);
+}
+
+function commentDismiss(comment) {
+  return commentUntouched(comment) ? { remove: comment.id } : { resolve: comment.id };
 }
 
 function commentCounts(comments) {
@@ -159,12 +168,13 @@ function renderStrayComments() {
     const words = element('span', null, row);
     words.textContent = `${comment.slide}: ${comment.text}`;
     words.title = commentTitle(comment);
+    const untouched = commentUntouched(comment);
     const remove = element('button', 'icon-button', row);
     remove.type = 'button';
     remove.textContent = '×';
-    remove.title = 'Resolve this comment';
-    remove.setAttribute('aria-label', 'Resolve this comment');
-    remove.addEventListener('click', () => sendComment({ resolve: comment.id }, comment.slide));
+    remove.title = untouched ? 'Delete this comment' : 'Resolve this comment';
+    remove.setAttribute('aria-label', remove.title);
+    remove.addEventListener('click', () => sendComment(commentDismiss(comment), comment.slide));
   }
 }
 
@@ -266,13 +276,15 @@ function openComment(comment, anchor) {
     });
   }
   if (existing) {
-    const resolve = element('button', 'tool', foot);
-    resolve.type = 'button';
-    resolve.textContent = 'Resolve';
-    resolve.title = 'Resolve this comment, keeping its thread in comments-resolved.yaml';
-    resolve.addEventListener('click', () => {
+    const untouched = commentUntouched(comment);
+    const action = element('button', 'tool', foot);
+    action.type = 'button';
+    action.textContent = untouched ? 'Delete' : 'Resolve';
+    action.title = untouched ? 'Delete this comment'
+      : 'Resolve this comment, keeping its thread in comments-resolved.yaml';
+    action.addEventListener('click', () => {
       closeComment();
-      sendComment({ resolve: comment.id }, comment.slide);
+      sendComment(commentDismiss(comment), comment.slide);
     });
   }
   words.addEventListener('keydown', (event) => {
@@ -292,7 +304,7 @@ function openComment(comment, anchor) {
 }
 
 // Saves what the editor holds: a new comment; a reply to one an agent marked; or new words for the ask still waiting,
-// where emptying a reply drops it and emptying the comment withdraws it.
+// where emptying a reply drops it and emptying the comment deletes it.
 function saveComment() {
   const open = commenting.open;
   if (!open) {
@@ -317,7 +329,7 @@ function saveComment() {
   if (!text && replies.length > 0) {
     sendComment({ restore: { ...comment, replies: replies.slice(0, -1) } }, comment.slide);
   } else if (!text) {
-    sendComment({ resolve: comment.id }, comment.slide);
+    sendComment({ remove: comment.id }, comment.slide);
   } else if (text !== commentAsks(comment).at(-1).text) {
     sendComment({ id: comment.id, text }, comment.slide);
   }
@@ -353,5 +365,8 @@ function installComments(slideView) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { commentPoint, commentDraft, commentCounts, commentDate, commentTitle, unsavedWarning, editedSlide };
+  module.exports = {
+    commentPoint, commentDraft, commentCounts, commentDate, commentTitle, commentUntouched, commentDismiss,
+    unsavedWarning, editedSlide
+  };
 }
