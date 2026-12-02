@@ -5,8 +5,8 @@ const test = require('node:test');
 const wwwroot = path.join(__dirname, '..', 'Pintura', 'wwwroot');
 // The page's scripts share one scope, where shapes.js defines the clamp comments.js uses.
 globalThis.clamp = require(path.join(wwwroot, 'shapes.js')).clamp;
-const { commentPoint, commentDraft, commentCounts, commentDate, commentTitle, unsavedWarning } =
-  require(path.join(wwwroot, 'comments.js'));
+const { commentPoint, commentDraft, commentCounts, commentDate, commentTitle, commentUntouched, commentDismiss,
+  unsavedWarning } = require(path.join(wwwroot, 'comments.js'));
 
 const slide = {
   id: 'revenue',
@@ -125,4 +125,22 @@ test('writing a comment or a reply over edits unsaved on its slide warns, since 
   // Assert
   const warning = 'Unsaved edits: save first, so this points at what you see';
   assert.deepEqual(warnings, [warning, warning, warning, null, null, warning, null, null]);
+});
+
+test('an open comment no agent has marked deletes outright; one with an agent note resolves', () => {
+  // Arrange
+  const untouched = { id: 'a1', text: 'Typo' };
+  const done = { id: 'b2', text: 'Typo', done: 'Fixed it' };
+  const skipped = { id: 'c3', text: 'Typo', skipped: 'Intentional' };
+  const openReply = { id: 'd4', text: 'Typo', done: 'Fixed it', replies: [{ text: 'Still wrong' }] };
+
+  // Act / Assert
+  assert.equal(commentUntouched(untouched), true);
+  assert.equal(commentUntouched(done), false);
+  assert.equal(commentUntouched(skipped), false);
+  assert.equal(commentUntouched(openReply), false);
+  assert.deepEqual(commentDismiss(untouched), { remove: 'a1' });
+  assert.deepEqual(commentDismiss(done), { resolve: 'b2' });
+  assert.deepEqual(commentDismiss(skipped), { resolve: 'c3' });
+  assert.deepEqual(commentDismiss(openReply), { resolve: 'd4' });
 });

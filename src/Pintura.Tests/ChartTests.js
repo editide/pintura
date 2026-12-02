@@ -632,6 +632,22 @@ test('a label of two lines grows away from its point above it, and centers on it
   assert.deepEqual([rightTwo.x, rightTwo.y], [right.x, right.y]);
 });
 
+test('a format spells custom thousands and decimal separators on chart labels', () => {
+  // Arrange
+  const euros = { scale: 1, decimals: 2, separator: '.', decimal: ',', prefix: '', suffix: ' €', negative: 'minus' };
+  const series = [{ name: 'Sales', values: [20500, -1234.5], type: 'line',
+    labels: { show: 'value', position: 'above', format: euros } }];
+
+  // Act
+  const labels = layoutChart(chart({ type: 'line', family: 'line', grouping: 'standard', series,
+    valueAxis: { visible: false, gridlines: false, min: -2000, max: 25000, step: 5000 } }), 400, 200, measure)
+    .filter((primitive) => primitive.part === 'label')
+    .map((primitive) => primitive.text);
+
+  // Assert
+  assert.deepEqual(labels, ['20.500,00 €', '-1.234,50 €']);
+});
+
 test('a plot\'s insets make room around it and its axis labels, which data labels may take', () => {
   // Arrange
   const series = [{ name: 'Close', values: [100, 200], type: 'line',

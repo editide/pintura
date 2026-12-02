@@ -10,8 +10,7 @@ elements:
     shape: rounded_rectangle
     adjust: { corner: 6 }
     frame: [40, 124, 200, 72]
-    fill: light2
-    stroke: none
+    style: tile
     text: |
       Connectivity
       [$4.7B]{.figure .positive}
@@ -19,8 +18,7 @@ elements:
     shape: rounded_rectangle
     adjust: { corner: 6 }
     frame: [40, 228, 200, 72]
-    fill: light2
-    stroke: none
+    style: tile
     text: |
       AI
       [$0.5B]{.figure}
@@ -28,8 +26,7 @@ elements:
     shape: rounded_rectangle
     adjust: { corner: 6 }
     frame: [40, 332, 200, 72]
-    fill: light2
-    stroke: none
+    style: tile
     text: |
       Space
       [($0.6B)]{.figure .negative}

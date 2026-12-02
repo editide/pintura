@@ -160,7 +160,7 @@ function renderPick(slide) {
   view.classList.toggle('enlarged', enlarged !== null);
   if (enlarged === null) {
     const row = element('div', 'pick-variants', view);
-    row.style.gap = `${PICK_GAP}px`;
+    row.style.columnGap = `${PICK_GAP}px`;
     variants.forEach((variant, index) => {
       const column = renderVariant(row, pick, variant, index, slides[index], width, past, resolution);
       const frame = column.querySelector('.pick-frame');

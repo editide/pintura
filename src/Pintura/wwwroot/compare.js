@@ -421,24 +421,32 @@ function baseName() {
   return comparing() ? `${namedBase()} (${state.compare.commit.slice(0, 7)})` : compareBase();
 }
 
-function namedBase() {
-  return comparing() ? `v${state.compare.version.number}` : compareBase()?.slice(0, 7) ?? null;
+function namedBase(compare = state.compare, saving = state.saving, base = compareBase()) {
+  if (compare?.diff) {
+    return `v${compare.version.number}`;
+  }
+  if (base) {
+    return base.slice(0, 7);
+  }
+  return saving?.next > 1 ? `v${saving.next - 1}` : null;
 }
 
 // What the changes run to: a later version, the working tree as the last version saved it, or its unsaved changes.
-function namedHead() {
-  if (state.compare?.head) {
-    return `v${state.compare.head.number}`;
+function namedHead(compare = state.compare, saving = state.saving) {
+  if (compare?.head) {
+    return `v${compare.head.number}`;
   }
-  if (state.compare?.lastSave) {
-    return `v${state.compare.lastSave.number}`;
+  if (compare?.lastSave) {
+    return `v${compare.lastSave.number}`;
   }
-  return !state.saving || state.saving.unsaved ? 'unsaved' : `v${state.saving.next - 1}`;
+  return !saving || saving.unsaved ? 'unsaved' : `v${saving.next - 1}`;
 }
 
 // Both ends, since a range named by its start alone leaves the reader guessing what it's compared with.
-function rangeName() {
-  return `${namedBase()} → ${namedHead()}`;
+function rangeName(compare = state.compare, saving = state.saving, base = compareBase()) {
+  const from = namedBase(compare, saving, base);
+  const to = namedHead(compare, saving);
+  return !from ? to : from === to ? from : `${from} → ${to}`;
 }
 
 function sinceBase() {
@@ -761,6 +769,6 @@ function markText(drawn, node, regions, showingBefore, scale) {
 // #endregion
 
 if (typeof module !== 'undefined') {
-  module.exports = { changeMarks, changedStep, chartParts, earlierName, shownDeck, textChanges, textDiff, textMarks,
-    versionDay, versionTime };
+  module.exports = { changeMarks, changedStep, chartParts, earlierName, rangeName, shownDeck, textChanges, textDiff,
+    textMarks, versionDay, versionTime };
 }

@@ -1359,6 +1359,11 @@ async function renderVersions(menu) {
     element('div', 'versions-note', menu).textContent = 'No saved versions of this presentation yet';
     return;
   }
+  if (state.compare?.error) {
+    element('div', 'versions-note versions-error', menu).textContent =
+      `Can't compare with ${namedBase() || 'that version'}: ${state.compare.error}`;
+    element('div', 'versions-rule', menu);
+  }
   const chosen = compareBase();
   const following = element('button', 'version', menu);
   following.type = 'button';
@@ -1506,14 +1511,20 @@ function renderSaving() {
     button.title = `Save your edits as v${saving.next} (Ctrl+S)`;
   }
   const versions = document.getElementById('versions-button');
+  const hasVersions = Boolean(saving && saving.next > 1);
   // A version that failed to compare still shows its picker, to choose another.
-  versions.hidden = !comparing() && !compareBase();
+  versions.hidden = !comparing() && !compareBase() && !hasVersions;
+  versions.classList.toggle('versions-error', !comparing() && Boolean(state.compare?.error));
   document.getElementById('versions-label').textContent = rangeName();
   const later = state.compare?.head || state.compare?.lastSave;
-  versions.title = !comparing() ? 'Choose a version to show the changes since'
+  versions.title = !comparing()
+    ? state.compare?.error
+      ? `Can't compare with ${namedBase() || 'the last version'}: ${state.compare.error}; choose another version`
+      : 'Choose a version to show the changes since'
     : `Showing the changes from ${namedBase()}, ${versionSubject(state.compare.version)}, to ${namedHead()}` +
       (later ? `, ${versionSubject(later)}` : '') + (state.compare.head ? '; edits wait for the latest changes' : '');
-  document.getElementById('slide-history').hidden = versions.hidden || state.view !== 'slide' || Boolean(state.layout);
+  document.getElementById('slide-history').hidden = (!comparing() && !compareBase()) ||
+    state.view !== 'slide' || Boolean(state.layout);
   document.getElementById('history-newer').disabled = !state.compare?.head;
 }
 

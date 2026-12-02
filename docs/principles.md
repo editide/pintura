@@ -13,7 +13,7 @@ An agent never needs the preview to make a change, only to have it checked.
 
 A slide says `style: caption` or `{.positive}`, and `styles.yaml` says what those look like.
 Restyling a presentation is an edit to one file.
-One-off formatting is fine for a one-off; the same override on several slides is a style waiting to be named, and `--check` says so.
+One-off formatting is fine for a one-off; the same override on several elements, on one slide or across slides, is a style waiting to be named, and `--check` says so.
 Colors work the same way: mostly theme colors, and hex when a color really is fixed.
 
 ## 3. All of the truth is in the files

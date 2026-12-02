@@ -21,8 +21,8 @@ public record ExportTheme(
   Dictionary<string, double[]> Areas);
 
 /// <summary>A named number format, with its <c>negative_style</c> resolved to the color that style sets.</summary>
-public record ExportFormat(double? Scale, int? Decimals, bool? Separator, string? Prefix, string? Suffix,
-  string? Negative, ExportColor? NegativeColor, string? Date);
+public record ExportFormat(double? Scale, int? Decimals, string? Separator, string? Decimal, string? Prefix,
+  string? Suffix, string? Negative, ExportColor? NegativeColor, string? Date);
 
 public record ExportLevel(string? Bullet, ExportColor? BulletColor, double? BulletSize, double? Indent, double? Hanging,
   Dictionary<string, object> Properties);
@@ -294,8 +294,8 @@ public class ExportBuilder
   private ExportFormat Format(NumberFormat format)
   {
     Color? negative = format.NegativeStyle is null ? null : theme.Styles.Styles[format.NegativeStyle].Color;
-    return new ExportFormat(format.Scale, format.Decimals, format.Separator, format.Prefix, format.Suffix,
-      format.Negative, negative is null ? null : Color(negative), format.Date);
+    return new ExportFormat(format.Scale, format.Decimals, format.Separator, format.Decimal, format.Prefix,
+      format.Suffix, format.Negative, negative is null ? null : Color(negative), format.Date);
   }
 
   private ExportColor Color(Color color)
@@ -403,7 +403,8 @@ public static class ExportGaps
     }
   }
 
-  public static IEnumerable<string> Format(double? scale, string? suffix, bool hasNegativeColor, string? date)
+  public static IEnumerable<string> Format(double? scale, string? suffix, bool hasNegativeColor, string? date,
+    bool hasCustomSeparator = false)
   {
     if (!string.IsNullOrEmpty(date))
     {
@@ -428,6 +429,10 @@ public static class ExportGaps
     if (hasNegativeColor)
     {
       yield return "a chart's negative_style isn't exported, as PowerPoint colors negatives only from a fixed palette";
+    }
+    if (hasCustomSeparator)
+    {
+      yield return "a chart's custom number separator isn't fixed in PowerPoint, which renders separators in the viewer's locale";
     }
   }
 
@@ -554,7 +559,9 @@ public static class ExportGaps
         }
         bool hasNegativeColor = format.NegativeStyle is not null &&
           theme.Styles.Styles.TryGetValue(format.NegativeStyle, out TextProperties? style) && style.Color is not null;
-        foreach (string gap in Format(format.Scale, format.Suffix, hasNegativeColor, format.Date))
+        bool hasCustomSeparator = (format.Separator is not null and not "," and not "")
+          || (format.Decimal is not null and not ".");
+        foreach (string gap in Format(format.Scale, format.Suffix, hasNegativeColor, format.Date, hasCustomSeparator))
         {
           yield return gap;
         }

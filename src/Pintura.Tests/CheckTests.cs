@@ -327,6 +327,49 @@ public class CheckTests
   }
 
   [Fact]
+  public void The_same_fill_and_stroke_on_several_shapes_of_one_slide_want_a_style()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/a.yaml", """
+      layout: content
+      elements:
+        - { id: dot_1, shape: ellipse, frame: [100, 100, 20, 20], fill: accent1, stroke: none, bold: true, text: "1" }
+        - { id: dot_2, shape: ellipse, frame: [200, 100, 20, 20], fill: accent1, stroke: none, bold: true, text: "2" }
+        - { id: dot_3, shape: ellipse, frame: [300, 100, 20, 20], fill: accent1, stroke: none, bold: true, text: "3" }
+      """);
+    deck.Write("deck/presentation.yaml", "name: Test deck\ntheme: ../theme\nslides: [a]");
+
+    // Act
+    List<Finding> findings = Checks.Consistency(deck.Load());
+
+    // Assert
+    findings.Select(finding => (finding.Where, finding.Message)).ShouldContain(("a/dot_1",
+      "the same one-off formatting (bold: true, fill: accent1, stroke: none) is on 3 elements of a (dot_1, dot_2, " +
+      "dot_3); name a style for it in styles.yaml"));
+  }
+
+  [Fact]
+  public void The_same_formatting_on_two_shapes_of_one_slide_is_still_a_one_off()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/a.yaml", """
+      layout: content
+      elements:
+        - { id: dot_1, shape: ellipse, frame: [100, 100, 20, 20], fill: accent1, stroke: none, bold: true, text: "1" }
+        - { id: dot_2, shape: ellipse, frame: [200, 100, 20, 20], fill: accent1, stroke: none, bold: true, text: "2" }
+      """);
+    deck.Write("deck/presentation.yaml", "name: Test deck\ntheme: ../theme\nslides: [a]");
+
+    // Act
+    List<Finding> findings = Checks.Consistency(deck.Load());
+
+    // Assert
+    findings.ShouldNotContain(finding => finding.Message.Contains("one-off formatting"));
+  }
+
+  [Fact]
   public void The_same_fill_on_boxes_of_different_styles_is_a_coincidence_rather_than_a_style()
   {
     // Arrange
@@ -1464,6 +1507,78 @@ public class CheckTests
 
     // Assert
     clock.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(15));
+  }
+
+  [Fact]
+  public void Unreferenced_slides_charts_tables_and_csvs_are_warnings()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/leftover.yaml", "layout: content\ntitle: Cut\n");
+    deck.Write("deck/slides/pick-a.yaml", "layout: content\ntitle: A\n");
+    deck.Write("deck/slides/pick-b.yaml", "layout: content\ntitle: B\n");
+    deck.Write("deck/picks.yaml", """
+      - id: p1
+        by: Agent
+        date: 2026-12-02 10:00
+        rev: 3f9a1c2
+        variants:
+          - slide: pick-a
+            intent: Option A
+          - slide: pick-b
+            intent: Option B
+      """);
+    deck.Write("deck/charts/used.csv", "a,b\nx,1\n");
+    deck.Write("deck/charts/used.yaml", "type: clustered_column\ndata: used.csv\n");
+    deck.Write("deck/charts/old.csv", "a,b\nx,1\n");
+    deck.Write("deck/charts/old.yaml", "type: clustered_column\ndata: old.csv\n");
+    deck.Write("deck/tables/used.csv", "a,b\nx,1\n");
+    deck.Write("deck/tables/used.yaml", "data: used.csv\n");
+    deck.Write("deck/tables/old.csv", "a,b\nx,1\n");
+    deck.Write("deck/tables/old.yaml", "data: old.csv\n");
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Used
+      elements:
+        - id: chart
+          chart: used
+          frame: [40, 120, 400, 300]
+        - id: table
+          table: used
+          frame: [480, 120, 400, 300]
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Structure(deck.Load());
+
+    // Assert
+    findings.Select(finding => (finding.Level, finding.Where)).ShouldBe(
+    [
+      ("warning", "slides/leftover.yaml"),
+      ("warning", "charts/old.yaml"),
+      ("warning", "tables/old.yaml"),
+      ("warning", "charts/old.csv"),
+      ("warning", "tables/old.csv")
+    ]);
+  }
+
+  [Fact]
+  public void Unreferenced_charts_and_tables_wait_when_a_slide_fails_to_load()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/leftover.yaml", "layout: content\ntitle: Cut\n");
+    deck.Write("deck/charts/used.csv", "a,b\nx,1\n");
+    deck.Write("deck/charts/used.yaml", "type: clustered_column\ndata: used.csv\n");
+    deck.Write("deck/slides/two.yaml", "layout: nonexistent\n");
+
+    // Act
+    List<Finding> findings = Checks.Structure(deck.Load());
+
+    // Assert
+    findings.ShouldContain(finding => finding.Level == "error" && finding.Where == "two");
+    findings.ShouldContain(finding => finding.Level == "warning" && finding.Where == "slides/leftover.yaml");
+    findings.ShouldNotContain(finding => finding.Where.StartsWith("charts/", StringComparison.Ordinal));
   }
 
 

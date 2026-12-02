@@ -442,6 +442,32 @@ public class SaveTests
     draft.ShouldBe("First version");
   }
 
+  [Fact]
+  public void A_draft_falls_back_when_the_last_version_does_not_load()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/picks.yaml", """
+      - id: abcd
+        variants:
+          - slide: two
+      """);
+    GitHelper.Commit(deck.Folder.Root);
+    Edit(deck, "deck/picks.yaml", null);
+    Edit(deck, "deck/slides/two.yaml", "layout: content\ntitle: Fixed");
+    Presentation current = PresentationLoader.Load(deck.Folder.PathTo("deck"));
+
+    // Act
+    SaveBox box = Saves.Box(deck.Folder.PathTo("deck"), current);
+    DeckVersion saved = Saves.Save(deck.Folder.PathTo("deck"), null, current);
+
+    // Assert
+    box.Message.ShouldBe("Edited the presentation's files");
+    box.Parts.Select(part => part.Label).ShouldBe(["Slide 2", "The picks"]);
+    saved.Number.ShouldBe(2);
+    saved.Subject.ShouldBe("Edited the presentation's files");
+  }
+
   /// <summary>Writes a file as the page does, so saving takes it; a null content removes it.</summary>
   private static void Edit(DeckFixture deck, string relative, string? content)
   {

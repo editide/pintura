@@ -50,7 +50,7 @@ public static class Checks
   private const double MinimumContrast = 1.8;
   // Below this many other slides agreeing, there is no rest of the presentation for one slide to differ from.
   private const int Agreeing = 2;
-  private const int RepeatedOnSlides = 3;
+  private const int RepeatedOn = 3;
 
   /// <summary>What a change introduced and what it cleared. A finding is the same one when the other side has it word
   /// for word, or failing that the same kind at the same level on the same element, so text overflowing by more than
@@ -131,7 +131,91 @@ public static class Checks
       .Select(slide => Structure(slide.Error!, slide.Id) with { Slide = slide.Id })
       .Concat(presentation.Offered.Where(slide => slide.Error is null)
         .SelectMany(slide => Flattened(presentation, slide, scenes)))
+      .Concat(Unreferenced(presentation))
       .ToList();
+  }
+
+  /// <summary>Files in <c>slides/</c>, <c>charts/</c>, or <c>tables/</c> that nothing in the presentation uses, such
+  /// as leftovers after cutting a slide from <c>presentation.yaml</c>.</summary>
+  private static IEnumerable<Finding> Unreferenced(Presentation presentation)
+  {
+    if (string.IsNullOrEmpty(presentation.Root))
+    {
+      yield break;
+    }
+    IEnumerable<string> Ordered(string folder, string pattern) => presentation.Files
+      .Files(Path.Combine(presentation.Root, folder), pattern)
+      .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal);
+
+    HashSet<string> usedSlides = new HashSet<string>(
+      presentation.Offered.Select(slide => slide.Id).Concat(presentation.Picks.SelectMany(PickFile.Slides)),
+      StringComparer.Ordinal);
+    foreach (string path in Ordered("slides", "*.yaml"))
+    {
+      string name = Path.GetFileName(path);
+      string stem = Path.GetFileNameWithoutExtension(name);
+      if (!usedSlides.Contains(stem))
+      {
+        yield return new Finding("warning", "structure", $"slides/{name}",
+          $"not in presentation.yaml or picks.yaml; delete it or add {stem} to slides") { Topic = "presentations" };
+      }
+    }
+
+    // A slide that failed to load can't name the charts and tables it uses, so wait until every slide loads.
+    if (presentation.Offered.Any(slide => slide.Error is not null))
+    {
+      yield break;
+    }
+
+    foreach (string path in Ordered("charts", "*.yaml"))
+    {
+      string name = Path.GetFileName(path);
+      if (!presentation.Charts.ContainsKey(Path.GetFileNameWithoutExtension(name)))
+      {
+        yield return new Finding("warning", "structure", $"charts/{name}",
+          "no slide, layout, or theme uses this chart; delete it") { Topic = "charts" };
+      }
+    }
+
+    foreach (string path in Ordered("tables", "*.yaml"))
+    {
+      string name = Path.GetFileName(path);
+      if (!presentation.Tables.ContainsKey(Path.GetFileNameWithoutExtension(name)))
+      {
+        yield return new Finding("warning", "structure", $"tables/{name}",
+          "no slide, layout, or theme uses this table; delete it") { Topic = "tables" };
+      }
+    }
+
+    var pathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+    var usedCsvs = new HashSet<string>(pathComparer);
+    foreach (Chart chart in presentation.Charts.Values)
+    {
+      if (!string.IsNullOrEmpty(chart.Data))
+      {
+        usedCsvs.Add(Path.GetFullPath(Path.Combine(presentation.Root, "charts", chart.Data)));
+      }
+    }
+    foreach (Table table in presentation.Tables.Values)
+    {
+      if (!string.IsNullOrEmpty(table.Data))
+      {
+        usedCsvs.Add(Path.GetFullPath(Path.Combine(presentation.Root, "tables", table.Data)));
+      }
+    }
+
+    foreach (string folder in new[] { "charts", "tables" })
+    {
+      foreach (string path in Ordered(folder, "*.csv"))
+      {
+        if (!usedCsvs.Contains(Path.GetFullPath(path)))
+        {
+          string name = Path.GetFileName(path);
+          yield return new Finding("warning", "structure", $"{folder}/{name}",
+            "no chart or table reads this CSV; delete it") { Topic = folder };
+        }
+      }
+    }
   }
 
   /// <summary>A fill on an SVG of several colors, such as a logo, which it paints in one.</summary>
@@ -1117,8 +1201,8 @@ public static class Checks
     }
   }
 
-  /// <summary>The same one-off formatting on several slides, which wants to be a style. Only what a style can hold
-  /// counts.</summary>
+  /// <summary>The same one-off formatting on several slides or elements, which wants to be a style. Only what a style
+  /// can hold counts.</summary>
   private static IEnumerable<Finding> RepeatedOneOffs(List<Slide> slides)
   {
     var seen = new List<OneOff>();
@@ -1159,18 +1243,29 @@ public static class Checks
       seen.GroupBy(entry => (entry.Formatting, entry.Style)))
     {
       List<string> on = group.Select(entry => entry.Slide).Distinct().ToList();
-      if (on.Count < RepeatedOnSlides)
+      List<OneOff> elements = group.DistinctBy(entry => (entry.Slide, entry.Id)).ToList();
+      if (on.Count < RepeatedOn && elements.Count < RepeatedOn)
       {
         continue;
       }
       OneOff first = group.First();
+      string where = on.Count >= RepeatedOn
+        ? $"{on.Count} slides, {string.Join(", ", on)}"
+        : on.Count == 1
+          ? $"{elements.Count} elements of {first.Slide} ({Listed(elements.Select(entry => entry.Id))})"
+          : $"{elements.Count} elements ({Listed(elements.Select(entry => $"{entry.Slide}/{entry.Id}"))})";
       yield return new Finding("warning", "consistency", $"{first.Slide}/{first.Id}",
-        $"the same one-off formatting ({group.Key.Formatting}) is on {on.Count} slides, {string.Join(", ", on)}; name a " +
-        "style for it in styles.yaml")
+        $"the same one-off formatting ({group.Key.Formatting}) is on {where}; name a style for it in styles.yaml")
       {
         Slide = first.Slide
       };
     }
+  }
+
+  private static string Listed(IEnumerable<string> names)
+  {
+    List<string> all = names.ToList();
+    return all.Count <= 5 ? string.Join(", ", all) : $"{string.Join(", ", all.Take(3))}, and {all.Count - 3} more";
   }
 
   /// <summary>What a text box or shape sets of itself that a style could hold instead.</summary>

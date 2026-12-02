@@ -903,6 +903,10 @@ main {
   font-size: 13px;
 }
 
+.versions-error {
+  color: var(--bad);
+}
+
 .versions-rule {
   height: 1px;
   margin: 4px 6px;
@@ -1188,8 +1192,10 @@ main {
 }
 
 .pick-variants {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto auto;
+  row-gap: 8px;
 }
 
 .pick-variant {
@@ -1199,8 +1205,19 @@ main {
   gap: 8px;
 }
 
+/* Variants share row tracks so intents wrapping to different line counts keep their frames aligned. */
+.pick-variants > .pick-variant {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  align-items: start;
+}
+
 .pick-variant .pick-keep {
   align-self: center;
+  justify-self: center;
 }
 
 .pick-intent {
@@ -1258,6 +1275,7 @@ main {
 
 .pick-kept {
   align-self: center;
+  justify-self: center;
   padding: 2px 10px;
   border-radius: var(--radius-sm);
   background: var(--ok-soft);

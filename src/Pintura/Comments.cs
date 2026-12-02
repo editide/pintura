@@ -516,10 +516,14 @@ public static class CommentFile
   private static Comment Draft(Presentation presentation, Comment draft, Texts files, string author, DateTime now,
     Snapshot? seen)
   {
-    Slide slide = presentation.Find(draft.Slide)
-      ?? throw new PatchException($"no slide {draft.Slide}");
-    // Putting back a comment whose element has since gone keeps it, for the check to report.
-    if (draft.Id.Length == 0 && draft.Element is string element && slide.Error is null &&
+    bool fresh = draft.Id.Length == 0;
+    Slide? slide = presentation.Find(draft.Slide);
+    if (fresh && slide is null)
+    {
+      throw new PatchException($"no slide {draft.Slide}");
+    }
+    // Putting back a comment whose slide or element has since gone keeps it, for the check to report.
+    if (fresh && draft.Element is string element && slide!.Error is null &&
       SceneBuilder.Build(presentation, slide).Items.All(item => item.Id != element))
     {
       throw new PatchException($"no element {element} on {slide.Id}");
@@ -528,11 +532,10 @@ public static class CommentFile
     {
       throw new PatchException("a comment's at is [x, y] in points");
     }
-    if (draft.Id.Length > 0 && files.Entries.Any(entry => entry.Comment.Id == draft.Id))
+    if (!fresh && files.Entries.Any(entry => entry.Comment.Id == draft.Id))
     {
       throw new PatchException($"comment {draft.Id} is already there", true);
     }
-    bool fresh = draft.Id.Length == 0;
     // Ids stay unique across the resolved comments too, so a thread's id names it for good.
     var taken = files.Entries.Concat(files.Archived).Select(entry => entry.Comment.Id)
       .ToHashSet(StringComparer.Ordinal);

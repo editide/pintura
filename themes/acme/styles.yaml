@@ -27,6 +27,7 @@ styles:
   lead: { size: 18, bold: true, space_after: 6 }
   figure: { font: heading, size: 28, bold: true }
   callout: { size: 16, color: dark2 }
+  tile: { fill: light2, stroke: none }
   caption: { size: 11, color: muted }
   source: { size: 9, italic: true, color: muted }
   emphasis: { bold: true, color: accent1 }

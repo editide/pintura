@@ -462,7 +462,8 @@ public class NumberFormat
 {
   public double? Scale { get; init; }
   public int? Decimals { get; init; }
-  public bool? Separator { get; init; }
+  public string? Separator { get; init; }
+  public string? Decimal { get; init; }
   public string? Prefix { get; init; }
   public string? Suffix { get; init; }
   public string? Negative { get; init; }
@@ -512,8 +513,10 @@ public class NumberFormat
     string digits = Math.Round(Math.Abs(scaled), Decimals ?? 0, MidpointRounding.AwayFromZero)
       .ToString($"F{Decimals ?? 0}", CultureInfo.InvariantCulture);
     string[] parts = digits.Split('.');
-    string whole = Separator ?? true ? Grouped(parts[0]) : parts[0];
-    string text = $"{Prefix}{whole}{(parts.Length > 1 ? $".{parts[1]}" : "")}{Suffix}";
+    string separator = Separator ?? ",";
+    string whole = separator.Length > 0 ? Grouped(parts[0], separator) : parts[0];
+    string decimalMark = Decimal ?? ".";
+    string text = $"{Prefix}{whole}{(parts.Length > 1 ? $"{decimalMark}{parts[1]}" : "")}{Suffix}";
     if (scaled >= 0)
     {
       return text;
@@ -521,15 +524,15 @@ public class NumberFormat
     return (Negative ?? "parentheses") == "parentheses" ? $"({text})" : $"-{text}";
   }
 
-  /// <summary>Digits with a comma every three from the right, at any length, where a long would overflow.</summary>
-  private static string Grouped(string digits)
+  /// <summary>Digits with a separator every three from the right, at any length, where a long would overflow.</summary>
+  private static string Grouped(string digits, string separator)
   {
     var text = new System.Text.StringBuilder();
     for (int index = 0; index < digits.Length; index++)
     {
       if (index > 0 && (digits.Length - index) % 3 == 0)
       {
-        text.Append(',');
+        text.Append(separator);
       }
       text.Append(digits[index]);
     }

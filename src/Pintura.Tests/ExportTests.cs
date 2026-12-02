@@ -96,7 +96,7 @@ public class ExportTests
     ExportFormat billions = ExportBuilder.Build(deck.Load()).Theme.Formats["billions"];
 
     // Assert
-    billions.ShouldBe(new ExportFormat(0.001, 1, null, "$", "B", "parentheses",
+    billions.ShouldBe(new ExportFormat(0.001, 1, null, null, "$", "B", "parentheses",
       new ExportColor(null, "#C00000", null, null, null), null));
   }
 

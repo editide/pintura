@@ -215,8 +215,8 @@ public record ChartTextPayload(string Font, double Size, string Color);
 
 /// <summary>A named format with Libreta's defaults for what it leaves out; null where a number shows as written.
 /// </summary>
-public record FormatPayload(double Scale, int Decimals, bool Separator, string Prefix, string Suffix, string Negative,
-  string? NegativeColor);
+public record FormatPayload(double Scale, int Decimals, string Separator, string Decimal, string Prefix, string Suffix,
+  string Negative, string? NegativeColor);
 
 public record StrokePayload(string Color, double Width, string Dash);
 
@@ -789,8 +789,9 @@ public static class PayloadBuilder
     }
     NumberFormat format = theme.Styles.Formats[name];
     Color? negative = format.NegativeStyle is null ? null : theme.Styles.Styles[format.NegativeStyle].Color;
-    return new FormatPayload(format.Scale ?? 1, format.Decimals ?? 0, format.Separator ?? true, format.Prefix ?? "",
-      format.Suffix ?? "", format.Negative ?? "parentheses", negative is null ? null : Hex(negative, theme));
+    return new FormatPayload(format.Scale ?? 1, format.Decimals ?? 0, format.Separator ?? ",", format.Decimal ?? ".",
+      format.Prefix ?? "", format.Suffix ?? "", format.Negative ?? "parentheses",
+      negative is null ? null : Hex(negative, theme));
   }
 
   private static StrokePayload? Stroke(Dictionary<string, Resolved> properties, Theme theme, string key = "stroke")

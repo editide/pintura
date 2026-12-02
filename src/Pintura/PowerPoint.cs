@@ -2490,7 +2490,7 @@ public partial class PowerPointMapping
     {
       Scale = (double?)format["scale"],
       Decimals = (int)format["decimals"]!,
-      Separator = (bool)format["separator"]!,
+      Separator = (bool)format["separator"]! ? "," : "",
       Prefix = (string?)format["prefix"],
       Suffix = (string?)format["suffix"],
       Negative = (string)format["negative"]!

@@ -311,9 +311,17 @@ public static class HtmlExport
         .ToString(CultureInfo.InvariantCulture);
     }
     double scaled = value * format.Scale;
+    NumberFormatInfo numberFormat = format.Separator is "," or "" && format.Decimal == "."
+      ? CultureInfo.InvariantCulture.NumberFormat
+      : (NumberFormatInfo)CultureInfo.InvariantCulture.NumberFormat.Clone();
+    if (!ReferenceEquals(numberFormat, CultureInfo.InvariantCulture.NumberFormat))
+    {
+      numberFormat.NumberGroupSeparator = format.Separator;
+      numberFormat.NumberDecimalSeparator = format.Decimal;
+    }
     string digits = Math.Abs(scaled).ToString(
-      (format.Separator ? "#,0" : "0") + (format.Decimals > 0 ? "." + new string('0', format.Decimals) : ""),
-      CultureInfo.InvariantCulture);
+      (format.Separator.Length > 0 ? "#,0" : "0") + (format.Decimals > 0 ? "." + new string('0', format.Decimals) : ""),
+      numberFormat);
     string text = format.Prefix + digits + format.Suffix;
     if (scaled >= 0)
     {

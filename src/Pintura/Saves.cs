@@ -27,6 +27,7 @@ public record SaveBox(string Message, string? Mixed, List<SavePart> Parts);
 public static class Saves
 {
   public const string First = "First version";
+  private const string Fallback = "Edited the presentation's files";
 
   /// <summary>Outside a repository everything is unsaved, and the page's.</summary>
   public static SaveStatus Status(string root)
@@ -203,13 +204,17 @@ public static class Saves
     {
       parts.Add("the theme");
     }
+    if (parts.Count == 0 && removed.Count == 0 && files.Any(path => Picked(scope, path)))
+    {
+      parts.Add("the picks");
+    }
     string label = Joined(parts) ?? "";
     if (removed.Count > 0)
     {
       string gone = $"removing {(removed.Count == 1 ? "slide" : "slides")} {Joined(removed)}";
       label = label.Length > 0 ? $"{label}, {gone}" : gone;
     }
-    return label.StartsWith("presentation.yaml", StringComparison.Ordinal)
+    return label.Length == 0 || label.StartsWith("presentation.yaml", StringComparison.Ordinal)
       ? label
       : char.ToUpperInvariant(label[0]) + label[1..];
   }
@@ -417,9 +422,9 @@ public static class Saves
         diff = Differ.Compare(before, after);
       }
     }
-    catch (InvalidDataException)
+    catch (Exception exception) when (exception is InvalidDataException or LoadException)
     {
-      return First;
+      return Revisions.Count(scope, pending.Head) == 0 ? First : Fallback;
     }
     HashSet<string> edited = [.. pending.Edited.Keys];
     HashSet<string> mine = [.. edited.Select(scope.Slide).OfType<string>()];
@@ -556,7 +561,7 @@ public static class Saves
     }
     if (parts.Count == 0)
     {
-      return "Edited the presentation's files";
+      return Fallback;
     }
     string sentence = parts.Count == 1
       ? parts[0]

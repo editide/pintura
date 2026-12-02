@@ -488,7 +488,8 @@ public partial class PresentationLoader
     {
       Scale = map.Take("scale")?.AsNumber(),
       Decimals = map.Take("decimals")?.AsInteger(0, 15),
-      Separator = map.Take("separator")?.AsBoolean(),
+      Separator = map.Take("separator") is Node separatorNode ? ReadSeparator(separatorNode) : null,
+      Decimal = map.Take("decimal")?.AsString(),
       Prefix = map.Take("prefix")?.AsString(),
       Suffix = map.Take("suffix")?.AsString(),
       Negative = map.Take("negative")?.AsChoice("parentheses", "minus"),
@@ -496,6 +497,16 @@ public partial class PresentationLoader
     };
     map.Done();
     return format;
+  }
+
+  private static string ReadSeparator(Node node)
+  {
+    if (node.Yaml is YamlDotNet.RepresentationModel.YamlScalarNode
+      { Style: YamlDotNet.Core.ScalarStyle.Plain, Value: "true" or "false" } scalar)
+    {
+      return scalar.Value == "true" ? "," : "";
+    }
+    return node.AsString();
   }
 
   private static double ReadOpacity(Node node)

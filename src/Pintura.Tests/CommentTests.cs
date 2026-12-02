@@ -230,6 +230,21 @@ public class CommentTests
   }
 
   [Fact]
+  public void Undoing_removing_a_comment_on_a_gone_slide_puts_it_back()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/comments.yaml", "- { id: a1, slide: gone, at: [0, 0], text: Hi }");
+
+    // Act
+    CommentChange undo = CommentFile.Apply(deck.Load(), new CommentChange(Remove: "a1"), "Ana", Now);
+    CommentFile.Apply(deck.Load(), undo, "Ana", Now);
+
+    // Assert
+    deck.Load().Comments.Select(comment => (comment.Id, comment.Slide, comment.Text)).ShouldBe([("a1", "gone", "Hi")]);
+  }
+
+  [Fact]
   public void Rewording_a_comment_replaces_its_text_and_answers_with_the_comment_it_was()
   {
     // Arrange
