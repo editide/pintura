@@ -131,7 +131,91 @@ public static class Checks
       .Select(slide => Structure(slide.Error!, slide.Id) with { Slide = slide.Id })
       .Concat(presentation.Offered.Where(slide => slide.Error is null)
         .SelectMany(slide => Flattened(presentation, slide, scenes)))
+      .Concat(Unreferenced(presentation))
       .ToList();
+  }
+
+  /// <summary>Files in <c>slides/</c>, <c>charts/</c>, or <c>tables/</c> that nothing in the presentation uses, such
+  /// as leftovers after cutting a slide from <c>presentation.yaml</c>.</summary>
+  private static IEnumerable<Finding> Unreferenced(Presentation presentation)
+  {
+    if (string.IsNullOrEmpty(presentation.Root))
+    {
+      yield break;
+    }
+    IEnumerable<string> Ordered(string folder, string pattern) => presentation.Files
+      .Files(Path.Combine(presentation.Root, folder), pattern)
+      .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal);
+
+    HashSet<string> usedSlides = new HashSet<string>(
+      presentation.Offered.Select(slide => slide.Id).Concat(presentation.Picks.SelectMany(PickFile.Slides)),
+      StringComparer.Ordinal);
+    foreach (string path in Ordered("slides", "*.yaml"))
+    {
+      string name = Path.GetFileName(path);
+      string stem = Path.GetFileNameWithoutExtension(name);
+      if (!usedSlides.Contains(stem))
+      {
+        yield return new Finding("warning", "structure", $"slides/{name}",
+          $"not in presentation.yaml or picks.yaml; delete it or add {stem} to slides") { Topic = "presentations" };
+      }
+    }
+
+    // A slide that failed to load can't name the charts and tables it uses, so wait until every slide loads.
+    if (presentation.Offered.Any(slide => slide.Error is not null))
+    {
+      yield break;
+    }
+
+    foreach (string path in Ordered("charts", "*.yaml"))
+    {
+      string name = Path.GetFileName(path);
+      if (!presentation.Charts.ContainsKey(Path.GetFileNameWithoutExtension(name)))
+      {
+        yield return new Finding("warning", "structure", $"charts/{name}",
+          "no slide, layout, or theme uses this chart; delete it") { Topic = "charts" };
+      }
+    }
+
+    foreach (string path in Ordered("tables", "*.yaml"))
+    {
+      string name = Path.GetFileName(path);
+      if (!presentation.Tables.ContainsKey(Path.GetFileNameWithoutExtension(name)))
+      {
+        yield return new Finding("warning", "structure", $"tables/{name}",
+          "no slide, layout, or theme uses this table; delete it") { Topic = "tables" };
+      }
+    }
+
+    var pathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+    var usedCsvs = new HashSet<string>(pathComparer);
+    foreach (Chart chart in presentation.Charts.Values)
+    {
+      if (!string.IsNullOrEmpty(chart.Data))
+      {
+        usedCsvs.Add(Path.GetFullPath(Path.Combine(presentation.Root, "charts", chart.Data)));
+      }
+    }
+    foreach (Table table in presentation.Tables.Values)
+    {
+      if (!string.IsNullOrEmpty(table.Data))
+      {
+        usedCsvs.Add(Path.GetFullPath(Path.Combine(presentation.Root, "tables", table.Data)));
+      }
+    }
+
+    foreach (string folder in new[] { "charts", "tables" })
+    {
+      foreach (string path in Ordered(folder, "*.csv"))
+      {
+        if (!usedCsvs.Contains(Path.GetFullPath(path)))
+        {
+          string name = Path.GetFileName(path);
+          yield return new Finding("warning", "structure", $"{folder}/{name}",
+            "no chart or table reads this CSV; delete it") { Topic = folder };
+        }
+      }
+    }
   }
 
   /// <summary>A fill on an SVG of several colors, such as a logo, which it paints in one.</summary>

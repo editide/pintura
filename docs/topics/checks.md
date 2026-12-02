@@ -6,7 +6,7 @@ Exits 1 on errors, 0 on warnings only.
 | Kind | Finding | Level |
 | --- | --- | --- |
 | Structure | Load errors: unknown layouts, placeholders, areas, styles, colors, fields, or keys; duplicate ids; missing media. | error |
-| Structure | `fill` flattening a multi-color SVG. | warning |
+| Structure | `fill` flattening a multi-color SVG; unreferenced files in `slides/`, `charts/`, or `tables/`. | warning |
 | Text | Text overflowing frame (or insets under `fit: shrink`); table rows exceeding frame bottom. | error |
 | Text | `fit: shrink` below `checks.shrink` %; wrapped text overflowing if 1% wider; orphan last line of 1–2 words (or 1 word in a table cell) shorter than prior line; fonts that aren't installed; contrast below 1.8:1 against painted background (unmeasured over pictures/gradients). | warning |
 | Geometry | Table columns wider than frame. | error |

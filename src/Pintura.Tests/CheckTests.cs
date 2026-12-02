@@ -1466,5 +1466,77 @@ public class CheckTests
     clock.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(15));
   }
 
+  [Fact]
+  public void Unreferenced_slides_charts_tables_and_csvs_are_warnings()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/leftover.yaml", "layout: content\ntitle: Cut\n");
+    deck.Write("deck/slides/pick-a.yaml", "layout: content\ntitle: A\n");
+    deck.Write("deck/slides/pick-b.yaml", "layout: content\ntitle: B\n");
+    deck.Write("deck/picks.yaml", """
+      - id: p1
+        by: Agent
+        date: 2026-12-02 10:00
+        rev: 3f9a1c2
+        variants:
+          - slide: pick-a
+            intent: Option A
+          - slide: pick-b
+            intent: Option B
+      """);
+    deck.Write("deck/charts/used.csv", "a,b\nx,1\n");
+    deck.Write("deck/charts/used.yaml", "type: clustered_column\ndata: used.csv\n");
+    deck.Write("deck/charts/old.csv", "a,b\nx,1\n");
+    deck.Write("deck/charts/old.yaml", "type: clustered_column\ndata: old.csv\n");
+    deck.Write("deck/tables/used.csv", "a,b\nx,1\n");
+    deck.Write("deck/tables/used.yaml", "data: used.csv\n");
+    deck.Write("deck/tables/old.csv", "a,b\nx,1\n");
+    deck.Write("deck/tables/old.yaml", "data: old.csv\n");
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Used
+      elements:
+        - id: chart
+          chart: used
+          frame: [40, 120, 400, 300]
+        - id: table
+          table: used
+          frame: [480, 120, 400, 300]
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Structure(deck.Load());
+
+    // Assert
+    findings.Select(finding => (finding.Level, finding.Where)).ShouldBe(
+    [
+      ("warning", "slides/leftover.yaml"),
+      ("warning", "charts/old.yaml"),
+      ("warning", "tables/old.yaml"),
+      ("warning", "charts/old.csv"),
+      ("warning", "tables/old.csv")
+    ]);
+  }
+
+  [Fact]
+  public void Unreferenced_charts_and_tables_wait_when_a_slide_fails_to_load()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/leftover.yaml", "layout: content\ntitle: Cut\n");
+    deck.Write("deck/charts/used.csv", "a,b\nx,1\n");
+    deck.Write("deck/charts/used.yaml", "type: clustered_column\ndata: used.csv\n");
+    deck.Write("deck/slides/two.yaml", "layout: nonexistent\n");
+
+    // Act
+    List<Finding> findings = Checks.Structure(deck.Load());
+
+    // Assert
+    findings.ShouldContain(finding => finding.Level == "error" && finding.Where == "two");
+    findings.ShouldContain(finding => finding.Level == "warning" && finding.Where == "slides/leftover.yaml");
+    findings.ShouldNotContain(finding => finding.Where.StartsWith("charts/", StringComparison.Ordinal));
+  }
+
 
 }

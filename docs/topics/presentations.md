@@ -52,5 +52,6 @@ Built-in fields: `${slide}` (slide number) and `${section}`; define every other 
 
 - Numbering file names (`01-cover.yaml`): `slides` controls order.
 - Including folder or extension: write `revenue`, not `slides/revenue.yaml`.
+- Removing a slide from `presentation.yaml` without deleting `slides/<stem>.yaml` (and any `charts/` or `tables/` files only it used): git holds the history, and `--check` warns on unreferenced files.
 - Using an undefined `${field}`: causes an error, not empty text.
 - Omitting a field used by the theme/layouts: search them for `${`.
