@@ -381,6 +381,40 @@ public class ServerCompareSaveTests
     after.GetProperty("slides").EnumerateArray().Select(slide => slide.GetString()).ShouldBe(["one"]);
   }
 
+  [Fact]
+  public async Task A_broken_last_version_still_drafts_a_save_and_lists_versions()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    GitHelper.Commit(deck.Folder.Root);
+    const string conflicting = "- id: abcd\n  variants:\n    - slide: two\n";
+    deck.Write("deck/picks.yaml", conflicting);
+    GitHelper.Git(deck.Folder.Root, "add", "deck/picks.yaml");
+    GitHelper.Git(deck.Folder.Root, "commit", "-q", "-m", "broken");
+    File.Delete(deck.Folder.PathTo("deck/picks.yaml"));
+    PageEdits.Wrote(deck.Folder.PathTo("deck"), deck.Folder.PathTo("deck/picks.yaml"), conflicting);
+    await using Served served = await Served.Start(deck);
+
+    // Act
+    HttpResponseMessage compare = await served.Client.GetAsync($"{served.Url}/api/compare");
+    System.Text.Json.JsonElement versions =
+      await served.Client.GetFromJsonAsync<System.Text.Json.JsonElement>($"{served.Url}/api/versions");
+    HttpResponseMessage draftResponse = await served.Client.GetAsync($"{served.Url}/api/save/draft");
+    System.Text.Json.JsonElement draft =
+      await draftResponse.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+    HttpResponseMessage saveResponse = await served.Client.PostAsJsonAsync($"{served.Url}/api/save", new { });
+    System.Text.Json.JsonElement saved =
+      await saveResponse.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+
+    // Assert
+    compare.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+    versions.GetArrayLength().ShouldBe(2);
+    draftResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+    draft.GetProperty("message").GetString().ShouldBe("Edited the presentation's files");
+    saveResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+    saved.GetProperty("number").GetInt32().ShouldBe(3);
+  }
+
 
 
 }

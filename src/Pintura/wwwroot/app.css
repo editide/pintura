@@ -903,6 +903,10 @@ main {
   font-size: 13px;
 }
 
+.versions-error {
+  color: var(--bad);
+}
+
 .versions-rule {
   height: 1px;
   margin: 4px 6px;

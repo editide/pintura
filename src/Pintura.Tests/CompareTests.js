@@ -2,8 +2,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const test = require('node:test');
 
-const { changeMarks, changedStep, chartParts, earlierName, shownDeck, textChanges, textDiff, textMarks, versionDay,
-  versionTime } =
+const { changeMarks, changedStep, chartParts, earlierName, rangeName, shownDeck, textChanges, textDiff, textMarks,
+  versionDay, versionTime } =
   require(path.join(__dirname, '..', 'Pintura', 'wwwroot', 'compare.js'));
 
 function words(...paragraphs) {
@@ -328,4 +328,11 @@ test('a slide renamed since the revision is found there under the name it had', 
   // Assert
   assert.deepEqual(names, ['revenue-customers-chart', 'cover']);
   assert.equal(earlierName({ slides: [] }, 'cover'), 'cover');
+});
+
+test('a range falls back to the last version number when HEAD fails to compare', () => {
+  // Act & Assert
+  assert.equal(rangeName({ error: 'broken' }, { next: 5, unsaved: true }, null), 'v4 → unsaved');
+  assert.equal(rangeName({ error: 'broken' }, { next: 5, unsaved: false }, null), 'v4');
+  assert.equal(rangeName({ error: 'broken' }, { next: 5, unsaved: true }, 'abc1234def'), 'abc1234 → unsaved');
 });
