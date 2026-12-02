@@ -50,7 +50,7 @@ public static class Checks
   private const double MinimumContrast = 1.8;
   // Below this many other slides agreeing, there is no rest of the presentation for one slide to differ from.
   private const int Agreeing = 2;
-  private const int RepeatedOnSlides = 3;
+  private const int RepeatedOn = 3;
 
   /// <summary>What a change introduced and what it cleared. A finding is the same one when the other side has it word
   /// for word, or failing that the same kind at the same level on the same element, so text overflowing by more than
@@ -1201,8 +1201,8 @@ public static class Checks
     }
   }
 
-  /// <summary>The same one-off formatting on several slides, which wants to be a style. Only what a style can hold
-  /// counts.</summary>
+  /// <summary>The same one-off formatting on several slides or elements, which wants to be a style. Only what a style
+  /// can hold counts.</summary>
   private static IEnumerable<Finding> RepeatedOneOffs(List<Slide> slides)
   {
     var seen = new List<OneOff>();
@@ -1243,18 +1243,29 @@ public static class Checks
       seen.GroupBy(entry => (entry.Formatting, entry.Style)))
     {
       List<string> on = group.Select(entry => entry.Slide).Distinct().ToList();
-      if (on.Count < RepeatedOnSlides)
+      List<OneOff> elements = group.DistinctBy(entry => (entry.Slide, entry.Id)).ToList();
+      if (on.Count < RepeatedOn && elements.Count < RepeatedOn)
       {
         continue;
       }
       OneOff first = group.First();
+      string where = on.Count >= RepeatedOn
+        ? $"{on.Count} slides, {string.Join(", ", on)}"
+        : on.Count == 1
+          ? $"{elements.Count} elements of {first.Slide} ({Listed(elements.Select(entry => entry.Id))})"
+          : $"{elements.Count} elements ({Listed(elements.Select(entry => $"{entry.Slide}/{entry.Id}"))})";
       yield return new Finding("warning", "consistency", $"{first.Slide}/{first.Id}",
-        $"the same one-off formatting ({group.Key.Formatting}) is on {on.Count} slides, {string.Join(", ", on)}; name a " +
-        "style for it in styles.yaml")
+        $"the same one-off formatting ({group.Key.Formatting}) is on {where}; name a style for it in styles.yaml")
       {
         Slide = first.Slide
       };
     }
+  }
+
+  private static string Listed(IEnumerable<string> names)
+  {
+    List<string> all = names.ToList();
+    return all.Count <= 5 ? string.Join(", ", all) : $"{string.Join(", ", all.Take(3))}, and {all.Count - 3} more";
   }
 
   /// <summary>What a text box or shape sets of itself that a style could hold instead.</summary>

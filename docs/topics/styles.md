@@ -85,7 +85,7 @@ formats:
 
 ## Usual mistakes
 
-- Repeating one-off formatting across slides: name a style (`--check` warns).
+- Repeating one-off formatting on several elements, even on one slide: name a style, even one only that slide uses (`--check` warns).
 - Expecting paragraph properties (`align`, `space_before`) on a run: runs take character properties only.
 - Unquoted bullets like `-` or `*`: quote them (`bullet: "–"`).
 - Putting text properties like `size` in a named style's `levels`: `levels` takes bullet keys only; set text properties on the style itself.

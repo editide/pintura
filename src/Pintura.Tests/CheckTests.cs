@@ -327,6 +327,49 @@ public class CheckTests
   }
 
   [Fact]
+  public void The_same_fill_and_stroke_on_several_shapes_of_one_slide_want_a_style()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/a.yaml", """
+      layout: content
+      elements:
+        - { id: dot_1, shape: ellipse, frame: [100, 100, 20, 20], fill: accent1, stroke: none, bold: true, text: "1" }
+        - { id: dot_2, shape: ellipse, frame: [200, 100, 20, 20], fill: accent1, stroke: none, bold: true, text: "2" }
+        - { id: dot_3, shape: ellipse, frame: [300, 100, 20, 20], fill: accent1, stroke: none, bold: true, text: "3" }
+      """);
+    deck.Write("deck/presentation.yaml", "name: Test deck\ntheme: ../theme\nslides: [a]");
+
+    // Act
+    List<Finding> findings = Checks.Consistency(deck.Load());
+
+    // Assert
+    findings.Select(finding => (finding.Where, finding.Message)).ShouldContain(("a/dot_1",
+      "the same one-off formatting (bold: true, fill: accent1, stroke: none) is on 3 elements of a (dot_1, dot_2, " +
+      "dot_3); name a style for it in styles.yaml"));
+  }
+
+  [Fact]
+  public void The_same_formatting_on_two_shapes_of_one_slide_is_still_a_one_off()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/a.yaml", """
+      layout: content
+      elements:
+        - { id: dot_1, shape: ellipse, frame: [100, 100, 20, 20], fill: accent1, stroke: none, bold: true, text: "1" }
+        - { id: dot_2, shape: ellipse, frame: [200, 100, 20, 20], fill: accent1, stroke: none, bold: true, text: "2" }
+      """);
+    deck.Write("deck/presentation.yaml", "name: Test deck\ntheme: ../theme\nslides: [a]");
+
+    // Act
+    List<Finding> findings = Checks.Consistency(deck.Load());
+
+    // Assert
+    findings.ShouldNotContain(finding => finding.Message.Contains("one-off formatting"));
+  }
+
+  [Fact]
   public void The_same_fill_on_boxes_of_different_styles_is_a_coincidence_rather_than_a_style()
   {
     // Arrange
