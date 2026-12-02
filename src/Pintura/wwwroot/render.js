@@ -778,7 +778,7 @@ function measureTable(node) {
     [...td.querySelectorAll('.paragraph')].reduce((sum, paragraph) => sum + countLines(textRects(paragraph)), 0));
   // A narrow column often can't do better than two words on a cell's last line, so only one is flagged.
   const runts = [...node.querySelectorAll('td')].flatMap((td) => [...td.querySelectorAll('.paragraph')]
-    .map((paragraph) => runt(paragraph, 1))
+    .map((paragraph) => runt(paragraph, 1, scale))
     .filter(Boolean)
     .map((found) => ({ ...found, row: Number(td.dataset.row), column: Number(td.dataset.column) })));
   return {
@@ -831,7 +831,7 @@ function measureBox(node) {
     width: widens ? parseFloat(node.style.width) : undefined,
     tight: fit === 'none' && !box.classList.contains('unwrapped') && past === 0
       ? narrowed(box, scale, (text) => overflow(fit, text, frame, content)) : undefined,
-    runts: [...box.querySelectorAll('.paragraph')].map((paragraph) => runt(paragraph)).filter(Boolean)
+    runts: [...box.querySelectorAll('.paragraph')].map((paragraph) => runt(paragraph, 2, scale)).filter(Boolean)
   };
   node.style.transform = turned;
   measure.ink = [...box.querySelectorAll('.paragraph')].flatMap(textRects).filter((rect) => rect.width > 0)
@@ -839,8 +839,8 @@ function measureBox(node) {
   return measure;
 }
 
-// A paragraph's last line when wrapping leaves it at most words, and fewer than a line above it.
-function runt(paragraph, most = 2) {
+// A paragraph's last line when wrapping leaves it at most words, fewer than a line above it, and under 40% wide.
+function runt(paragraph, most = 2, scale = 1) {
   const characters = [];
   const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
     acceptNode: (node) => node.classList?.contains('bullet') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
@@ -870,17 +870,25 @@ function runt(paragraph, most = 2) {
   if (end === 0) {
     return null;
   }
+  const style = getComputedStyle(paragraph);
+  const available = paragraph.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const lineWidth = (from, to) => {
+    range.setStart(characters[from].node, characters[from].offset);
+    range.setEnd(characters[to - 1].node, characters[to - 1].offset + characters[to - 1].character.length);
+    return range.getBoundingClientRect().width / scale;
+  };
   const start = shortLastLine(text, (first, second) => {
     const [a, b] = [rect(first), rect(second)];
     return Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) >= Math.min(a.height, b.height) / 2;
-  }, most);
+  }, most, lineWidth, available);
   return start === null ? null : { paragraph: Number(paragraph.dataset.paragraph), text: text.slice(start, end) };
 }
 
-// Where a wrapped paragraph's last line starts when it holds at most words, given whether the characters at two
-// indices share a line; null for a longer line, a paragraph on one line, a line a typed line break starts, or one
-// holding as many words as each line above it, as a label set a word to a line does, since rewording can't even it.
-function shortLastLine(text, sameLine, most = 2) {
+// Where a wrapped paragraph's last line starts when it holds at most words and fills less than 40% of its available
+// width, given whether the characters at two indices share a line; null for a longer line, a paragraph on one line,
+// a line a typed line break starts, or one holding as many words as each line above it, as a label set a word to a
+// line does, since rewording can't even it.
+function shortLastLine(text, sameLine, most = 2, lineWidth = null, available = 0) {
   const end = text.replace(/[ \t\n]+$/, '').length;
   const starts = [];
   for (let index = 0; index < end; index++) {
@@ -894,7 +902,14 @@ function shortLastLine(text, sameLine, most = 2) {
   if (starts.length < 2 || last > most || text[starts.at(-1) - 1] === '\n') {
     return null;
   }
-  return words.slice(0, -1).some((count) => count > last) ? starts.at(-1) : null;
+  if (!words.slice(0, -1).some((count) => count > last)) {
+    return null;
+  }
+  const start = starts.at(-1);
+  if (lineWidth && available > 0 && lineWidth(start, end) >= available * 0.4) {
+    return null;
+  }
+  return start;
 }
 
 // The top and bottom of a box's text, in points from the top of its box.

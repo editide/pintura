@@ -355,6 +355,44 @@ test('a word wrapped at its hyphen counts as one word on its line', () => {
   assert.equal(line, start);
 });
 
+test('a long word filling a narrow card is not a short last line', () => {
+  // Arrange
+  const text = 'Verifica la publicación';
+  const start = text.indexOf('publicación');
+
+  // Act
+  const line = shortLastLine(text, sameLineFrom(start), 2, () => 54, 63);
+
+  // Assert
+  assert.equal(line, null);
+});
+
+test('a last line filling at least 40% of its available width is not short', () => {
+  // Arrange
+  const text = 'Revenue grew in every region, led by Europe';
+  const start = text.indexOf('by');
+
+  // Act
+  const atLimit = shortLastLine(text, sameLineFrom(start), 2, () => 40, 100);
+  const underLimit = shortLastLine(text, sameLineFrom(start), 2, () => 39, 100);
+
+  // Assert
+  assert.equal(atLimit, null);
+  assert.equal(underLimit, start);
+});
+
+test('a wide prose box ending on a short last line still flags it', () => {
+  // Arrange
+  const text = 'CoreWeave must build data centers before earning revenue.';
+  const start = text.indexOf('earning');
+
+  // Act
+  const line = shortLastLine(text, sameLineFrom(start), 2, () => 88, 274);
+
+  // Assert
+  assert.equal(line, start);
+});
+
 test('a computed color parses to its channels and alpha, and a gradient to nothing', () => {
   assert.deepEqual(parseColor('rgb(32, 179, 216)'), [32, 179, 216, 1]);
   assert.deepEqual(parseColor('rgba(0, 0, 0, 0)'), [0, 0, 0, 0]);
