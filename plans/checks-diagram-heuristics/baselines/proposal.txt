@@ -1,0 +1,182 @@
+warning  slides/base.yaml                        not in presentation.yaml or picks.yaml; delete it or add base to slides
+warning  slides/cimientos.yaml                   not in presentation.yaml or picks.yaml; delete it or add cimientos to slides
+warning  slides/datos.yaml                       not in presentation.yaml or picks.yaml; delete it or add datos to slides
+warning  slides/esfuerzo.yaml                    not in presentation.yaml or picks.yaml; delete it or add esfuerzo to slides
+warning  slides/existe.yaml                      not in presentation.yaml or picks.yaml; delete it or add existe to slides
+warning  slides/fuera.yaml                       not in presentation.yaml or picks.yaml; delete it or add fuera to slides
+warning  slides/kpis.yaml                        not in presentation.yaml or picks.yaml; delete it or add kpis to slides
+warning  slides/modelo.yaml                      not in presentation.yaml or picks.yaml; delete it or add modelo to slides
+warning  slides/ontologia.yaml                   not in presentation.yaml or picks.yaml; delete it or add ontologia to slides
+warning  slides/oportunidades.yaml               not in presentation.yaml or picks.yaml; delete it or add oportunidades to slides
+warning  slides/pedido.yaml                      not in presentation.yaml or picks.yaml; delete it or add pedido to slides
+warning  slides/piezas.yaml                      not in presentation.yaml or picks.yaml; delete it or add piezas to slides
+warning  slides/por-que-despues.yaml             not in presentation.yaml or picks.yaml; delete it or add por-que-despues to slides
+warning  slides/stack-despues.yaml               not in presentation.yaml or picks.yaml; delete it or add stack-despues to slides
+warning  slides/visibilidad.yaml                 not in presentation.yaml or picks.yaml; delete it or add visibilidad to slides
+warning  tables/base.yaml                        no slide, layout, or theme uses this table; delete it
+warning  tables/cimientos.yaml                   no slide, layout, or theme uses this table; delete it
+warning  tables/fuera.yaml                       no slide, layout, or theme uses this table; delete it
+warning  tables/kpis.yaml                        no slide, layout, or theme uses this table; delete it
+warning  tables/piezas-1.yaml                    no slide, layout, or theme uses this table; delete it
+warning  tables/piezas-2.yaml                    no slide, layout, or theme uses this table; delete it
+warning  tables/base.csv                         no chart or table reads this CSV; delete it
+warning  tables/cimientos.csv                    no chart or table reads this CSV; delete it
+warning  tables/fuera.csv                        no chart or table reads this CSV; delete it
+warning  tables/kpis.csv                         no chart or table reads this CSV; delete it
+warning  tables/piezas-1.csv                     no chart or table reads this CSV; delete it
+warning  tables/piezas-2.csv                     no chart or table reads this CSV; delete it
+warning  flujo/izzy_0                            text wraps onto a last line of two words, "el SOA"
+warning  flujo/izzy_2                            text wraps onto a last line of two words, "para creadores"
+warning  flujo/izzy_3                            text wraps onto a last line of one word, "contactar"
+warning  flujo/izzy_4                            text wraps onto a last line of one word, "DMs"
+warning  flujo/izzy_5                            text wraps onto a last line of two words, "el creador"
+warning  flujo/izzy_7                            text wraps onto a last line of one word, "contenido"
+warning  flujo/izzy_8                            text wraps onto a last line of two words, "de pagos"
+warning  flujo/izzy_9                            text wraps onto a last line of one word, "resultados"
+warning  flujo/cliente_2                         text wraps onto a last line of one word, "rondas"
+warning  flujo/cliente_3                         text wraps onto a last line of two words, "si quiere"
+warning  flujo/cliente_5                         text wraps onto a last line of one word, "creador"
+warning  flujo/cliente_6                         text wraps onto a last line of one word, "producto"
+warning  flujo/cliente_7                         text wraps onto a last line of one word, "exige"
+warning  flujo/creador_6                         text wraps onto a last line of one word, "recibió"
+warning  flujo/creador_7                         text wraps onto a last line of one word, "tiempo"
+warning  flujo/creador_8                         text wraps onto a last line of one word, "demoras"
+warning  flujo/time_2                            text wraps onto a last line of one word, "aprobar"
+warning  flujo/time_4                            text wraps onto a last line of one word, "secuencia"
+warning  flujo/time_5                            text wraps onto a last line of two words, "para aprobar"
+warning  flujo/time_7                            text wraps onto a last line of two words, "tras publicar"
+warning  flujo/time_9                            text wraps onto a last line of two words, "del mes"
+warning  flujo-arranque/handoff                  paragraph 1 wraps onto a last line of one word, "manager"
+warning  flujo-arranque/agenda                   paragraph 1 wraps onto a last line of one word, "kickoff"
+warning  flujo-arranque/prep                     paragraph 1 wraps onto a last line of one word, "kickoff"
+warning  flujo-arranque/draft                    paragraph 1 wraps onto a last line of one word, "brief"
+warning  flujo-arranque/email                    paragraph 1 wraps onto a last line of one word, "brief"
+warning  flujo-arranque/approve                  paragraph 1 wraps onto a last line of one word, "cambios"
+warning  flujo-arranque/frozen                   paragraph 1 wraps onto a last line of one word, "congelada"
+warning  flujo-arranque/markup                   paragraph 1 wraps onto a last line of one word, "markup"
+warning  flujo-arranque/creator_brief            paragraph 1 wraps onto a last line of one word, "creadores"
+warning  flujo-arranque/deliv_1                  text wraps onto a last line of two words, "el transcript"
+warning  flujo-arranque/deliv_2                  text wraps onto a last line of one word, "kickoff"
+warning  flujo-arranque/deliv_3                  text wraps onto a last line of one word, "kickoff"
+warning  flujo-arranque/deliv_4                  text wraps onto a last line of one word, "brief"
+warning  flujo-arranque/deliv_5                  text wraps onto a last line of one word, "versión"
+warning  flujo-arranque/deliv_7                  text wraps onto a last line of one word, "creadores"
+warning  flujo-creadores/search                  paragraph 1 wraps onto a last line of one word, "puntúa"
+warning  flujo-creadores/list                    paragraph 1 wraps onto a last line of two words, "a contactar"
+warning  flujo-creadores/client_list             paragraph 1 wraps onto a last line of one word, "lista"
+warning  flujo-creadores/template                paragraph 1 wraps onto a last line of one word, "plantilla"
+warning  flujo-creadores/reply                   paragraph 1 wraps onto a last line of one word, "aplica"
+warning  flujo-creadores/negotiate               paragraph 1 wraps onto a last line of one word, "rango"
+warning  flujo-creadores/look                    paragraph 1 wraps onto a last line of one word, "excepciones"
+warning  flujo-creadores/client_ok               paragraph 1 wraps onto a last line of one word, "creador"
+warning  flujo-creadores/deliv_1                 text wraps onto a last line of one word, "verificada"
+warning  flujo-creadores/deliv_3                 text wraps onto a last line of one word, "aprobadas"
+warning  flujo-creadores/deliv_6                 text wraps onto a last line of two words, "de pago"
+warning  flujo-entrega/board                     paragraph 1 wraps onto a last line of one word, "dashboard"
+warning  flujo-entrega/ship                      paragraph 1 wraps onto a last line of one word, "producto"
+warning  flujo-entrega/check                     paragraph 1 wraps onto a last line of one word, "contenido"
+warning  flujo-entrega/brand                     paragraph 1 wraps onto a last line of one word, "exige"
+warning  flujo-entrega/verify                    paragraph 1 wraps onto a last line of one word, "publicación"
+warning  flujo-entrega/approve                   paragraph 1 wraps onto a last line of one word, "lote"
+warning  flujo-entrega/invoice                   paragraph 1 wraps onto a last line of one word, "factura"
+warning  flujo-entrega/results                   paragraph 1 wraps onto a last line of one word, "ciclo"
+warning  flujo-entrega/deliv_1                   text wraps onto a last line of one word, "semanal"
+warning  flujo-entrega/deliv_4                   text wraps onto a last line of one word, "métricas"
+warning  flujo-entrega/deliv_7                   text wraps onto a last line of one word, "resultados"
+warning  stack/lane_ventas_label                 text wraps onto a last line of one word, "cierre"
+warning  stack/lane_pagos_label                  text wraps onto a last line of one word, "creadores"
+warning  section-operacion/number                its text "01", #643380 on #8544AA, has a contrast of 1.5:1, below 1.8:1
+warning  section-oportunidad/number              its text "02", #643380 on #8544AA, has a contrast of 1.5:1, below 1.8:1
+warning  section-alcance/number                  its text "03", #643380 on #8544AA, has a contrast of 1.5:1, below 1.8:1
+warning  section-operacion/logo                  bottom edge at y 505 is 1pt from the foot area's bottom edge at y 506, on 3 slides from the layout
+warning  flujo/phase_1                           overlaps phase_0 by 2 × 46pt
+warning  flujo/phase_2                           overlaps phase_1 by 2 × 46pt
+warning  flujo/phase_3                           overlaps phase_2 by 2 × 46pt
+warning  flujo/phase_4                           overlaps phase_3 by 2 × 46pt
+warning  flujo/phase_5                           overlaps phase_4 by 2 × 46pt
+warning  flujo/phase_6                           overlaps phase_5 by 2 × 46pt
+warning  flujo/phase_7                           overlaps phase_6 by 2 × 46pt
+warning  flujo/phase_8                           overlaps phase_7 by 2 × 46pt
+warning  flujo/phase_9                           overlaps phase_8 by 2 × 46pt
+warning  flujo/phase_5                           right edge at x 598 is 2pt from the wide area's right edge at x 600
+warning  flujo/izzy_8                            right edge at x 838 is 2pt from the foot area's right edge at x 840
+warning  flujo/cliente_8                         right edge at x 838 is 2pt from the foot area's right edge at x 840
+warning  flujo/creador_8                         right edge at x 838 is 2pt from the foot area's right edge at x 840
+warning  flujo/lane_izzy                         its row of lane_izzy_label, izzy_0, izzy_1, izzy_2, izzy_3, izzy_4, izzy_5, izzy_7, izzy_8 and izzy_9 is uneven: gaps of 10, 4, 4, 4, 4, 4, 86, 4 and 4pt; the gap between izzy_3 and izzy_4 sits 50pt left of the box's centre line
+warning  flujo/lane_cliente                      its row of cliente_0, cliente_1, cliente_2, cliente_3, cliente_5, cliente_6, cliente_7, cliente_8 and cliente_9 is uneven: gaps of 4, 4, 4, 86, 4, 4, 4 and 4pt; cliente_5 sits 73pt right of the box's centre line
+warning  flujo/lane_creador                      its row of creador_4, creador_5, creador_6, creador_7 and creador_8 is uneven: creador_6 sits 155pt right of the box's centre line
+warning  flujo-arranque/kickoff                  overlaps lane_izzy by 68.7 × 70pt
+warning  flujo-arranque/kickoff                  overlaps lane_cliente by 68.7 × 70pt
+warning  flujo-arranque/lane_deliv_label         overlaps lane_deliv by 64 × 14pt
+warning  flujo-arranque/deliv_1                  overlaps lane_deliv_label by 2 × 14pt
+warning  flujo-arranque/deliv_7                  overlaps lane_deliv by 70.7 × 50pt
+warning  flujo-arranque/lane_prov_label          overlaps lane_prov by 64 × 26pt
+warning  flujo-arranque/handoff_to_agenda_1      runs through lane_izzy
+warning  flujo-arranque/agenda_to_prep_1         runs through lane_izzy
+warning  flujo-arranque/kickoff_to_draft_1       runs through lane_izzy
+warning  flujo-arranque/email_to_approve_1       runs through lane_izzy
+warning  flujo-arranque/approve_to_frozen_1      runs through lane_izzy
+warning  flujo-arranque/approve_back_1           runs through approve_back_label
+warning  flujo-arranque/approve_back_2           runs through lane_cliente
+warning  flujo-arranque/lane_prov                bottom edge at y 466 is 2pt from the content area's bottom edge at y 468
+warning  flujo-arranque/key_0                    top edge at y 484 is 2pt from the foot area's top edge at y 482
+warning  flujo-arranque/lane_sys                 its row of handoff, prep, draft, email, frozen and creator_brief is uneven: the gap between draft and email sits 32pt right of the box's centre line
+warning  flujo-arranque/lane_izzy                its row of lane_izzy_label, review and markup is uneven: gaps of 383.6 and 230.2pt; review sits 32pt right of the box's centre line
+warning  flujo-arranque/lane_prov                its row of prov_0_pandadoc, prov_0_stripe_mark, prov_0_google_drive, prov_1_calendly, prov_3_google_meet, prov_3_fireflies, prov_6_gmail and prov_8_google_drive is uneven: gaps of 4, 4, 42.7, 126.5, 4, 201.1 and 135.4pt; the gap between prov_1_calendly and prov_3_google_meet sits 196.8pt left of the box's centre line
+warning  flujo-creadores/send                    overlaps lane_sys by 68.7 × 56pt
+warning  flujo-creadores/send                    overlaps lane_izzy by 68.7 × 56pt
+warning  flujo-creadores/lane_deliv_label        overlaps lane_deliv by 64 × 14pt
+warning  flujo-creadores/deliv_1                 overlaps lane_deliv_label by 2 × 14pt
+warning  flujo-creadores/deliv_6                 overlaps lane_deliv by 70.7 × 50pt
+warning  flujo-creadores/lane_prov_label         overlaps lane_prov by 64 × 26pt
+warning  flujo-creadores/client_list_to_batch_1  runs through lane_izzy
+warning  flujo-creadores/send_to_reply_1         runs through lane_izzy
+warning  flujo-creadores/send_to_reply_1         runs through lane_cliente
+warning  flujo-creadores/reply_to_metrics_1      runs through lane_izzy
+warning  flujo-creadores/reply_to_metrics_1      runs through lane_cliente
+warning  flujo-creadores/phase_4_rule            end at x 621.1 is 1.1pt from the side area's left edge at x 620
+warning  flujo-creadores/lane_sys                its row of search, batch, metrics and negotiate is uneven: gaps of 155.5, 230.2 and 6pt; the gap between batch and metrics sits 32pt right of the box's centre line
+warning  flujo-creadores/lane_izzy               its row of lane_izzy_label, list, template and look is uneven: gaps of 84.7, 155.5 and 230.2pt; the gap between list and template sits 154.9pt left of the box's centre line
+warning  flujo-creadores/lane_prov               its row of prov_0_upfluence, prov_0_bright_data, prov_0_apify, prov_0_millionverifier, prov_5_gmail, prov_5_instagram, prov_5_tiktok and prov_7_upfluence is uneven: gaps of 2.5, 2.5, 2.5, 318.4, 4, 4.7 and 118pt; the gap between prov_0_millionverifier and prov_5_gmail sits 152.3pt left of the box's centre line
+warning  flujo-entrega/check                     overlaps lane_sys by 68.7 × 56pt
+warning  flujo-entrega/check                     overlaps lane_izzy by 68.7 × 56pt
+warning  flujo-entrega/results                   overlaps lane_izzy by 68.7 × 56pt
+warning  flujo-entrega/results                   overlaps lane_cliente by 68.7 × 56pt
+warning  flujo-entrega/lane_deliv_label          overlaps lane_deliv by 64 × 14pt
+warning  flujo-entrega/deliv_1                   overlaps lane_deliv_label by 2 × 14pt
+warning  flujo-entrega/deliv_7                   overlaps lane_deliv by 70.7 × 50pt
+warning  flujo-entrega/lane_prov_label           overlaps lane_prov by 64 × 26pt
+warning  flujo-entrega/board_to_ship_1           runs through lane_izzy
+warning  flujo-entrega/received_to_remind_1      runs through lane_izzy
+warning  flujo-entrega/received_to_remind_1      runs through lane_cliente
+warning  flujo-entrega/remind_to_post_1          runs through lane_izzy
+warning  flujo-entrega/remind_to_post_1          runs through lane_cliente
+warning  flujo-entrega/post_to_check_1           runs through lane_cliente
+warning  flujo-entrega/check_to_brand_1          runs through lane_izzy
+warning  flujo-entrega/brand_to_verify_1         runs through lane_izzy
+warning  flujo-entrega/approve_to_paid_0         runs through lane_cliente
+warning  flujo-entrega/key_1                     left edge at x 700 is 1.8pt from phase_9's left edge at x 701.8
+warning  flujo-entrega/lane_sys                  its row of board, remind, verify and batch is uneven: gaps of 155.5, 230.2 and 6pt; the gap between remind and verify sits 32pt right of the box's centre line
+warning  flujo-entrega/lane_cliente              its row of ship, brand and invoice is uneven: gaps of 305 and 155.4pt; brand sits 106.8pt right of the box's centre line
+warning  flujo-entrega/lane_creador              its row of received, post and paid is uneven: gaps of 80.7 and 304.9pt; post sits 42.8pt left of the box's centre line
+warning  flujo-entrega/lane_prov                 its row of prov_1_ups, prov_3_gmail, prov_3_instagram, prov_3_tiktok, prov_7_google_drive, prov_8_zelle and prov_9_stripe_mark is uneven: gaps of 118.7, 4, 4.7, 267.3, 51 and 50.5pt; prov_3_tiktok sits 99.4pt left of the box's centre line
+warning  stack/outreach_groups                   its row of outreach_whatsapp_logo, outreach_slack_logo and outreach_google_chat_logo is uneven: outreach_slack_logo sits 88.2pt left of the box's centre line
+warning  prioridades/mid_v                       runs through frame_box
+warning  prioridades/mid_h                       runs through frame_box
+warning  prioridades/key_16                      bottom edge at y 422 is 2pt from frame_box's bottom edge at y 424
+warning  prioridades/key_17                      top edge at y 426 is 2pt from y_axis's start at y 424
+warning  flujo/phase_0                           the same one-off formatting (size: 9) is on 6 slides, flujo, flujo-arranque, flujo-creadores, flujo-entrega, stack, tablero; name a style for it in styles.yaml
+warning  flujo/phase_1                           the same one-off formatting (size: 10, insets: [7, 0, 0, 0]) is on 8 elements of flujo (phase_1, phase_2, phase_3, and 5 more); name a style for it in styles.yaml
+warning  flujo/lane_cliente_label                the same one-off formatting (align: center, valign: top) is on 4 slides, flujo, flujo-arranque, flujo-creadores, flujo-entrega; name a style for it in styles.yaml
+warning  flujo/times_label                       the same one-off formatting (align: center) is on 4 slides, flujo, flujo-arranque, flujo-creadores, flujo-entrega; name a style for it in styles.yaml
+warning  flujo/key_1_label                       the same one-off formatting (align: left) is on 7 slides, flujo, flujo-arranque, flujo-creadores, flujo-entrega, indicadores, produccion, tablero; name a style for it in styles.yaml
+warning  flujo-arranque/lane_sys_text            the same one-off formatting (align: center, valign: bottom) is on 3 slides, flujo-arranque, flujo-creadores, flujo-entrega; name a style for it in styles.yaml
+warning  indicadores/col_target                  the same one-off formatting (align: right) is on 11 elements of indicadores (col_target, t_sheets, t_overdue, and 8 more); name a style for it in styles.yaml
+warning  indicadores/d_sheets                    the same one-off formatting (align: left, insets: [28, 2, 120, 2]) is on 10 elements of indicadores (d_sheets, d_overdue, d_rounds, and 7 more); name a style for it in styles.yaml
+warning  prioridades/x_low                       the same one-off formatting (align: left) is on 3 slides, prioridades, tablero, claude; name a style for it in styles.yaml
+warning  enfoque/head_1                          the same one-off formatting (align: center) is on 3 elements of enfoque (head_1, head_2, head_3); name a style for it in styles.yaml
+warning  produccion/claude                       the same one-off formatting (fill: light1) is on 3 elements of produccion (claude, team, portal); name a style for it in styles.yaml
+warning  produccion/claude                       the same one-off formatting (size: 10) is on 7 elements of produccion (claude, team, connector, and 4 more); name a style for it in styles.yaml
+warning  produccion/connector                    the same one-off formatting (fill: lavender_soft, stroke.color: accent1, stroke.width: 1) is on 3 elements of produccion (connector, dashboard, hosting); name a style for it in styles.yaml
+warning  cimientos-alcance/w1_text               the same one-off formatting (size: 10.5, line_spacing: 1.2, valign: top, insets: [0, 0, 0, 0]) is on 3 elements of cimientos-alcance (w1_text, w2_text, w3_text); name a style for it in styles.yaml
+0 errors, 181 warnings

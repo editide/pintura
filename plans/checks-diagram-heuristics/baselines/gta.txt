@@ -1,0 +1,26 @@
+warning  launch/notes                   paragraph 1 wraps onto a last line of two words, "operating margin"
+warning  stock-history/notes            paragraph 3 wraps onto a last line of two words, "month-end high"
+warning  stock/label-launch             paragraph 2 wraps onto a last line of two words, "of expectations²"
+warning  cover/logo                     left edge at x 41.6 is 1.6pt from the content area's left edge at x 40
+warning  take-two/two_k_box             its row of cover_nba_2k27, cover_borderlands_4 and cover_civilization_vii is uneven: cover_borderlands_4 sits 2.6pt right of the box's centre line
+warning  take-two/rockstar_box          its row of cover_gta_v, cover_red_dead_redemption_2 and cover_gta_vi is uneven: cover_red_dead_redemption_2 sits 2.6pt right of the box's centre line
+warning  cost/gta_vi_box                overlaps facts by 220 × 271.8pt
+warning  section-gta-v/title_art        overlaps the title by 379 × 48pt
+warning  section-gta-v/title_art        overlaps number by 53 × 48pt
+warning  launch/key_share_line          runs through key_share_marker
+warning  launch/key_share_line          start at x 235.6 is 2pt from units_2017's right edge at x 237.6
+warning  launch/key_share_label         left edge at x 254.6 is 2pt from key_share_line's end at x 252.6
+warning  online-revenue/currency_table  top edge at y 118 is 2pt from shark_card's top edge at y 120
+warning  section-gta-vi/title_art       overlaps the title by 77 × 47.9pt
+warning  gta-vi/logo_hamilton           top edge at y 400 is 1.4pt from caption_gamepad's top edge at y 398.6
+warning  cover/title                    the title sits at [470, 280, 418, 104], not at [52, 280, 418, 104] where layout cover puts it
+warning  take-two/taketwo_text          the same one-off formatting (size: 11, align: center) is on 5 elements of take-two (taketwo_text, two_k_share_label, rockstar_share_label, zynga_share_label, gta_text); name a style for it in styles.yaml
+warning  take-two/two_k_share           the same one-off formatting (size: 22, align: center) is on 3 elements of take-two (two_k_share, rockstar_share, zynga_share); name a style for it in styles.yaml
+warning  titles/dot-gta                 the same one-off formatting (fill: accent1) is on 3 slides, titles, launch, stock; name a style for it in styles.yaml
+warning  titles/label-gta               the same one-off formatting (valign: bottom) is on 8 elements (titles/label-gta, titles/label-gta-iii, titles/label-san-andreas, and 5 more); name a style for it in styles.yaml
+warning  titles/label-gta-2             the same one-off formatting (valign: top) is on 7 elements (titles/label-gta-2, titles/label-vice-city, titles/label-gta-iv, and 4 more); name a style for it in styles.yaml
+warning  launch/units_2014              the same one-off formatting (fill: light1, stroke.color: dark2, stroke.width: 0.8) is on 13 elements of launch (units_2014, units_2015, units_2016, and 10 more); name a style for it in styles.yaml
+warning  stock-history/call_gta_v       the same one-off formatting (fill: light1, stroke.color: dark1, stroke.width: 0.8) is on 8 elements (stock-history/call_gta_v, stock-history/call_rdr2, stock-history/call_high, and 5 more); name a style for it in styles.yaml
+warning  gta-vi/number_shopping_cart    the same one-off formatting (size: 26, color: dark2, valign: bottom) is on 3 elements of gta-vi (number_shopping_cart, number_package, number_gamepad); name a style for it in styles.yaml
+warning  gta-vi/caption_shopping_cart   the same one-off formatting (insets: [0, 0, 0, 0]) is on 3 elements of gta-vi (caption_shopping_cart, caption_package, caption_gamepad); name a style for it in styles.yaml
+0 errors, 25 warnings
