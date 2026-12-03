@@ -8,5 +8,5 @@ elements:
     frame: left
   - id: note
     text: A note.
-    align: right
+    italic: true
     frame: [490, 400, 430, 40]

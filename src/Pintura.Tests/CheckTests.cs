@@ -396,6 +396,68 @@ public class CheckTests
   }
 
   [Fact]
+  public void Alignment_only_overrides_are_not_flagged_as_repeated_one_offs()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/a.yaml", """
+      layout: content
+      elements:
+        - { id: r1, text: "100", align: right, frame: [60, 100, 80, 20] }
+        - { id: r2, text: "200", align: right, frame: [60, 130, 80, 20] }
+        - { id: r3, text: "300", align: right, frame: [60, 160, 80, 20] }
+        - { id: v1, text: "A", valign: bottom, frame: [180, 100, 80, 20] }
+        - { id: v2, text: "B", valign: bottom, frame: [180, 130, 80, 20] }
+        - { id: v3, text: "C", valign: bottom, frame: [180, 160, 80, 20] }
+        - { id: b1, text: "X", align: center, valign: top, frame: [300, 100, 80, 20] }
+        - { id: b2, text: "Y", align: center, valign: top, frame: [300, 130, 80, 20] }
+        - { id: b3, text: "Z", align: center, valign: top, frame: [300, 160, 80, 20] }
+      """);
+    deck.Write("deck/presentation.yaml", "name: Test deck\ntheme: ../theme\nslides: [a]");
+
+    // Act
+    List<Finding> findings = Checks.Consistency(deck.Load());
+
+    // Assert
+    findings.ShouldNotContain(finding => finding.Message.Contains("one-off formatting"));
+  }
+
+  [Fact]
+  public void Styling_one_offs_with_or_without_alignment_are_still_flagged()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/a.yaml", """
+      layout: content
+      elements:
+        - { id: p1, text: "P1", size: 10, insets: [7, 0, 0, 0], frame: [60, 100, 80, 20] }
+        - { id: p2, text: "P2", size: 10, insets: [7, 0, 0, 0], frame: [160, 100, 80, 20] }
+        - { id: p3, text: "P3", size: 10, insets: [7, 0, 0, 0], frame: [260, 100, 80, 20] }
+        - { id: c1, text: "C1", color: dark1, align: left, frame: [60, 160, 80, 20] }
+        - { id: c2, text: "C2", color: dark1, align: left, frame: [160, 160, 80, 20] }
+        - { id: c3, text: "C3", color: dark1, align: left, frame: [260, 160, 80, 20] }
+        - { id: b1, shape: rectangle, fill: light1, stroke: { color: accent1, width: 1 }, frame: [60, 220, 80, 40] }
+        - { id: b2, shape: rectangle, fill: light1, stroke: { color: accent1, width: 1 }, frame: [160, 220, 80, 40] }
+        - { id: b3, shape: rectangle, fill: light1, stroke: { color: accent1, width: 1 }, frame: [260, 220, 80, 40] }
+      """);
+    deck.Write("deck/presentation.yaml", "name: Test deck\ntheme: ../theme\nslides: [a]");
+
+    // Act
+    List<Finding> findings = Checks.Consistency(deck.Load());
+
+    // Assert
+    findings.Select(finding => finding.Message).ShouldContain(
+      "the same one-off formatting (size: 10, insets: [7, 0, 0, 0]) is on 3 elements of a (p1, p2, p3); name a " +
+      "style for it in styles.yaml");
+    findings.Select(finding => finding.Message).ShouldContain(
+      "the same one-off formatting (color: dark1, align: left) is on 3 elements of a (c1, c2, c3); name a style " +
+      "for it in styles.yaml");
+    findings.Select(finding => finding.Message).ShouldContain(
+      "the same one-off formatting (fill: light1, stroke.color: accent1, stroke.width: 1) is on 3 elements of a " +
+      "(b1, b2, b3); name a style for it in styles.yaml");
+  }
+
+  [Fact]
   public void A_slide_size_of_its_own_exports_as_it_is()
   {
     // Arrange

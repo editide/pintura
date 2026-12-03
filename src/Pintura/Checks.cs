@@ -1657,20 +1657,23 @@ public static class Checks
   }
 
   /// <summary>The same one-off formatting on several slides or elements, which wants to be a style. Only what a style
-  /// can hold counts.</summary>
+  /// can hold counts, excluding alignment-only overrides.</summary>
   private static IEnumerable<Finding> RepeatedOneOffs(List<Slide> slides)
   {
     var seen = new List<OneOff>();
     void Add(TextProperties properties, string[] keys, Slide slide, string id, Element? box = null)
     {
-      List<string> set = keys.Where(properties.Origins.ContainsKey)
-        .Select(key => $"{key}: {Display(properties.Get(key)!)}")
-        .Concat(box is null ? [] : BoxOneOffs(box))
-        .ToList();
-      if (set.Count > 0)
+      List<string> text = keys.Where(properties.Origins.ContainsKey).ToList();
+      List<string> boxSet = box is null ? [] : BoxOneOffs(box).ToList();
+      if (boxSet.Count == 0 && text.All(key => key is "align" or "valign"))
       {
-        seen.Add(new OneOff(string.Join(", ", set), box?.Style, slide.Id, id));
+        return;
       }
+      List<string> set = text
+        .Select(key => $"{key}: {Display(properties.Get(key)!)}")
+        .Concat(boxSet)
+        .ToList();
+      seen.Add(new OneOff(string.Join(", ", set), box?.Style, slide.Id, id));
     }
     foreach (Slide slide in slides)
     {
