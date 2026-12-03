@@ -517,6 +517,121 @@ public class CheckTests
   }
 
   [Fact]
+  public void Interlocking_home_plate_and_chevrons_do_not_report_an_overlap()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Results
+      elements:
+        - id: phase_0
+          shape: home_plate
+          adjust: { point: 9 }
+          frame: [100, 200, 60, 46]
+        - id: phase_1
+          shape: chevron
+          adjust: { point: 9 }
+          frame: [158, 200, 60, 46]
+        - id: phase_2
+          shape: chevron
+          adjust: { point: 9 }
+          frame: [216, 200, 60, 46]
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("overlaps")).ToList();
+
+    // Assert
+    findings.ShouldBeEmpty();
+  }
+
+  [Fact]
+  public void Overlapping_chevrons_are_still_reported()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Results
+      elements:
+        - id: phase_0
+          shape: home_plate
+          adjust: { point: 9 }
+          frame: [100, 200, 60, 46]
+        - id: phase_1
+          shape: chevron
+          adjust: { point: 9 }
+          frame: [148, 200, 60, 46]
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("overlaps")).ToList();
+
+    // Assert
+    Finding finding = findings.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/phase_1");
+    finding.Message.ShouldStartWith("overlaps phase_0");
+  }
+
+  [Fact]
+  public void Non_rectangular_shapes_test_their_drawn_geometry_for_overlaps()
+  {
+    // Arrange: each pair's bounding boxes overlap, yet only the colliding pair's polygons intersect.
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Results
+      elements:
+        - id: diamond
+          shape: diamond
+          frame: [60, 120, 80, 80]
+        - id: corner_clear
+          shape: rectangle
+          frame: [120, 120, 40, 20]
+        - id: ellipse
+          shape: ellipse
+          frame: [200, 120, 100, 100]
+        - id: outside_arc
+          shape: rectangle
+          frame: [288, 120, 40, 12]
+        - id: para_a
+          shape: parallelogram
+          adjust: { slant: 20 }
+          frame: [360, 120, 80, 60]
+        - id: para_b
+          shape: parallelogram
+          adjust: { slant: 20 }
+          frame: [425, 120, 80, 60]
+        - id: arrow
+          shape: arrow
+          adjust: { point: 20 }
+          frame: [60, 260, 100, 60]
+        - id: beside_shaft
+          shape: rectangle
+          frame: [60, 260, 60, 12]
+        - id: triangle
+          shape: triangle
+          direction: up
+          frame: [240, 260, 80, 80]
+        - id: hits_triangle
+          shape: rectangle
+          frame: [295, 290, 40, 40]
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("overlaps")).ToList();
+
+    // Assert
+    Finding finding = findings.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/hits_triangle");
+    finding.Message.ShouldStartWith("overlaps triangle");
+  }
+
+  [Fact]
   public void A_line_running_through_a_box_between_the_two_it_joins_is_reported_on_the_line()
   {
     // Arrange

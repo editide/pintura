@@ -545,9 +545,79 @@ public static class Checks
         {
           continue;
         }
+        if ((top.Hulls is not null || under.Hulls is not null) && !HullsOverlap(top, under))
+        {
+          continue;
+        }
         yield return top.Report(slide, $"overlap/{under.Id}", "geometry",
           $"overlaps {under.Name} by {Points(width)} × {Points(height)}pt", other: under);
       }
+    }
+  }
+
+  /// <summary>True when any convex part of <paramref name="first"/> overlaps any convex part of
+  /// <paramref name="second"/> by more than <see cref="OverflowTolerance"/> along every separating axis.</summary>
+  private static bool HullsOverlap(Placed first, Placed second)
+  {
+    (double X, double Y)[][] firstHulls = first.Hulls ?? [BoxHull(first)];
+    (double X, double Y)[][] secondHulls = second.Hulls ?? [BoxHull(second)];
+    return firstHulls.Any(a => secondHulls.Any(b => PolygonsOverlap(a, b)));
+  }
+
+  private static (double X, double Y)[] BoxHull(Placed item)
+  {
+    return [(item.Left, item.Top), (item.Right, item.Top), (item.Right, item.Bottom), (item.Left, item.Bottom)];
+  }
+
+  private static bool PolygonsOverlap((double X, double Y)[] first, (double X, double Y)[] second)
+  {
+    if (first.Length < 3 || second.Length < 3)
+    {
+      return false;
+    }
+    return !Separated(first, second) && !Separated(second, first);
+
+    static bool Separated((double X, double Y)[] axes, (double X, double Y)[] other)
+    {
+      for (int index = 0; index < axes.Length; index++)
+      {
+        (double X, double Y) start = axes[index];
+        (double X, double Y) end = axes[(index + 1) % axes.Length];
+        double dx = end.X - start.X;
+        double dy = end.Y - start.Y;
+        double length = double.Hypot(dx, dy);
+        if (length == 0)
+        {
+          continue;
+        }
+        (double nx, double ny) = (-dy / length, dx / length);
+        (double minA, double maxA) = Project(axes, nx, ny);
+        (double minB, double maxB) = Project(other, nx, ny);
+        if (Math.Min(maxA, maxB) - Math.Max(minA, minB) <= OverflowTolerance)
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    static (double Min, double Max) Project((double X, double Y)[] polygon, double nx, double ny)
+    {
+      double min = double.PositiveInfinity;
+      double max = double.NegativeInfinity;
+      foreach ((double x, double y) in polygon)
+      {
+        double projection = x * nx + y * ny;
+        if (projection < min)
+        {
+          min = projection;
+        }
+        if (projection > max)
+        {
+          max = projection;
+        }
+      }
+      return (min, max);
     }
   }
 
@@ -948,10 +1018,181 @@ public static class Checks
         Grown = measured.GetValueOrDefault((slide.Id, item.Id))?.Height is not null,
         Sides = AnchoredSides(item),
         Ink = measured.GetValueOrDefault((slide.Id, item.Id))?.Ink,
-        Tail = item.Properties.TryGetValue("tail", out Resolved? tail) ? (double[])tail.Value : null
+        Tail = item.Properties.TryGetValue("tail", out Resolved? tail) ? (double[])tail.Value : null,
+        Hulls = ShapeHulls(item, rect)
       });
     }
     return placed;
+  }
+
+  /// <summary>Convex polygon decomposition in slide coordinates for non-rectangular shapes, matching
+  /// <c>shapes.js</c>; null for rectangles and non-shape elements so bounding-box overlap stays on the fast path.
+  /// </summary>
+  private static (double X, double Y)[][]? ShapeHulls(SceneItem item, double[] rect)
+  {
+    if (item.Kind != "shape" || !item.Properties.TryGetValue("shape", out Resolved? resolved) ||
+      resolved.Value is not string shape || shape is "rectangle" or "callout" or "brace" or "bracket")
+    {
+      return null;
+    }
+    double left = Math.Min(rect[0], rect[0] + rect[2]);
+    double top = Math.Min(rect[1], rect[1] + rect[3]);
+    double width = Math.Abs(rect[2]);
+    double height = Math.Abs(rect[3]);
+    if (width <= 0 || height <= 0)
+    {
+      return null;
+    }
+    double? Adjust(string key) => item.Properties.TryGetValue($"adjust.{key}", out Resolved? value)
+      ? Convert.ToDouble(value.Value) : null;
+    double shorter = Math.Min(width, height);
+    (double X, double Y)[][]? local = shape switch
+    {
+      "rounded_rectangle" => RoundedRectangleHull(width, height,
+        Math.Clamp(Adjust("corner") ?? shorter * 0.16667, 0, shorter / 2)),
+      "ellipse" => [EllipseHull(width, height)],
+      "diamond" => [[(width / 2, 0), (width, height / 2), (width / 2, height), (0, height / 2)]],
+      "parallelogram" => ParallelogramHull(width, height, Math.Clamp(Adjust("slant") ?? shorter * 0.25, 0, width)),
+      "trapezoid" => TrapezoidHull(width, height, Math.Clamp(Adjust("slant") ?? shorter * 0.25, 0, width / 2)),
+      "pentagon" =>
+      [
+        [(width / 2, 0), (width, height * 0.38197), (width * 0.80902, height), (width * 0.19098, height),
+          (0, height * 0.38197)]
+      ],
+      "hexagon" => HexagonHull(width, height, Math.Clamp(shorter * 0.25, 0, width / 2)),
+      _ => DirectionalHulls(shape, width, height,
+        item.Properties.TryGetValue("direction", out Resolved? direction) ? (string)direction.Value
+          : shape is "triangle" or "right_triangle" ? "up" : "right",
+        Adjust)
+    };
+    if (local is null)
+    {
+      return null;
+    }
+    string? flip = item.Properties.TryGetValue("flip", out Resolved? flipped) ? (string)flipped.Value : null;
+    return [.. local.Select(polygon => polygon.Select(point =>
+    {
+      (double x, double y) = flip switch
+      {
+        "horizontal" => (width - point.X, point.Y),
+        "vertical" => (point.X, height - point.Y),
+        _ => point
+      };
+      return (left + x, top + y);
+    }).ToArray())];
+  }
+
+  private static (double X, double Y)[][]? RoundedRectangleHull(double width, double height, double radius)
+  {
+    if (radius <= 0)
+    {
+      return null;
+    }
+    const int steps = 4;
+    var points = new List<(double X, double Y)>(steps * 4 + 4);
+    void Corner((double X, double Y) p0, (double X, double Y) p1, (double X, double Y) p2)
+    {
+      for (int step = 0; step <= steps; step++)
+      {
+        double t = (double)step / steps;
+        double u = 1 - t;
+        points.Add((u * u * p0.X + 2 * u * t * p1.X + t * t * p2.X,
+          u * u * p0.Y + 2 * u * t * p1.Y + t * t * p2.Y));
+      }
+    }
+    Corner((width - radius, 0), (width, 0), (width, radius));
+    Corner((width, height - radius), (width, height), (width - radius, height));
+    Corner((radius, height), (0, height), (0, height - radius));
+    Corner((0, radius), (0, 0), (radius, 0));
+    return [[.. points]];
+  }
+
+  private static (double X, double Y)[] EllipseHull(double width, double height)
+  {
+    const int segments = 48;
+    (double rx, double ry) = (width / 2, height / 2);
+    return [.. Enumerable.Range(0, segments).Select(step =>
+    {
+      double angle = 2 * Math.PI * step / segments;
+      return (rx + rx * Math.Cos(angle), ry + ry * Math.Sin(angle));
+    })];
+  }
+
+  private static (double X, double Y)[][]? ParallelogramHull(double width, double height, double slant)
+  {
+    return slant <= 0 ? null : [[(slant, 0), (width, 0), (width - slant, height), (0, height)]];
+  }
+
+  private static (double X, double Y)[][]? TrapezoidHull(double width, double height, double slant)
+  {
+    return slant <= 0 ? null : [[(0, height), (slant, 0), (width - slant, 0), (width, height)]];
+  }
+
+  private static (double X, double Y)[][] HexagonHull(double width, double height, double inset)
+  {
+    return [[(inset, 0), (width - inset, 0), (width, height / 2), (width - inset, height), (inset, height),
+      (0, height / 2)]];
+  }
+
+  private static (double X, double Y)[][]? DirectionalHulls(string shape, double width, double height, string direction,
+    Func<string, double?> adjust)
+  {
+    bool along = direction is "right" or "left";
+    (double length, double thickness) = along ? (width, height) : (height, width);
+    double shorter = Math.Min(length, thickness);
+    (double U, double V)[][]? parts;
+    switch (shape)
+    {
+      case "triangle":
+        parts = [[(0, 0), (length, thickness / 2), (0, thickness)]];
+        break;
+      case "right_triangle":
+        parts = [[(length, 0), (0, 0), (0, thickness)]];
+        break;
+      case "chevron":
+      {
+        double point = Math.Clamp(adjust("point") ?? shorter * 0.5, 0, length);
+        parts = point >= length
+          ? []
+          : [
+              [(0, 0), (length - point, 0), (length, thickness / 2), (point, thickness / 2)],
+              [(point, thickness / 2), (length, thickness / 2), (length - point, thickness), (0, thickness)]
+            ];
+        break;
+      }
+      case "home_plate":
+      {
+        double point = Math.Clamp(adjust("point") ?? shorter * 0.5, 0, length);
+        parts = [[(0, 0), (length - point, 0), (length, thickness / 2), (length - point, thickness), (0, thickness)]];
+        break;
+      }
+      case "arrow":
+      {
+        double point = Math.Clamp(adjust("point") ?? shorter * 0.5, 0, length);
+        double top = thickness / 4;
+        double bottom = thickness * 3 / 4;
+        var list = new List<(double U, double V)[]>();
+        if (length - point > 0)
+        {
+          list.Add([(0, top), (length - point, top), (length - point, bottom), (0, bottom)]);
+        }
+        if (point > 0)
+        {
+          list.Add([(length - point, 0), (length, thickness / 2), (length - point, thickness)]);
+        }
+        parts = [.. list];
+        break;
+      }
+      default:
+        return null;
+    }
+    return [.. parts.Select(polygon => polygon.Select(point => direction switch
+    {
+      "left" => (width - point.U, point.V),
+      "down" => (point.V, point.U),
+      "up" => (point.V, height - point.U),
+      _ => (point.U, point.V)
+    }).ToArray())];
   }
 
   /// <summary>Points along an arc's curve, a degree of its sweep apart, which its frame, the whole ellipse, can far
@@ -1524,6 +1765,9 @@ public static class Checks
     /// <summary>A text box's lines of text as measured, each <c>[x, y, w, h]</c>.</summary>
     public double[][]? Ink { get; init; }
     public double[]? Tail { get; init; }
+    /// <summary>Convex polygon decomposition in slide coordinates for non-rectangular shapes; null for rectangles.
+    /// </summary>
+    public (double X, double Y)[][]? Hulls { get; init; }
     public string? Kind { get; init; }
     public double Rotate { get; init; }
     /// <summary>A <c>grow</c> box's bottom follows its text rather than a number anyone wrote.</summary>
