@@ -1001,6 +1001,190 @@ public class CheckTests
   }
 
   [Fact]
+  public void Unused_theme_areas_are_ignored_while_layout_and_used_areas_remain_near_misses()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("theme/layouts/custom.yaml", """
+      name: Custom
+      areas:
+        band: [100, 200, 500, 100]
+      """);
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: card
+          shape: rectangle
+          frame: [200, 102, 268, 40]
+      """);
+
+    // Act
+    List<Finding> unused = Checks.Geometry(deck.Load());
+
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: used
+          shape: rectangle
+          frame: left
+        - id: card
+          shape: rectangle
+          frame: [500, 102, 200, 40]
+      """);
+    List<Finding> referenced = Checks.Geometry(deck.Load());
+
+    deck.Write("deck/slides/two.yaml", """
+      layout: custom
+      elements:
+        - id: card
+          shape: rectangle
+          frame: [102, 220, 200, 40]
+      """);
+    List<Finding> layoutArea = Checks.Geometry(deck.Load());
+
+    // Assert
+    unused.ShouldBeEmpty();
+    referenced.ShouldContain(finding => finding.Where == "two/card" &&
+      finding.Message == "top edge at y 102 is 2pt from the left area's top edge at y 100");
+    layoutArea.ShouldContain(finding => finding.Where == "two/card" &&
+      finding.Message == "left edge at x 102 is 2pt from the band area's left edge at x 100");
+  }
+
+  [Fact]
+  public void Regular_vertical_stack_checks_only_outer_bounds_against_another_column()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: matrix
+          shape: rectangle
+          frame: [56, 107, 540, 317]
+        - id: k1
+          shape: ellipse
+          frame: [620, 369, 15, 15]
+        - id: k2
+          shape: ellipse
+          frame: [620, 388, 15, 15]
+        - id: k3
+          shape: ellipse
+          frame: [620, 407, 15, 15]
+        - id: k4
+          shape: ellipse
+          frame: [620, 426, 15, 15]
+        - id: k5
+          shape: ellipse
+          frame: [620, 445, 15, 15]
+      """);
+
+    // Act
+    List<Finding> matrixFirst = Checks.Geometry(deck.Load());
+
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: k1
+          shape: ellipse
+          frame: [620, 369, 15, 15]
+        - id: k2
+          shape: ellipse
+          frame: [620, 388, 15, 15]
+        - id: k3
+          shape: ellipse
+          frame: [620, 407, 15, 15]
+        - id: k4
+          shape: ellipse
+          frame: [620, 426, 15, 15]
+        - id: k5
+          shape: ellipse
+          frame: [620, 445, 15, 15]
+        - id: matrix
+          shape: rectangle
+          frame: [56, 107, 540, 317]
+      """);
+    List<Finding> stackFirst = Checks.Geometry(deck.Load());
+
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: matrix
+          shape: rectangle
+          frame: [56, 107, 540, 355]
+        - id: k1
+          shape: ellipse
+          frame: [620, 109, 15, 15]
+        - id: k2
+          shape: ellipse
+          frame: [620, 128, 15, 15]
+        - id: k3
+          shape: ellipse
+          frame: [620, 147, 15, 15]
+      """);
+    List<Finding> outerBound = Checks.Geometry(deck.Load());
+
+    // Assert
+    matrixFirst.ShouldBeEmpty();
+    stackFirst.ShouldBeEmpty();
+    Finding finding = outerBound.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/k1");
+    finding.Message.ShouldBe("top edge at y 109 is 2pt from matrix's top edge at y 107");
+  }
+
+  [Fact]
+  public void Regular_horizontal_stack_checks_only_outer_bounds()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: note
+          shape: rectangle
+          frame: [120, 200, 144, 40]
+        - id: s1
+          shape: rectangle
+          frame: [100, 112, 80, 40]
+        - id: s2
+          shape: rectangle
+          frame: [182, 112, 80, 40]
+        - id: s3
+          shape: rectangle
+          frame: [264, 112, 80, 40]
+        - id: s4
+          shape: rectangle
+          frame: [346, 112, 80, 40]
+      """);
+
+    // Act
+    List<Finding> interiorOnly = Checks.Geometry(deck.Load());
+
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: note
+          shape: rectangle
+          frame: [98, 200, 140, 40]
+        - id: s1
+          shape: rectangle
+          frame: [100, 112, 80, 40]
+        - id: s2
+          shape: rectangle
+          frame: [182, 112, 80, 40]
+        - id: s3
+          shape: rectangle
+          frame: [264, 112, 80, 40]
+      """);
+    List<Finding> outerBound = Checks.Geometry(deck.Load());
+
+    // Assert
+    interiorOnly.ShouldBeEmpty();
+    Finding finding = outerBound.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/s1");
+    finding.Message.ShouldBe("left edge at x 100 is 2pt from note's left edge at x 98");
+  }
+
+  [Fact]
   public void A_picture_whose_image_has_empty_margins_built_in_wants_trimming()
   {
     // Arrange

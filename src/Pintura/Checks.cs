@@ -463,7 +463,7 @@ public static class Checks
     {
       SlideScene scene = scenes.Of(slide);
       List<Placed> items = Place(presentation, slide, scene, measured, pictures);
-      List<Placed> areas = Areas(presentation.Theme, slide);
+      List<Placed> areas = Areas(presentation.Theme, slide, scene);
       HashSet<Placed> backdrops = Backdrops(items);
       candidates.AddRange(WideTables(presentation, slide, scene));
       candidates.AddRange(OffSlide(presentation, slide, items));
@@ -853,7 +853,8 @@ public static class Checks
   /// <summary>An edge a few points from the same side of another item or area without meeting it: a left edge
   /// against left edges, a top against tops. Facing edges a few points apart are spacing, and items sharing a centre
   /// line, such as an icon beside its label, are aligned on it. The later item of a pair is the one reported, since
-  /// it is the one placed against the other, but an edge meeting anything is aligned.
+  /// it is the one placed against the other, but an edge meeting anything is aligned. Regular evenly-spaced stacks
+  /// only expose their outer bounds along the stack axis, so middle items don't flag coincidences with another column.
   /// </summary>
   private static IEnumerable<Candidate> NearMisses(Slide slide, List<Placed> items, List<Placed> areas)
   {
@@ -863,6 +864,9 @@ public static class Checks
     {
       containers[each] = Container(each, items);
     }
+    Dictionary<Placed, HashSet<string>> interior = StackInterior(items, containers);
+    bool IsInterior(Placed owner, Edge edge) =>
+      interior.TryGetValue(owner, out HashSet<string>? sides) && sides.Contains(edge.Side);
     for (int index = 0; index < items.Count; index++)
     {
       Placed item = items[index];
@@ -879,13 +883,19 @@ public static class Checks
       var misses = new List<string>();
       foreach (Edge edge in item.Edges())
       {
+        if (IsInterior(item, edge))
+        {
+          continue;
+        }
         if (others.SelectMany(other => other.Edges()).Any(other => edge.Matches(other) &&
           Math.Abs(other.At - edge.At) <= Meets))
         {
           continue;
         }
         (Placed Owner, Edge Edge)? nearest = before
-          .SelectMany(other => other.Edges().Select(candidate => (Owner: other, Edge: candidate)))
+          .SelectMany(other => other.Edges()
+            .Where(candidate => !IsInterior(other, candidate))
+            .Select(candidate => (Owner: other, Edge: candidate)))
           .Where(pair => edge.Matches(pair.Edge) && Math.Abs(pair.Edge.At - edge.At) <= NearMiss &&
             !item.Centred(pair.Owner, edge.Vertical))
           .OrderBy(pair => Math.Abs(pair.Edge.At - edge.At))
@@ -903,6 +913,97 @@ public static class Checks
         yield return item.Report(slide, "near", "geometry", string.Join("; ", misses));
       }
     }
+  }
+
+  /// <summary>Interior stack-axis sides (<c>top</c>/<c>bottom</c> for a vertical stack, <c>left</c>/<c>right</c> for a
+  /// horizontal one) of items in a regular evenly-spaced stack of three or more identically sized items.</summary>
+  private static Dictionary<Placed, HashSet<string>> StackInterior(List<Placed> items,
+    Dictionary<Placed, Placed?> containers)
+  {
+    var interior = new Dictionary<Placed, HashSet<string>>(ReferenceEqualityComparer.Instance);
+    List<Placed> boxes = items.Where(item => !item.IsLine && !item.Rotated).ToList();
+    void Add(Placed item, string side)
+    {
+      if (!interior.TryGetValue(item, out HashSet<string>? sides))
+      {
+        sides = new HashSet<string>(StringComparer.Ordinal);
+        interior[item] = sides;
+      }
+      sides.Add(side);
+    }
+    void Scan(bool vertical)
+    {
+      double Cross(Placed item) => vertical ? item.Left : item.Top;
+      double Along(Placed item) => vertical ? item.Top : item.Left;
+      string firstSide = vertical ? "top" : "left";
+      string secondSide = vertical ? "bottom" : "right";
+      var groups = new List<List<Placed>>();
+      foreach (Placed item in boxes)
+      {
+        List<Placed>? group = groups.FirstOrDefault(group => group.All(other =>
+          containers[other] == containers[item] &&
+          Math.Abs(Cross(other) - Cross(item)) <= Meets &&
+          Math.Abs(other.Width - item.Width) <= Meets &&
+          Math.Abs(other.Height - item.Height) <= Meets));
+        if (group is null)
+        {
+          groups.Add([item]);
+        }
+        else
+        {
+          group.Add(item);
+        }
+      }
+      foreach (List<Placed> group in groups.Where(group => group.Count >= 3))
+      {
+        List<Placed> sorted = group.OrderBy(Along).ToList();
+        int start = 0;
+        while (start < sorted.Count - 2)
+        {
+          double minStep = Along(sorted[start + 1]) - Along(sorted[start]);
+          double maxStep = minStep;
+          if (minStep <= Meets)
+          {
+            start++;
+            continue;
+          }
+          int end = start + 1;
+          while (end < sorted.Count - 1)
+          {
+            double step = Along(sorted[end + 1]) - Along(sorted[end]);
+            if (step <= Meets || Math.Max(maxStep, step) - Math.Min(minStep, step) > Meets)
+            {
+              break;
+            }
+            minStep = Math.Min(minStep, step);
+            maxStep = Math.Max(maxStep, step);
+            end++;
+          }
+          if (end - start >= 2)
+          {
+            for (int member = start; member <= end; member++)
+            {
+              if (member > start)
+              {
+                Add(sorted[member], firstSide);
+              }
+              if (member < end)
+              {
+                Add(sorted[member], secondSide);
+              }
+            }
+            start = end;
+          }
+          else
+          {
+            start++;
+          }
+        }
+      }
+    }
+    Scan(vertical: true);
+    Scan(vertical: false);
+    return interior;
   }
 
   /// <summary>Three or more items side by side inside a box, such as logos in a card, with unequal gaps between them, or
@@ -1342,10 +1443,17 @@ public static class Checks
     return sides;
   }
 
-  private static List<Placed> Areas(Theme theme, Slide slide)
+  /// <summary>Areas the slide's layout defines or an item on the slide frames itself with; theme-wide areas a layout
+  /// never uses are not alignment targets on that slide.</summary>
+  private static List<Placed> Areas(Theme theme, Slide slide, SlideScene scene)
   {
     Layout layout = theme.Layouts[slide.Layout];
+    HashSet<string> used = scene.Items
+      .Select(item => item.Frame?.Area)
+      .OfType<string>()
+      .ToHashSet(StringComparer.Ordinal);
     return theme.AreasOf(layout)
+      .Where(entry => entry.Owner == "layout" || used.Contains(entry.Name))
       .Select(entry => new Placed(entry.Name, $"the {entry.Name} area", "area", entry.Area.Rect))
       .ToList();
   }
@@ -1891,6 +1999,8 @@ public static class Checks
     public double Top => Math.Min(Rect[1], Rect[1] + Rect[3]);
     public double Right => Math.Max(Rect[0], Rect[0] + Rect[2]);
     public double Bottom => Math.Max(Rect[1], Rect[1] + Rect[3]);
+    public double Width => Right - Left;
+    public double Height => Bottom - Top;
 
     /// <summary>Whether the two share a centre in x for vertical edges, in y for horizontal ones.</summary>
     public bool Centred(Placed other, bool vertical)
