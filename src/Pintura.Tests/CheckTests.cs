@@ -1543,6 +1543,215 @@ public class CheckTests
   }
 
   [Fact]
+  public void Internal_dividers_with_both_ends_on_a_box_border_do_not_run_through_it()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Matrix
+      elements:
+        - id: frame_box
+          shape: rectangle
+          frame: [100, 120, 400, 260]
+        - id: mid_v
+          line: { from: [300, 120], to: [300, 380] }
+        - id: mid_h
+          line: { from: [100, 250], to: [500, 250] }
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("runs through")).ToList();
+
+    // Assert
+    findings.ShouldBeEmpty();
+  }
+
+  [Fact]
+  public void Connectors_crossing_backdrop_lanes_are_not_flagged_while_foreground_crossings_still_are()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Swimlanes
+      elements:
+        - id: lane_top
+          shape: rectangle
+          frame: [40, 120, 800, 70]
+        - id: lane_mid
+          shape: rectangle
+          frame: [40, 196, 800, 70]
+        - id: lane_bot
+          shape: rectangle
+          frame: [40, 272, 800, 70]
+        - id: step_top
+          shape: rectangle
+          frame: [120, 130, 80, 50]
+          text: Start
+        - id: step_mid
+          shape: rectangle
+          frame: [280, 206, 80, 50]
+          text: Middle
+        - id: step_bot
+          shape: rectangle
+          frame: [120, 282, 80, 50]
+          text: End
+        - id: clear_link
+          line: { from: [160, 180], to: [160, 282] }
+        - id: blocked_link
+          line: { from: [320, 155], to: [320, 310] }
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("runs through")).ToList();
+
+    // Assert
+    Finding finding = findings.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/blocked_link");
+    finding.Message.ShouldBe("runs through step_mid");
+  }
+
+  [Fact]
+  public void A_card_straddling_adjacent_backdrop_lanes_is_not_an_overlap_while_overhangs_and_foreground_overlaps_still_are()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Swimlanes
+      elements:
+        - id: lane_a
+          shape: rectangle
+          frame: [40, 120, 800, 70]
+        - id: lane_b
+          shape: rectangle
+          frame: [40, 196, 800, 70]
+        - id: card_a
+          shape: rectangle
+          frame: [100, 130, 80, 50]
+          text: Step A
+        - id: card_b
+          shape: rectangle
+          frame: [100, 206, 80, 50]
+          text: Step B
+        - id: shared
+          shape: rectangle
+          frame: [240, 130, 80, 126]
+          text: Shared
+        - id: overhang
+          shape: rectangle
+          frame: [780, 130, 80, 50]
+          text: Overhang
+        - id: collide
+          shape: rectangle
+          frame: [160, 140, 60, 30]
+          text: Collide
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("overlaps")).ToList();
+
+    // Assert
+    findings.Select(finding => $"{finding.Where} {finding.Message}").ShouldBe(
+    [
+      "two/overhang overlaps lane_a by 60 × 50pt",
+      "two/collide overlaps card_a by 20 × 30pt"
+    ]);
+  }
+
+  [Fact]
+  public void Column_aligned_rows_inside_a_swimlane_are_not_uneven()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Swimlanes
+      elements:
+        - id: phase_1
+          shape: rectangle
+          frame: [100, 90, 80, 24]
+          text: One
+        - id: phase_2
+          shape: rectangle
+          frame: [260, 90, 80, 24]
+          text: Two
+        - id: phase_3
+          shape: rectangle
+          frame: [580, 90, 80, 24]
+          text: Three
+        - id: lane
+          shape: rectangle
+          frame: [40, 130, 800, 80]
+        - id: step_1
+          shape: rectangle
+          frame: [100, 145, 80, 50]
+          text: First
+        - id: step_2
+          shape: rectangle
+          frame: [260, 145, 80, 50]
+          text: Second
+        - id: step_3
+          shape: rectangle
+          frame: [580, 145, 80, 50]
+          text: Third
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.Contains("uneven")).ToList();
+
+    // Assert
+    findings.ShouldBeEmpty();
+  }
+
+  [Fact]
+  public void An_evenly_spaced_row_left_aligned_or_beside_its_box_text_is_not_off_centre()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Left-aligned groups
+      elements:
+        - id: inset_box
+          shape: rectangle
+          insets: [12, 6, 12, 6]
+          frame: [40, 120, 260, 80]
+        - { id: inset_1, shape: rectangle, frame: [52, 150, 20, 20] }
+        - { id: inset_2, shape: rectangle, frame: [78, 150, 20, 20] }
+        - { id: inset_3, shape: rectangle, frame: [104, 150, 20, 20] }
+        - id: heading_box
+          shape: rectangle
+          frame: [340, 120, 260, 80]
+        - { id: heading, text: Channels, align: left, frame: [360, 130, 180, 18] }
+        - { id: head_1, shape: rectangle, frame: [360, 156, 20, 20] }
+        - { id: head_2, shape: rectangle, frame: [386, 156, 20, 20] }
+        - { id: head_3, shape: rectangle, frame: [412, 156, 20, 20] }
+        - id: inline_box
+          shape: rectangle
+          frame: [40, 240, 268, 42]
+          text: "      WhatsApp, Slack or Chat"
+        - { id: inline_1, shape: rectangle, frame: [60, 246, 14, 14] }
+        - { id: inline_2, shape: rectangle, frame: [78, 246, 14, 14] }
+        - { id: inline_3, shape: rectangle, frame: [96, 246, 14, 14] }
+      """);
+    var measurement = new Measurement([],
+      [new BoxMeasure("two", "inline_box", "slide", "none", 1, [1], 0, null, null, Ink: [[60, 246, 220, 14]])]);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load(), measurement)
+      .Where(finding => finding.Message.Contains("uneven")).ToList();
+
+    // Assert
+    findings.ShouldBeEmpty();
+  }
+
+  [Fact]
   public void Export_gaps_ignore_hidden_waterfall_point_labels_and_catch_bold_override()
   {
     // Arrange
