@@ -1,8 +1,0 @@
-warning  revenue/drivers                   paragraph 4 wraps onto a last line of two words, "market matures"
-warning  business-map/preferred_box        the same one-off formatting (fill: none, stroke.color: accent5, stroke.width: 1) is on 10 elements (business-map/preferred_box, business-map/common_box, business-map/founder_box, and 7 more); name a style for it in styles.yaml
-warning  business-map/preferred_head       the same one-off formatting (underline: true) is on 6 elements of business-map (preferred_head, common_head, founder_head, and 3 more); name a style for it in styles.yaml
-warning  business-map/clouds_text          the same one-off formatting (size: 10) is on 4 elements (business-map/clouds_text, governance/holders_text, governance/affected_text, governance/purpose_text); name a style for it in styles.yaml
-warning  channels-marketplaces/pays_label  the same one-off formatting (color: dark1, align: left) is on 6 elements (channels-marketplaces/pays_label, channels-marketplaces/remits_label, channels-marketplaces/fee_label, and 3 more); name a style for it in styles.yaml
-warning  commitments/src_cash              the same one-off formatting (align: right) is on 4 elements of commitments (src_cash, src_ipo, src_option, src_gap); name a style for it in styles.yaml
-warning  governance/trust_box              the same one-off formatting (size: 10, valign: middle, fill: none, stroke.color: accent5, stroke.width: 1) is on 3 elements of governance (trust_box, founders_box, board_box); name a style for it in styles.yaml
-0 errors, 7 warnings
