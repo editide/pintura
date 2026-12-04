@@ -531,8 +531,8 @@ public static class Checks
     }
   }
 
-  /// <summary>Textless shapes drawn behind at least one non-line element they contain, such as swimlane bands or
-  /// matrix frames.</summary>
+  /// <summary>Textless shapes drawn behind at least one drawn element they contain, such as swimlane bands or matrix
+  /// frames. A card holding only bare text, such as a KPI tile, stays a foreground card.</summary>
   private static HashSet<Placed> Backdrops(List<Placed> items)
   {
     var backdrops = new HashSet<Placed>(ReferenceEqualityComparer.Instance);
@@ -543,8 +543,8 @@ public static class Checks
       {
         continue;
       }
-      if (items.Skip(index + 1).Any(front => !front.IsLine && !front.Rotated && item.Contains(front) &&
-        !front.Contains(item)))
+      if (items.Skip(index + 1).Any(front => !front.IsLine && !front.Rotated && front.Sides is null &&
+        item.Contains(front) && !front.Contains(item)))
       {
         backdrops.Add(item);
       }
@@ -713,7 +713,8 @@ public static class Checks
       foreach (Placed other in items.Where(other => !other.IsLine && !other.Rotated && !backdrops.Contains(other)))
       {
         bool inked = other.Sides is not null && other.Ink is not null;
-        if (!inked && OnOrInside(line.Path![0], other) && OnOrInside(line.Path[^1], other))
+        if (other.Kind == "shape" && !other.HasText && OnOrInside(line.Path![0], other) &&
+          OnOrInside(line.Path[^1], other))
         {
           continue;
         }

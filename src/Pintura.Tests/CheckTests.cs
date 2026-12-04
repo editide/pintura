@@ -1815,6 +1815,76 @@ public class CheckTests
   }
 
   [Fact]
+  public void A_line_spanning_border_to_border_across_a_text_shape_still_runs_through_it()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Text shape
+      elements:
+        - id: card
+          shape: rectangle
+          frame: [100, 120, 200, 100]
+          text: Summary
+        - id: slash
+          line: { from: [100, 170], to: [300, 170] }
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("runs through")).ToList();
+
+    // Assert
+    Finding finding = findings.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/slash");
+    finding.Message.ShouldBe("runs through card");
+  }
+
+  [Fact]
+  public void Cards_holding_only_bare_text_are_not_backdrops_for_crossings_or_straddling_overlaps()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: KPI tiles
+      elements:
+        - id: tile_a
+          shape: rectangle
+          frame: [40, 120, 180, 100]
+        - id: label_a
+          text: Revenue
+          frame: [56, 132, 120, 20]
+        - id: tile_b
+          shape: rectangle
+          frame: [236, 120, 180, 100]
+        - id: label_b
+          text: Margin
+          frame: [252, 132, 120, 20]
+        - id: badge
+          shape: rectangle
+          frame: [180, 165, 100, 40]
+          text: New
+        - id: wire
+          line: { from: [48, 90], to: [48, 250] }
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("overlaps") || finding.Message.StartsWith("runs through"))
+      .ToList();
+
+    // Assert
+    findings.Select(finding => $"{finding.Where} {finding.Message}").ShouldBe(
+    [
+      "two/badge overlaps tile_a by 40 × 40pt",
+      "two/badge overlaps tile_b by 44 × 40pt",
+      "two/wire runs through tile_a"
+    ]);
+  }
+
+  [Fact]
   public void Connectors_crossing_backdrop_lanes_are_not_flagged_while_foreground_crossings_still_are()
   {
     // Arrange
