@@ -396,6 +396,68 @@ public class CheckTests
   }
 
   [Fact]
+  public void Alignment_only_overrides_are_not_flagged_as_repeated_one_offs()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/a.yaml", """
+      layout: content
+      elements:
+        - { id: r1, text: "100", align: right, frame: [60, 100, 80, 20] }
+        - { id: r2, text: "200", align: right, frame: [60, 130, 80, 20] }
+        - { id: r3, text: "300", align: right, frame: [60, 160, 80, 20] }
+        - { id: v1, text: "A", valign: bottom, frame: [180, 100, 80, 20] }
+        - { id: v2, text: "B", valign: bottom, frame: [180, 130, 80, 20] }
+        - { id: v3, text: "C", valign: bottom, frame: [180, 160, 80, 20] }
+        - { id: b1, text: "X", align: center, valign: top, frame: [300, 100, 80, 20] }
+        - { id: b2, text: "Y", align: center, valign: top, frame: [300, 130, 80, 20] }
+        - { id: b3, text: "Z", align: center, valign: top, frame: [300, 160, 80, 20] }
+      """);
+    deck.Write("deck/presentation.yaml", "name: Test deck\ntheme: ../theme\nslides: [a]");
+
+    // Act
+    List<Finding> findings = Checks.Consistency(deck.Load());
+
+    // Assert
+    findings.ShouldNotContain(finding => finding.Message.Contains("one-off formatting"));
+  }
+
+  [Fact]
+  public void Styling_one_offs_with_or_without_alignment_are_still_flagged()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/a.yaml", """
+      layout: content
+      elements:
+        - { id: p1, text: "P1", size: 10, insets: [7, 0, 0, 0], frame: [60, 100, 80, 20] }
+        - { id: p2, text: "P2", size: 10, insets: [7, 0, 0, 0], frame: [160, 100, 80, 20] }
+        - { id: p3, text: "P3", size: 10, insets: [7, 0, 0, 0], frame: [260, 100, 80, 20] }
+        - { id: c1, text: "C1", color: dark1, align: left, frame: [60, 160, 80, 20] }
+        - { id: c2, text: "C2", color: dark1, align: left, frame: [160, 160, 80, 20] }
+        - { id: c3, text: "C3", color: dark1, align: left, frame: [260, 160, 80, 20] }
+        - { id: b1, shape: rectangle, fill: light1, stroke: { color: accent1, width: 1 }, frame: [60, 220, 80, 40] }
+        - { id: b2, shape: rectangle, fill: light1, stroke: { color: accent1, width: 1 }, frame: [160, 220, 80, 40] }
+        - { id: b3, shape: rectangle, fill: light1, stroke: { color: accent1, width: 1 }, frame: [260, 220, 80, 40] }
+      """);
+    deck.Write("deck/presentation.yaml", "name: Test deck\ntheme: ../theme\nslides: [a]");
+
+    // Act
+    List<Finding> findings = Checks.Consistency(deck.Load());
+
+    // Assert
+    findings.Select(finding => finding.Message).ShouldContain(
+      "the same one-off formatting (size: 10, insets: [7, 0, 0, 0]) is on 3 elements of a (p1, p2, p3); name a " +
+      "style for it in styles.yaml");
+    findings.Select(finding => finding.Message).ShouldContain(
+      "the same one-off formatting (color: dark1, align: left) is on 3 elements of a (c1, c2, c3); name a style " +
+      "for it in styles.yaml");
+    findings.Select(finding => finding.Message).ShouldContain(
+      "the same one-off formatting (fill: light1, stroke.color: accent1, stroke.width: 1) is on 3 elements of a " +
+      "(b1, b2, b3); name a style for it in styles.yaml");
+  }
+
+  [Fact]
   public void A_slide_size_of_its_own_exports_as_it_is()
   {
     // Arrange
@@ -514,6 +576,121 @@ public class CheckTests
 
     // Assert
     findings.ShouldBeEmpty();
+  }
+
+  [Fact]
+  public void Interlocking_home_plate_and_chevrons_do_not_report_an_overlap()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Results
+      elements:
+        - id: phase_0
+          shape: home_plate
+          adjust: { point: 9 }
+          frame: [100, 200, 60, 46]
+        - id: phase_1
+          shape: chevron
+          adjust: { point: 9 }
+          frame: [158, 200, 60, 46]
+        - id: phase_2
+          shape: chevron
+          adjust: { point: 9 }
+          frame: [216, 200, 60, 46]
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("overlaps")).ToList();
+
+    // Assert
+    findings.ShouldBeEmpty();
+  }
+
+  [Fact]
+  public void Overlapping_chevrons_are_still_reported()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Results
+      elements:
+        - id: phase_0
+          shape: home_plate
+          adjust: { point: 9 }
+          frame: [100, 200, 60, 46]
+        - id: phase_1
+          shape: chevron
+          adjust: { point: 9 }
+          frame: [148, 200, 60, 46]
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("overlaps")).ToList();
+
+    // Assert
+    Finding finding = findings.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/phase_1");
+    finding.Message.ShouldStartWith("overlaps phase_0");
+  }
+
+  [Fact]
+  public void Non_rectangular_shapes_test_their_drawn_geometry_for_overlaps()
+  {
+    // Arrange: each pair's bounding boxes overlap, yet only the colliding pair's polygons intersect.
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Results
+      elements:
+        - id: diamond
+          shape: diamond
+          frame: [60, 120, 80, 80]
+        - id: corner_clear
+          shape: rectangle
+          frame: [120, 120, 40, 20]
+        - id: ellipse
+          shape: ellipse
+          frame: [200, 120, 100, 100]
+        - id: outside_arc
+          shape: rectangle
+          frame: [288, 120, 40, 12]
+        - id: para_a
+          shape: parallelogram
+          adjust: { slant: 20 }
+          frame: [360, 120, 80, 60]
+        - id: para_b
+          shape: parallelogram
+          adjust: { slant: 20 }
+          frame: [425, 120, 80, 60]
+        - id: arrow
+          shape: arrow
+          adjust: { point: 20 }
+          frame: [60, 260, 100, 60]
+        - id: beside_shaft
+          shape: rectangle
+          frame: [60, 260, 60, 12]
+        - id: triangle
+          shape: triangle
+          direction: up
+          frame: [240, 260, 80, 80]
+        - id: hits_triangle
+          shape: rectangle
+          frame: [295, 290, 40, 40]
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("overlaps")).ToList();
+
+    // Assert
+    Finding finding = findings.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/hits_triangle");
+    finding.Message.ShouldStartWith("overlaps triangle");
   }
 
   [Fact]
@@ -883,6 +1060,190 @@ public class CheckTests
     Finding finding = findings.ShouldHaveSingleItem();
     finding.Where.ShouldBe("two/drawn");
     finding.Message.ShouldBe("left edge at x 390 is 2pt from logo's left edge at x 392");
+  }
+
+  [Fact]
+  public void Unused_theme_areas_are_ignored_while_layout_and_used_areas_remain_near_misses()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("theme/layouts/custom.yaml", """
+      name: Custom
+      areas:
+        band: [100, 200, 500, 100]
+      """);
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: card
+          shape: rectangle
+          frame: [200, 102, 268, 40]
+      """);
+
+    // Act
+    List<Finding> unused = Checks.Geometry(deck.Load());
+
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: used
+          shape: rectangle
+          frame: left
+        - id: card
+          shape: rectangle
+          frame: [500, 102, 200, 40]
+      """);
+    List<Finding> referenced = Checks.Geometry(deck.Load());
+
+    deck.Write("deck/slides/two.yaml", """
+      layout: custom
+      elements:
+        - id: card
+          shape: rectangle
+          frame: [102, 220, 200, 40]
+      """);
+    List<Finding> layoutArea = Checks.Geometry(deck.Load());
+
+    // Assert
+    unused.ShouldBeEmpty();
+    referenced.ShouldContain(finding => finding.Where == "two/card" &&
+      finding.Message == "top edge at y 102 is 2pt from the left area's top edge at y 100");
+    layoutArea.ShouldContain(finding => finding.Where == "two/card" &&
+      finding.Message == "left edge at x 102 is 2pt from the band area's left edge at x 100");
+  }
+
+  [Fact]
+  public void Regular_vertical_stack_checks_only_outer_bounds_against_another_column()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: matrix
+          shape: rectangle
+          frame: [56, 107, 540, 317]
+        - id: k1
+          shape: ellipse
+          frame: [620, 369, 15, 15]
+        - id: k2
+          shape: ellipse
+          frame: [620, 388, 15, 15]
+        - id: k3
+          shape: ellipse
+          frame: [620, 407, 15, 15]
+        - id: k4
+          shape: ellipse
+          frame: [620, 426, 15, 15]
+        - id: k5
+          shape: ellipse
+          frame: [620, 445, 15, 15]
+      """);
+
+    // Act
+    List<Finding> matrixFirst = Checks.Geometry(deck.Load());
+
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: k1
+          shape: ellipse
+          frame: [620, 369, 15, 15]
+        - id: k2
+          shape: ellipse
+          frame: [620, 388, 15, 15]
+        - id: k3
+          shape: ellipse
+          frame: [620, 407, 15, 15]
+        - id: k4
+          shape: ellipse
+          frame: [620, 426, 15, 15]
+        - id: k5
+          shape: ellipse
+          frame: [620, 445, 15, 15]
+        - id: matrix
+          shape: rectangle
+          frame: [56, 107, 540, 317]
+      """);
+    List<Finding> stackFirst = Checks.Geometry(deck.Load());
+
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: matrix
+          shape: rectangle
+          frame: [56, 107, 540, 355]
+        - id: k1
+          shape: ellipse
+          frame: [620, 109, 15, 15]
+        - id: k2
+          shape: ellipse
+          frame: [620, 128, 15, 15]
+        - id: k3
+          shape: ellipse
+          frame: [620, 147, 15, 15]
+      """);
+    List<Finding> outerBound = Checks.Geometry(deck.Load());
+
+    // Assert
+    matrixFirst.ShouldBeEmpty();
+    stackFirst.ShouldBeEmpty();
+    Finding finding = outerBound.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/k1");
+    finding.Message.ShouldBe("top edge at y 109 is 2pt from matrix's top edge at y 107");
+  }
+
+  [Fact]
+  public void Regular_horizontal_stack_checks_only_outer_bounds()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: note
+          shape: rectangle
+          frame: [120, 200, 144, 40]
+        - id: s1
+          shape: rectangle
+          frame: [100, 112, 80, 40]
+        - id: s2
+          shape: rectangle
+          frame: [182, 112, 80, 40]
+        - id: s3
+          shape: rectangle
+          frame: [264, 112, 80, 40]
+        - id: s4
+          shape: rectangle
+          frame: [346, 112, 80, 40]
+      """);
+
+    // Act
+    List<Finding> interiorOnly = Checks.Geometry(deck.Load());
+
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      elements:
+        - id: note
+          shape: rectangle
+          frame: [98, 200, 140, 40]
+        - id: s1
+          shape: rectangle
+          frame: [100, 112, 80, 40]
+        - id: s2
+          shape: rectangle
+          frame: [182, 112, 80, 40]
+        - id: s3
+          shape: rectangle
+          frame: [264, 112, 80, 40]
+      """);
+    List<Finding> outerBound = Checks.Geometry(deck.Load());
+
+    // Assert
+    interiorOnly.ShouldBeEmpty();
+    Finding finding = outerBound.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/s1");
+    finding.Message.ShouldBe("left edge at x 100 is 2pt from note's left edge at x 98");
   }
 
   [Fact]
@@ -1422,6 +1783,365 @@ public class CheckTests
 
     // Act
     List<Finding> findings = Checks.Geometry(deck.Load());
+
+    // Assert
+    findings.ShouldBeEmpty();
+  }
+
+  [Fact]
+  public void Internal_dividers_with_both_ends_on_a_box_border_do_not_run_through_it()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Matrix
+      elements:
+        - id: frame_box
+          shape: rectangle
+          frame: [100, 120, 400, 260]
+        - id: mid_v
+          line: { from: [300, 120], to: [300, 380] }
+        - id: mid_h
+          line: { from: [100, 250], to: [500, 250] }
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("runs through")).ToList();
+
+    // Assert
+    findings.ShouldBeEmpty();
+  }
+
+  [Fact]
+  public void A_line_spanning_border_to_border_across_a_text_shape_still_runs_through_it()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Text shape
+      elements:
+        - id: card
+          shape: rectangle
+          frame: [100, 120, 200, 100]
+          text: Summary
+        - id: slash
+          line: { from: [100, 170], to: [300, 170] }
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("runs through")).ToList();
+
+    // Assert
+    Finding finding = findings.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/slash");
+    finding.Message.ShouldBe("runs through card");
+  }
+
+  [Fact]
+  public void Cards_holding_only_bare_text_are_not_backdrops_for_crossings_or_straddling_overlaps()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: KPI tiles
+      elements:
+        - id: tile_a
+          shape: rectangle
+          frame: [40, 120, 180, 100]
+        - id: label_a
+          text: Revenue
+          frame: [56, 132, 120, 20]
+        - id: tile_b
+          shape: rectangle
+          frame: [236, 120, 180, 100]
+        - id: label_b
+          text: Margin
+          frame: [252, 132, 120, 20]
+        - id: badge
+          shape: rectangle
+          frame: [180, 165, 100, 40]
+          text: New
+        - id: wire
+          line: { from: [48, 90], to: [48, 250] }
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("overlaps") || finding.Message.StartsWith("runs through"))
+      .ToList();
+
+    // Assert
+    findings.Select(finding => $"{finding.Where} {finding.Message}").ShouldBe(
+    [
+      "two/badge overlaps tile_a by 40 × 40pt",
+      "two/badge overlaps tile_b by 44 × 40pt",
+      "two/wire runs through tile_a"
+    ]);
+  }
+
+  [Fact]
+  public void Connectors_crossing_backdrop_lanes_are_not_flagged_while_foreground_crossings_still_are()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Swimlanes
+      elements:
+        - id: lane_top
+          shape: rectangle
+          frame: [40, 120, 800, 70]
+        - id: lane_mid
+          shape: rectangle
+          frame: [40, 196, 800, 70]
+        - id: lane_bot
+          shape: rectangle
+          frame: [40, 272, 800, 70]
+        - id: step_top
+          shape: rectangle
+          frame: [120, 130, 80, 50]
+          text: Start
+        - id: step_mid
+          shape: rectangle
+          frame: [280, 206, 80, 50]
+          text: Middle
+        - id: step_bot
+          shape: rectangle
+          frame: [120, 282, 80, 50]
+          text: End
+        - id: clear_link
+          line: { from: [160, 180], to: [160, 282] }
+        - id: blocked_link
+          line: { from: [320, 155], to: [320, 310] }
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("runs through")).ToList();
+
+    // Assert
+    Finding finding = findings.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/blocked_link");
+    finding.Message.ShouldBe("runs through step_mid");
+  }
+
+  [Fact]
+  public void A_card_straddling_adjacent_backdrop_lanes_is_not_an_overlap_while_overhangs_and_foreground_overlaps_still_are()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Swimlanes
+      elements:
+        - id: lane_a
+          shape: rectangle
+          frame: [40, 120, 800, 70]
+        - id: lane_b
+          shape: rectangle
+          frame: [40, 196, 800, 70]
+        - id: card_a
+          shape: rectangle
+          frame: [100, 130, 80, 50]
+          text: Step A
+        - id: card_b
+          shape: rectangle
+          frame: [100, 206, 80, 50]
+          text: Step B
+        - id: shared
+          shape: rectangle
+          frame: [240, 130, 80, 126]
+          text: Shared
+        - id: overhang
+          shape: rectangle
+          frame: [780, 130, 80, 50]
+          text: Overhang
+        - id: collide
+          shape: rectangle
+          frame: [160, 140, 60, 30]
+          text: Collide
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("overlaps")).ToList();
+
+    // Assert
+    findings.Select(finding => $"{finding.Where} {finding.Message}").ShouldBe(
+    [
+      "two/overhang overlaps lane_a by 60 × 50pt",
+      "two/collide overlaps card_a by 20 × 30pt"
+    ]);
+  }
+
+  [Fact]
+  public void A_card_clipping_separated_backdrop_panels_is_still_flagged_as_overlapping()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Separated panels
+      elements:
+        - id: panel_a
+          shape: rectangle
+          frame: [40, 120, 240, 110]
+        - id: panel_b
+          shape: rectangle
+          frame: [360, 270, 240, 110]
+        - id: card_a
+          shape: rectangle
+          frame: [60, 140, 80, 40]
+          text: Alpha
+        - id: card_b
+          shape: rectangle
+          frame: [500, 320, 80, 40]
+          text: Beta
+        - id: bridge
+          shape: rectangle
+          frame: [220, 200, 180, 100]
+          text: Bridge
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("overlaps")).ToList();
+
+    // Assert
+    findings.Select(finding => $"{finding.Where} {finding.Message}").ShouldBe(
+    [
+      "two/bridge overlaps panel_a by 60 × 30pt",
+      "two/bridge overlaps panel_b by 40 × 30pt"
+    ]);
+  }
+
+  [Fact]
+  public void Column_aligned_rows_inside_a_swimlane_are_not_uneven()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Swimlanes
+      elements:
+        - id: phase_1
+          shape: rectangle
+          frame: [100, 90, 80, 24]
+          text: One
+        - id: phase_2
+          shape: rectangle
+          frame: [260, 90, 80, 24]
+          text: Two
+        - id: phase_3
+          shape: rectangle
+          frame: [580, 90, 80, 24]
+          text: Three
+        - id: lane
+          shape: rectangle
+          frame: [40, 130, 800, 80]
+        - id: step_1
+          shape: rectangle
+          frame: [100, 145, 80, 50]
+          text: First
+        - id: step_2
+          shape: rectangle
+          frame: [260, 145, 80, 50]
+          text: Second
+        - id: step_3
+          shape: rectangle
+          frame: [580, 145, 80, 50]
+          text: Third
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.Contains("uneven")).ToList();
+
+    // Assert
+    findings.ShouldBeEmpty();
+  }
+
+  [Fact]
+  public void One_wide_external_header_matching_two_cards_does_not_exempt_an_uneven_row()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Wide header
+      elements:
+        - id: banner
+          shape: rectangle
+          frame: [100, 90, 400, 24]
+          text: Banner
+        - id: lane
+          shape: rectangle
+          frame: [40, 130, 800, 80]
+        - id: step_1
+          shape: rectangle
+          frame: [100, 145, 80, 50]
+          text: First
+        - id: step_2
+          shape: rectangle
+          frame: [260, 145, 80, 50]
+          text: Second
+        - id: step_3
+          shape: rectangle
+          frame: [580, 145, 80, 50]
+          text: Third
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.Contains("uneven")).ToList();
+
+    // Assert
+    Finding finding = findings.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/lane");
+  }
+
+  [Fact]
+  public void An_evenly_spaced_row_left_aligned_or_beside_its_box_text_is_not_off_centre()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Left-aligned groups
+      elements:
+        - id: inset_box
+          shape: rectangle
+          insets: [12, 6, 12, 6]
+          frame: [40, 120, 260, 80]
+        - { id: inset_1, shape: rectangle, frame: [52, 150, 20, 20] }
+        - { id: inset_2, shape: rectangle, frame: [78, 150, 20, 20] }
+        - { id: inset_3, shape: rectangle, frame: [104, 150, 20, 20] }
+        - id: heading_box
+          shape: rectangle
+          frame: [340, 120, 260, 80]
+        - { id: heading, text: Channels, align: left, frame: [360, 130, 180, 18] }
+        - { id: head_1, shape: rectangle, frame: [360, 156, 20, 20] }
+        - { id: head_2, shape: rectangle, frame: [386, 156, 20, 20] }
+        - { id: head_3, shape: rectangle, frame: [412, 156, 20, 20] }
+        - id: inline_box
+          shape: rectangle
+          frame: [40, 240, 268, 42]
+          text: "      WhatsApp, Slack or Chat"
+        - { id: inline_1, shape: rectangle, frame: [60, 246, 14, 14] }
+        - { id: inline_2, shape: rectangle, frame: [78, 246, 14, 14] }
+        - { id: inline_3, shape: rectangle, frame: [96, 246, 14, 14] }
+      """);
+    var measurement = new Measurement([],
+      [new BoxMeasure("two", "inline_box", "slide", "none", 1, [1], 0, null, null, Ink: [[60, 246, 220, 14]])]);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load(), measurement)
+      .Where(finding => finding.Message.Contains("uneven")).ToList();
 
     // Assert
     findings.ShouldBeEmpty();

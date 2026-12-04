@@ -43,6 +43,8 @@ public static class Checks
   private const double NearMiss = 3;
   // Gaps in a row, and its middle against its box's centre line, this far apart are uneven rather than rounding.
   private const double Uneven = 2;
+  // Adjacent backdrop containers, such as swimlane bands, sit within this gutter of one another.
+  private const double LaneGap = 24;
   // Room an axis label keeps from text and from the other axis's labels, short of which it reads as squeezed.
   private const double AxisClearance = 3;
   // Professional decks set white on bright accents, as PowerPoint's own palette does, well below WCAG's 3:1; text
@@ -463,15 +465,16 @@ public static class Checks
     {
       SlideScene scene = scenes.Of(slide);
       List<Placed> items = Place(presentation, slide, scene, measured, pictures);
-      List<Placed> areas = Areas(presentation.Theme, slide);
+      List<Placed> areas = Areas(presentation.Theme, slide, scene);
+      HashSet<Placed> backdrops = Backdrops(items);
       candidates.AddRange(WideTables(presentation, slide, scene));
       candidates.AddRange(OffSlide(presentation, slide, items));
-      candidates.AddRange(Overlaps(slide, items));
+      candidates.AddRange(Overlaps(slide, items, backdrops));
       candidates.AddRange(ChartLabels(slide, items, measurement));
       candidates.AddRange(PushedLabels(slide, items, measurement));
       candidates.AddRange(LabelsOverAxes(slide, items, measurement));
       candidates.AddRange(SqueezedAxes(slide, items, measurement));
-      candidates.AddRange(Crossings(slide, items));
+      candidates.AddRange(Crossings(slide, items, backdrops));
       candidates.AddRange(NearMisses(slide, items, areas));
       candidates.AddRange(UnevenRows(slide, items));
       candidates.AddRange(Margins(slide, scene, items, pictures));
@@ -528,39 +531,193 @@ public static class Checks
     }
   }
 
-  /// <summary>Partial overlaps only: a box inside another, such as a label on a card, is layering by design, and
-  /// lines meet what they connect.</summary>
-  private static IEnumerable<Candidate> Overlaps(Slide slide, List<Placed> items)
+  /// <summary>Textless shapes drawn behind at least one drawn element they contain, such as swimlane bands or matrix
+  /// frames. A card holding only bare text, such as a KPI tile, stays a foreground card.</summary>
+  private static HashSet<Placed> Backdrops(List<Placed> items)
+  {
+    var backdrops = new HashSet<Placed>(ReferenceEqualityComparer.Instance);
+    for (int index = 0; index < items.Count; index++)
+    {
+      Placed item = items[index];
+      if (item.Kind != "shape" || item.HasText || item.Rotated)
+      {
+        continue;
+      }
+      if (items.Skip(index + 1).Any(front => !front.IsLine && !front.Rotated && front.Sides is null &&
+        item.Contains(front) && !front.Contains(item)))
+      {
+        backdrops.Add(item);
+      }
+    }
+    return backdrops;
+  }
+
+  /// <summary>Partial overlaps only: a box inside another, such as a label on a card, is layering by design, a
+  /// foreground item straddling adjacent backdrop containers sits across them by design, and lines meet what they
+  /// connect.</summary>
+  private static IEnumerable<Candidate> Overlaps(Slide slide, List<Placed> items, HashSet<Placed> backdrops)
   {
     List<Placed> boxes = items.Where(item => !item.IsLine && !item.Rotated).ToList();
     for (int later = 1; later < boxes.Count; later++)
     {
+      Placed top = boxes[later];
+      List<Placed> straddled = backdrops.Contains(top)
+        ? []
+        : boxes.Take(later)
+          .Where(under => backdrops.Contains(under) && BoxesOverlap(top, under))
+          .ToList();
+      bool straddlesBackdrops = straddled.Count >= 2 &&
+        AdjacentBackdrops(straddled) &&
+        top.Left >= straddled.Min(under => under.Left) - Meets &&
+        top.Top >= straddled.Min(under => under.Top) - Meets &&
+        top.Right <= straddled.Max(under => under.Right) + Meets &&
+        top.Bottom <= straddled.Max(under => under.Bottom) + Meets;
       for (int earlier = 0; earlier < later; earlier++)
       {
-        (Placed top, Placed under) = (boxes[later], boxes[earlier]);
-        double width = Math.Min(top.Right, under.Right) - Math.Max(top.Left, under.Left);
-        double height = Math.Min(top.Bottom, under.Bottom) - Math.Max(top.Top, under.Top);
-        if (width <= OverflowTolerance || height <= OverflowTolerance || top.Contains(under) ||
-          under.Contains(top))
+        Placed under = boxes[earlier];
+        if (!BoxesOverlap(top, under))
         {
           continue;
         }
+        if (straddlesBackdrops && backdrops.Contains(under))
+        {
+          continue;
+        }
+        double width = Math.Min(top.Right, under.Right) - Math.Max(top.Left, under.Left);
+        double height = Math.Min(top.Bottom, under.Bottom) - Math.Max(top.Top, under.Top);
         yield return top.Report(slide, $"overlap/{under.Id}", "geometry",
           $"overlaps {under.Name} by {Points(width)} × {Points(height)}pt", other: under);
       }
     }
   }
 
+  private static bool AdjacentBackdrops(List<Placed> panels)
+  {
+    if (panels.Count < 2)
+    {
+      return false;
+    }
+    var visited = new HashSet<int> { 0 };
+    var queue = new Queue<int>();
+    queue.Enqueue(0);
+    while (queue.Count > 0)
+    {
+      Placed current = panels[queue.Dequeue()];
+      for (int index = 0; index < panels.Count; index++)
+      {
+        if (!visited.Contains(index) && ShareBoundary(current, panels[index]))
+        {
+          visited.Add(index);
+          queue.Enqueue(index);
+        }
+      }
+    }
+    return visited.Count == panels.Count;
+  }
+
+  private static bool ShareBoundary(Placed first, Placed second)
+  {
+    double horizontalOverlap = Math.Min(first.Right, second.Right) - Math.Max(first.Left, second.Left);
+    double verticalOverlap = Math.Min(first.Bottom, second.Bottom) - Math.Max(first.Top, second.Top);
+    double horizontalGap = Math.Max(first.Left, second.Left) - Math.Min(first.Right, second.Right);
+    double verticalGap = Math.Max(first.Top, second.Top) - Math.Min(first.Bottom, second.Bottom);
+    return (horizontalOverlap > OverflowTolerance && verticalGap <= LaneGap) ||
+      (verticalOverlap > OverflowTolerance && horizontalGap <= LaneGap);
+  }
+
+  private static bool BoxesOverlap(Placed first, Placed second)
+  {
+    double width = Math.Min(first.Right, second.Right) - Math.Max(first.Left, second.Left);
+    double height = Math.Min(first.Bottom, second.Bottom) - Math.Max(first.Top, second.Top);
+    if (width <= OverflowTolerance || height <= OverflowTolerance || first.Contains(second) || second.Contains(first))
+    {
+      return false;
+    }
+    return (first.Hulls is null && second.Hulls is null) || HullsOverlap(first, second);
+  }
+
+  /// <summary>True when any convex part of <paramref name="first"/> overlaps any convex part of
+  /// <paramref name="second"/> by more than <see cref="OverflowTolerance"/> along every separating axis.</summary>
+  private static bool HullsOverlap(Placed first, Placed second)
+  {
+    (double X, double Y)[][] firstHulls = first.Hulls ?? [BoxHull(first)];
+    (double X, double Y)[][] secondHulls = second.Hulls ?? [BoxHull(second)];
+    return firstHulls.Any(a => secondHulls.Any(b => PolygonsOverlap(a, b)));
+  }
+
+  private static (double X, double Y)[] BoxHull(Placed item)
+  {
+    return [(item.Left, item.Top), (item.Right, item.Top), (item.Right, item.Bottom), (item.Left, item.Bottom)];
+  }
+
+  private static bool PolygonsOverlap((double X, double Y)[] first, (double X, double Y)[] second)
+  {
+    if (first.Length < 3 || second.Length < 3)
+    {
+      return false;
+    }
+    return !Separated(first, second) && !Separated(second, first);
+
+    static bool Separated((double X, double Y)[] axes, (double X, double Y)[] other)
+    {
+      for (int index = 0; index < axes.Length; index++)
+      {
+        (double X, double Y) start = axes[index];
+        (double X, double Y) end = axes[(index + 1) % axes.Length];
+        double dx = end.X - start.X;
+        double dy = end.Y - start.Y;
+        double length = double.Hypot(dx, dy);
+        if (length == 0)
+        {
+          continue;
+        }
+        (double nx, double ny) = (-dy / length, dx / length);
+        (double minA, double maxA) = Project(axes, nx, ny);
+        (double minB, double maxB) = Project(other, nx, ny);
+        if (Math.Min(maxA, maxB) - Math.Max(minA, minB) <= OverflowTolerance)
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    static (double Min, double Max) Project((double X, double Y)[] polygon, double nx, double ny)
+    {
+      double min = double.PositiveInfinity;
+      double max = double.NegativeInfinity;
+      foreach ((double x, double y) in polygon)
+      {
+        double projection = x * nx + y * ny;
+        if (projection < min)
+        {
+          min = projection;
+        }
+        if (projection > max)
+        {
+          max = projection;
+        }
+      }
+      return (min, max);
+    }
+  }
+
   /// <summary>A line or arc running through something between its ends, as a connector routed through a box it
-  /// doesn't join does. One ending inside a box points into it, as a callout's line points at a chart. Text with
-  /// nothing drawn around it is crossed only where its lines of text are.</summary>
-  private static IEnumerable<Candidate> Crossings(Slide slide, List<Placed> items)
+  /// doesn't join does. One ending inside a box points into it, as a callout's line points at a chart, one with both
+  /// ends on or inside a box divides it, and a backdrop container sits behind connectors. Text with nothing drawn
+  /// around it is crossed only where its lines of text are.</summary>
+  private static IEnumerable<Candidate> Crossings(Slide slide, List<Placed> items, HashSet<Placed> backdrops)
   {
     foreach (Placed line in items.Where(item => item.Path is not null))
     {
-      foreach (Placed other in items.Where(other => !other.IsLine && !other.Rotated))
+      foreach (Placed other in items.Where(other => !other.IsLine && !other.Rotated && !backdrops.Contains(other)))
       {
         bool inked = other.Sides is not null && other.Ink is not null;
+        if (other.Kind == "shape" && !other.HasText && OnOrInside(line.Path![0], other) &&
+          OnOrInside(line.Path[^1], other))
+        {
+          continue;
+        }
         double[][] rects = inked ? other.Ink! : [[other.Left, other.Top, other.Right - other.Left,
           other.Bottom - other.Top]];
         bool Inside(double[] point) => rects.Any(rect => point[0] > rect[0] + Meets &&
@@ -572,6 +729,12 @@ public static class Checks
         }
       }
     }
+  }
+
+  private static bool OnOrInside(double[] point, Placed box)
+  {
+    return point[0] >= box.Left - Meets && point[0] <= box.Right + Meets &&
+      point[1] >= box.Top - Meets && point[1] <= box.Bottom + Meets;
   }
 
   /// <summary>Text crossing a chart's labels. Its frame inside the chart's passes <see cref="Overlaps"/> as layering,
@@ -728,7 +891,8 @@ public static class Checks
   /// <summary>An edge a few points from the same side of another item or area without meeting it: a left edge
   /// against left edges, a top against tops. Facing edges a few points apart are spacing, and items sharing a centre
   /// line, such as an icon beside its label, are aligned on it. The later item of a pair is the one reported, since
-  /// it is the one placed against the other, but an edge meeting anything is aligned.
+  /// it is the one placed against the other, but an edge meeting anything is aligned. Regular evenly-spaced stacks
+  /// only expose their outer bounds along the stack axis, so middle items don't flag coincidences with another column.
   /// </summary>
   private static IEnumerable<Candidate> NearMisses(Slide slide, List<Placed> items, List<Placed> areas)
   {
@@ -738,6 +902,9 @@ public static class Checks
     {
       containers[each] = Container(each, items);
     }
+    Dictionary<Placed, HashSet<string>> interior = StackInterior(items, containers);
+    bool IsInterior(Placed owner, Edge edge) =>
+      interior.TryGetValue(owner, out HashSet<string>? sides) && sides.Contains(edge.Side);
     for (int index = 0; index < items.Count; index++)
     {
       Placed item = items[index];
@@ -754,13 +921,19 @@ public static class Checks
       var misses = new List<string>();
       foreach (Edge edge in item.Edges())
       {
+        if (IsInterior(item, edge))
+        {
+          continue;
+        }
         if (others.SelectMany(other => other.Edges()).Any(other => edge.Matches(other) &&
           Math.Abs(other.At - edge.At) <= Meets))
         {
           continue;
         }
         (Placed Owner, Edge Edge)? nearest = before
-          .SelectMany(other => other.Edges().Select(candidate => (Owner: other, Edge: candidate)))
+          .SelectMany(other => other.Edges()
+            .Where(candidate => !IsInterior(other, candidate))
+            .Select(candidate => (Owner: other, Edge: candidate)))
           .Where(pair => edge.Matches(pair.Edge) && Math.Abs(pair.Edge.At - edge.At) <= NearMiss &&
             !item.Centred(pair.Owner, edge.Vertical))
           .OrderBy(pair => Math.Abs(pair.Edge.At - edge.At))
@@ -780,18 +953,119 @@ public static class Checks
     }
   }
 
+  /// <summary>Interior stack-axis sides (<c>top</c>/<c>bottom</c> for a vertical stack, <c>left</c>/<c>right</c> for a
+  /// horizontal one) of items in a regular evenly-spaced stack of three or more identically sized items.</summary>
+  private static Dictionary<Placed, HashSet<string>> StackInterior(List<Placed> items,
+    Dictionary<Placed, Placed?> containers)
+  {
+    var interior = new Dictionary<Placed, HashSet<string>>(ReferenceEqualityComparer.Instance);
+    List<Placed> boxes = items.Where(item => !item.IsLine && !item.Rotated).ToList();
+    void Add(Placed item, string side)
+    {
+      if (!interior.TryGetValue(item, out HashSet<string>? sides))
+      {
+        sides = new HashSet<string>(StringComparer.Ordinal);
+        interior[item] = sides;
+      }
+      sides.Add(side);
+    }
+    void Scan(bool vertical)
+    {
+      double Cross(Placed item) => vertical ? item.Left : item.Top;
+      double Along(Placed item) => vertical ? item.Top : item.Left;
+      string firstSide = vertical ? "top" : "left";
+      string secondSide = vertical ? "bottom" : "right";
+      var groups = new List<List<Placed>>();
+      foreach (Placed item in boxes)
+      {
+        List<Placed>? group = groups.FirstOrDefault(group => group.All(other =>
+          containers[other] == containers[item] &&
+          Math.Abs(Cross(other) - Cross(item)) <= Meets &&
+          Math.Abs(other.Width - item.Width) <= Meets &&
+          Math.Abs(other.Height - item.Height) <= Meets));
+        if (group is null)
+        {
+          groups.Add([item]);
+        }
+        else
+        {
+          group.Add(item);
+        }
+      }
+      foreach (List<Placed> group in groups.Where(group => group.Count >= 3))
+      {
+        List<Placed> sorted = group.OrderBy(Along).ToList();
+        int start = 0;
+        while (start < sorted.Count - 2)
+        {
+          double minStep = Along(sorted[start + 1]) - Along(sorted[start]);
+          double maxStep = minStep;
+          if (minStep <= Meets)
+          {
+            start++;
+            continue;
+          }
+          int end = start + 1;
+          while (end < sorted.Count - 1)
+          {
+            double step = Along(sorted[end + 1]) - Along(sorted[end]);
+            if (step <= Meets || Math.Max(maxStep, step) - Math.Min(minStep, step) > Meets)
+            {
+              break;
+            }
+            minStep = Math.Min(minStep, step);
+            maxStep = Math.Max(maxStep, step);
+            end++;
+          }
+          if (end - start >= 2)
+          {
+            for (int member = start; member <= end; member++)
+            {
+              if (member > start)
+              {
+                Add(sorted[member], firstSide);
+              }
+              if (member < end)
+              {
+                Add(sorted[member], secondSide);
+              }
+            }
+            start = end;
+          }
+          else
+          {
+            start++;
+          }
+        }
+      }
+    }
+    Scan(vertical: true);
+    Scan(vertical: false);
+    return interior;
+  }
+
   /// <summary>Three or more items side by side inside a box, such as logos in a card, with unequal gaps between them, or
   /// their middle off the box's centre line: the middle item when there's one, the middle gap when there isn't. Text
-  /// with nothing drawn around it has no edges to space, so it is no item of a row.</summary>
+  /// with nothing drawn around it has no edges to space, so it is no item of a row. Rows following columns outside
+  /// their box, such as swimlane cards, and evenly spaced rows aligned to the box's left edge or beside its own text
+  /// are placed by those grids rather than centred on the box.</summary>
   private static IEnumerable<Candidate> UnevenRows(Slide slide, List<Placed> items)
   {
+    var containers = new Dictionary<Placed, Placed?>(ReferenceEqualityComparer.Instance);
+    foreach (Placed item in items)
+    {
+      containers[item] = Container(item, items);
+    }
     List<Placed> spaced = items.Where(item => !item.IsLine && !item.Rotated && item.Sides is null).ToList();
     foreach (IGrouping<Placed, Placed> inside in spaced
-      .Select(item => (Item: item, Box: Container(item, items)))
+      .Select(item => (Item: item, Box: containers[item]))
       .Where(pair => pair.Box is { Kind: "shape" })
       .GroupBy(pair => pair.Box!, pair => pair.Item))
     {
       Placed box = inside.Key;
+      List<Placed> outside = items.Where(other => !other.IsLine && !other.Rotated && other != box &&
+        !box.Contains(other) && !other.Contains(box)).ToList();
+      List<Placed> siblings = items.Where(other => !other.IsLine && !other.Rotated && containers[other] == box).ToList();
       foreach (List<Placed> row in Rows(inside.ToList()).Where(row => row.Count >= 3))
       {
         double[] gaps = [.. row.Zip(row.Skip(1), (left, right) => right.Left - left.Right)];
@@ -799,9 +1073,14 @@ public static class Checks
         {
           continue;
         }
+        if (FollowsExternalColumns(row, outside))
+        {
+          continue;
+        }
         string names = $"{string.Join(", ", row.SkipLast(1).Select(item => item.Name))} and {row[^1].Name}";
         var problems = new List<string>();
-        if (gaps.Max() - gaps.Min() > Uneven)
+        bool equalGaps = gaps.Max() - gaps.Min() <= Uneven;
+        if (!equalGaps)
         {
           problems.Add($"gaps of {string.Join(", ", gaps.SkipLast(1).Select(Points))} and {Points(gaps[^1])}pt");
         }
@@ -811,7 +1090,11 @@ public static class Checks
           ? (row[middle].Name, (row[middle].Left + row[middle].Right) / 2)
           : ($"the gap between {row[middle - 1].Name} and {row[middle].Name}",
             (row[middle - 1].Right + row[middle].Left) / 2);
-        if (Math.Abs(at - centre) > Uneven)
+        bool leftAligned = Math.Abs(row[0].Left - (box.Left + box.LeftInset)) <= Meets ||
+          siblings.Any(sibling => !row.Contains(sibling) && sibling.Shows("left") &&
+            Math.Abs(row[0].Left - sibling.Left) <= Meets);
+        bool besideText = SharesBandWithText(row, box);
+        if (Math.Abs(at - centre) > Uneven && !(equalGaps && (leftAligned || besideText)))
         {
           problems.Add($"{what} sits {Points(Math.Abs(at - centre))}pt {(at > centre ? "right" : "left")} of the " +
             "box's centre line");
@@ -823,6 +1106,65 @@ public static class Checks
         }
       }
     }
+  }
+
+  private static bool FollowsExternalColumns(List<Placed> row, List<Placed> outside)
+  {
+    var owner = new Dictionary<Placed, int>(ReferenceEqualityComparer.Instance);
+    int matched = 0;
+    for (int index = 0; index < row.Count; index++)
+    {
+      var seen = new HashSet<Placed>(ReferenceEqualityComparer.Instance);
+      if (Match(index, seen) && ++matched >= 2)
+      {
+        return true;
+      }
+    }
+    return false;
+
+    bool Match(int index, HashSet<Placed> seen)
+    {
+      Placed item = row[index];
+      double itemCentre = (item.Left + item.Right) / 2;
+      foreach (Placed other in outside)
+      {
+        if (!seen.Add(other))
+        {
+          continue;
+        }
+        bool aligns = (other.Shows("left") && Math.Abs(item.Left - other.Left) <= Meets) ||
+          (other.HasHorizontalCentre && Math.Abs(itemCentre - (other.Left + other.Right) / 2) <= Meets);
+        if (aligns && (!owner.TryGetValue(other, out int current) || Match(current, seen)))
+        {
+          owner[other] = index;
+          return true;
+        }
+      }
+      return false;
+    }
+  }
+
+  private static bool SharesBandWithText(List<Placed> row, Placed box)
+  {
+    if (box.Ink is null)
+    {
+      return false;
+    }
+    double rowTop = row.Min(item => item.Top);
+    double rowBottom = row.Max(item => item.Bottom);
+    double rowMiddle = (rowTop + rowBottom) / 2;
+    double rowLeft = row[0].Left;
+    double rowRight = row[^1].Right;
+    return box.Ink.Any(line =>
+    {
+      double lineTop = line[1];
+      double lineBottom = line[1] + line[3];
+      double lineMiddle = (lineTop + lineBottom) / 2;
+      bool sameBand = (lineMiddle >= rowTop && lineMiddle <= rowBottom) ||
+        (rowMiddle >= lineTop && rowMiddle <= lineBottom);
+      bool extendsBeside = line[0] + line[2] > rowRight + Meets || line[0] < rowLeft - Meets;
+      return sameBand && extendsBeside;
+    });
   }
 
   /// <summary>Items grouped into rows, left to right, each sharing the height of the others in its row: every one's
@@ -946,12 +1288,185 @@ public static class Checks
         Kind = item.Kind,
         Rotate = item.Rotate % 360,
         Grown = measured.GetValueOrDefault((slide.Id, item.Id))?.Height is not null,
+        HasText = item.Paragraphs?.Any(paragraph => !string.IsNullOrWhiteSpace(paragraph.PlainText)) == true,
+        LeftInset = item.Insets[0],
         Sides = AnchoredSides(item),
         Ink = measured.GetValueOrDefault((slide.Id, item.Id))?.Ink,
-        Tail = item.Properties.TryGetValue("tail", out Resolved? tail) ? (double[])tail.Value : null
+        Tail = item.Properties.TryGetValue("tail", out Resolved? tail) ? (double[])tail.Value : null,
+        Hulls = ShapeHulls(item, rect)
       });
     }
     return placed;
+  }
+
+  /// <summary>Convex polygon decomposition in slide coordinates for non-rectangular shapes, matching
+  /// <c>shapes.js</c>; null for rectangles and non-shape elements so bounding-box overlap stays on the fast path.
+  /// </summary>
+  private static (double X, double Y)[][]? ShapeHulls(SceneItem item, double[] rect)
+  {
+    if (item.Kind != "shape" || !item.Properties.TryGetValue("shape", out Resolved? resolved) ||
+      resolved.Value is not string shape || shape is "rectangle" or "callout" or "brace" or "bracket")
+    {
+      return null;
+    }
+    double left = Math.Min(rect[0], rect[0] + rect[2]);
+    double top = Math.Min(rect[1], rect[1] + rect[3]);
+    double width = Math.Abs(rect[2]);
+    double height = Math.Abs(rect[3]);
+    if (width <= 0 || height <= 0)
+    {
+      return null;
+    }
+    double? Adjust(string key) => item.Properties.TryGetValue($"adjust.{key}", out Resolved? value)
+      ? Convert.ToDouble(value.Value) : null;
+    double shorter = Math.Min(width, height);
+    (double X, double Y)[][]? local = shape switch
+    {
+      "rounded_rectangle" => RoundedRectangleHull(width, height,
+        Math.Clamp(Adjust("corner") ?? shorter * 0.16667, 0, shorter / 2)),
+      "ellipse" => [EllipseHull(width, height)],
+      "diamond" => [[(width / 2, 0), (width, height / 2), (width / 2, height), (0, height / 2)]],
+      "parallelogram" => ParallelogramHull(width, height, Math.Clamp(Adjust("slant") ?? shorter * 0.25, 0, width)),
+      "trapezoid" => TrapezoidHull(width, height, Math.Clamp(Adjust("slant") ?? shorter * 0.25, 0, width / 2)),
+      "pentagon" =>
+      [
+        [(width / 2, 0), (width, height * 0.38197), (width * 0.80902, height), (width * 0.19098, height),
+          (0, height * 0.38197)]
+      ],
+      "hexagon" => HexagonHull(width, height, Math.Clamp(shorter * 0.25, 0, width / 2)),
+      _ => DirectionalHulls(shape, width, height,
+        item.Properties.TryGetValue("direction", out Resolved? direction) ? (string)direction.Value
+          : shape is "triangle" or "right_triangle" ? "up" : "right",
+        Adjust)
+    };
+    if (local is null)
+    {
+      return null;
+    }
+    string? flip = item.Properties.TryGetValue("flip", out Resolved? flipped) ? (string)flipped.Value : null;
+    return [.. local.Select(polygon => polygon.Select(point =>
+    {
+      (double x, double y) = flip switch
+      {
+        "horizontal" => (width - point.X, point.Y),
+        "vertical" => (point.X, height - point.Y),
+        _ => point
+      };
+      return (left + x, top + y);
+    }).ToArray())];
+  }
+
+  private static (double X, double Y)[][]? RoundedRectangleHull(double width, double height, double radius)
+  {
+    if (radius <= 0)
+    {
+      return null;
+    }
+    const int steps = 4;
+    var points = new List<(double X, double Y)>(steps * 4 + 4);
+    void Corner((double X, double Y) p0, (double X, double Y) p1, (double X, double Y) p2)
+    {
+      for (int step = 0; step <= steps; step++)
+      {
+        double t = (double)step / steps;
+        double u = 1 - t;
+        points.Add((u * u * p0.X + 2 * u * t * p1.X + t * t * p2.X,
+          u * u * p0.Y + 2 * u * t * p1.Y + t * t * p2.Y));
+      }
+    }
+    Corner((width - radius, 0), (width, 0), (width, radius));
+    Corner((width, height - radius), (width, height), (width - radius, height));
+    Corner((radius, height), (0, height), (0, height - radius));
+    Corner((0, radius), (0, 0), (radius, 0));
+    return [[.. points]];
+  }
+
+  private static (double X, double Y)[] EllipseHull(double width, double height)
+  {
+    const int segments = 48;
+    (double rx, double ry) = (width / 2, height / 2);
+    return [.. Enumerable.Range(0, segments).Select(step =>
+    {
+      double angle = 2 * Math.PI * step / segments;
+      return (rx + rx * Math.Cos(angle), ry + ry * Math.Sin(angle));
+    })];
+  }
+
+  private static (double X, double Y)[][]? ParallelogramHull(double width, double height, double slant)
+  {
+    return slant <= 0 ? null : [[(slant, 0), (width, 0), (width - slant, height), (0, height)]];
+  }
+
+  private static (double X, double Y)[][]? TrapezoidHull(double width, double height, double slant)
+  {
+    return slant <= 0 ? null : [[(0, height), (slant, 0), (width - slant, 0), (width, height)]];
+  }
+
+  private static (double X, double Y)[][] HexagonHull(double width, double height, double inset)
+  {
+    return [[(inset, 0), (width - inset, 0), (width, height / 2), (width - inset, height), (inset, height),
+      (0, height / 2)]];
+  }
+
+  private static (double X, double Y)[][]? DirectionalHulls(string shape, double width, double height, string direction,
+    Func<string, double?> adjust)
+  {
+    bool along = direction is "right" or "left";
+    (double length, double thickness) = along ? (width, height) : (height, width);
+    double shorter = Math.Min(length, thickness);
+    (double U, double V)[][]? parts;
+    switch (shape)
+    {
+      case "triangle":
+        parts = [[(0, 0), (length, thickness / 2), (0, thickness)]];
+        break;
+      case "right_triangle":
+        parts = [[(length, 0), (0, 0), (0, thickness)]];
+        break;
+      case "chevron":
+      {
+        double point = Math.Clamp(adjust("point") ?? shorter * 0.5, 0, length);
+        parts = point >= length
+          ? []
+          : [
+              [(0, 0), (length - point, 0), (length, thickness / 2), (point, thickness / 2)],
+              [(point, thickness / 2), (length, thickness / 2), (length - point, thickness), (0, thickness)]
+            ];
+        break;
+      }
+      case "home_plate":
+      {
+        double point = Math.Clamp(adjust("point") ?? shorter * 0.5, 0, length);
+        parts = [[(0, 0), (length - point, 0), (length, thickness / 2), (length - point, thickness), (0, thickness)]];
+        break;
+      }
+      case "arrow":
+      {
+        double point = Math.Clamp(adjust("point") ?? shorter * 0.5, 0, length);
+        double top = thickness / 4;
+        double bottom = thickness * 3 / 4;
+        var list = new List<(double U, double V)[]>();
+        if (length - point > 0)
+        {
+          list.Add([(0, top), (length - point, top), (length - point, bottom), (0, bottom)]);
+        }
+        if (point > 0)
+        {
+          list.Add([(length - point, 0), (length, thickness / 2), (length - point, thickness)]);
+        }
+        parts = [.. list];
+        break;
+      }
+      default:
+        return null;
+    }
+    return [.. parts.Select(polygon => polygon.Select(point => direction switch
+    {
+      "left" => (width - point.U, point.V),
+      "down" => (point.V, point.U),
+      "up" => (point.V, height - point.U),
+      _ => (point.U, point.V)
+    }).ToArray())];
   }
 
   /// <summary>Points along an arc's curve, a degree of its sweep apart, which its frame, the whole ellipse, can far
@@ -995,10 +1510,17 @@ public static class Checks
     return sides;
   }
 
-  private static List<Placed> Areas(Theme theme, Slide slide)
+  /// <summary>Areas the slide's layout defines or an item on the slide frames itself with; theme-wide areas a layout
+  /// never uses are not alignment targets on that slide.</summary>
+  private static List<Placed> Areas(Theme theme, Slide slide, SlideScene scene)
   {
     Layout layout = theme.Layouts[slide.Layout];
+    HashSet<string> used = scene.Items
+      .Select(item => item.Frame?.Area)
+      .OfType<string>()
+      .ToHashSet(StringComparer.Ordinal);
     return theme.AreasOf(layout)
+      .Where(entry => entry.Owner == "layout" || used.Contains(entry.Name))
       .Select(entry => new Placed(entry.Name, $"the {entry.Name} area", "area", entry.Area.Rect))
       .ToList();
   }
@@ -1202,20 +1724,23 @@ public static class Checks
   }
 
   /// <summary>The same one-off formatting on several slides or elements, which wants to be a style. Only what a style
-  /// can hold counts.</summary>
+  /// can hold counts, excluding alignment-only overrides.</summary>
   private static IEnumerable<Finding> RepeatedOneOffs(List<Slide> slides)
   {
     var seen = new List<OneOff>();
     void Add(TextProperties properties, string[] keys, Slide slide, string id, Element? box = null)
     {
-      List<string> set = keys.Where(properties.Origins.ContainsKey)
-        .Select(key => $"{key}: {Display(properties.Get(key)!)}")
-        .Concat(box is null ? [] : BoxOneOffs(box))
-        .ToList();
-      if (set.Count > 0)
+      List<string> text = keys.Where(properties.Origins.ContainsKey).ToList();
+      List<string> boxSet = box is null ? [] : BoxOneOffs(box).ToList();
+      if (boxSet.Count == 0 && text.All(key => key is "align" or "valign"))
       {
-        seen.Add(new OneOff(string.Join(", ", set), box?.Style, slide.Id, id));
+        return;
       }
+      List<string> set = text
+        .Select(key => $"{key}: {Display(properties.Get(key)!)}")
+        .Concat(boxSet)
+        .ToList();
+      seen.Add(new OneOff(string.Join(", ", set), box?.Style, slide.Id, id));
     }
     foreach (Slide slide in slides)
     {
@@ -1524,20 +2049,28 @@ public static class Checks
     /// <summary>A text box's lines of text as measured, each <c>[x, y, w, h]</c>.</summary>
     public double[][]? Ink { get; init; }
     public double[]? Tail { get; init; }
+    /// <summary>Convex polygon decomposition in slide coordinates for non-rectangular shapes; null for rectangles.
+    /// </summary>
+    public (double X, double Y)[][]? Hulls { get; init; }
     public string? Kind { get; init; }
     public double Rotate { get; init; }
     /// <summary>A <c>grow</c> box's bottom follows its text rather than a number anyone wrote.</summary>
     public bool Grown { get; init; }
+    public bool HasText { get; init; }
+    public double LeftInset { get; init; }
     /// <summary>The only sides whose edges show, for text with nothing drawn around it; null for all four.</summary>
     public HashSet<string>? Sides { get; init; }
 
     public bool IsLine => Line is not null || Curve;
-    private bool Shows(string side) => Sides?.Contains(side) != false;
+    public bool Shows(string side) => Sides?.Contains(side) != false;
+    public bool HasHorizontalCentre => Sides is null || (!Sides.Contains("left") && !Sides.Contains("right"));
     public bool Rotated => Rotate != 0;
     public double Left => Math.Min(Rect[0], Rect[0] + Rect[2]);
     public double Top => Math.Min(Rect[1], Rect[1] + Rect[3]);
     public double Right => Math.Max(Rect[0], Rect[0] + Rect[2]);
     public double Bottom => Math.Max(Rect[1], Rect[1] + Rect[3]);
+    public double Width => Right - Left;
+    public double Height => Bottom - Top;
 
     /// <summary>Whether the two share a centre in x for vertical edges, in y for horizontal ones.</summary>
     public bool Centred(Placed other, bool vertical)
