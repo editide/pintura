@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const test = require('node:test');
 
-const { countLines, overflow, fitted, shadowFilter, shortLastLine, widened, ruleRuns } = require(path.join(__dirname, '..', 'Pintura', 'wwwroot', 'render.js'));
+const { countLines, overflow, fitted, shadowFilter, runt, shortLastLine, widened, ruleRuns } = require(path.join(__dirname, '..', 'Pintura', 'wwwroot', 'render.js'));
 const { inkMargins, parseColor } = require(path.join(__dirname, '..', 'Pintura', 'wwwroot', 'measure.js'));
 
 test('runs side by side on one line count once', () => {
@@ -391,6 +391,65 @@ test('a wide prose box ending on a short last line still flags it', () => {
 
   // Assert
   assert.equal(line, start);
+});
+
+test('runt measures a wrapped trailing emoji using UTF-16 DOM offsets', () => {
+  // Arrange
+  const text = 'one two 🚀';
+  const wrapAt = text.indexOf('🚀');
+  const textNode = { nodeType: 3, nodeName: '#text', data: text };
+  const paragraph = { clientWidth: 200, dataset: { paragraph: '0' } };
+  const saved = {
+    document: globalThis.document,
+    Node: globalThis.Node,
+    NodeFilter: globalThis.NodeFilter,
+    getComputedStyle: globalThis.getComputedStyle
+  };
+  let startOffset = 0;
+  let endOffset = 0;
+  globalThis.Node = { TEXT_NODE: 3 };
+  globalThis.NodeFilter = { SHOW_TEXT: 4, SHOW_ELEMENT: 1, FILTER_ACCEPT: 1, FILTER_REJECT: 2 };
+  globalThis.getComputedStyle = () => ({ paddingLeft: '0', paddingRight: '0' });
+  globalThis.document = {
+    createTreeWalker: () => {
+      let done = false;
+      return {
+        nextNode: () => {
+          if (done) {
+            return null;
+          }
+          done = true;
+          return textNode;
+        }
+      };
+    },
+    createRange: () => ({
+      setStart: (node, offset) => {
+        assert.equal(node, textNode);
+        assert.ok(offset >= 0 && offset <= text.length);
+        startOffset = offset;
+      },
+      setEnd: (node, offset) => {
+        assert.equal(node, textNode);
+        assert.ok(offset >= startOffset && offset <= text.length);
+        endOffset = offset;
+      },
+      getBoundingClientRect: () => {
+        const line = startOffset >= wrapAt ? 1 : 0;
+        return { top: line * 20, bottom: line * 20 + 18, height: 18, width: (endOffset - startOffset) * 8 };
+      }
+    })
+  };
+
+  try {
+    // Act
+    const result = runt(paragraph, 2, 1);
+
+    // Assert
+    assert.deepEqual(result, { paragraph: 0, text: '🚀' });
+  } finally {
+    Object.assign(globalThis, saved);
+  }
 });
 
 test('a computed color parses to its channels and alpha, and a gradient to nothing', () => {

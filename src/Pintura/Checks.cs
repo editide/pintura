@@ -43,6 +43,8 @@ public static class Checks
   private const double NearMiss = 3;
   // Gaps in a row, and its middle against its box's centre line, this far apart are uneven rather than rounding.
   private const double Uneven = 2;
+  // Adjacent backdrop containers, such as swimlane bands, sit within this gutter of one another.
+  private const double LaneGap = 24;
   // Room an axis label keeps from text and from the other axis's labels, short of which it reads as squeezed.
   private const double AxisClearance = 3;
   // Professional decks set white on bright accents, as PowerPoint's own palette does, well below WCAG's 3:1; text
@@ -565,6 +567,7 @@ public static class Checks
           .Where(under => backdrops.Contains(under) && BoxesOverlap(top, under))
           .ToList();
       bool straddlesBackdrops = straddled.Count >= 2 &&
+        AdjacentBackdrops(straddled) &&
         top.Left >= straddled.Min(under => under.Left) - Meets &&
         top.Top >= straddled.Min(under => under.Top) - Meets &&
         top.Right <= straddled.Max(under => under.Right) + Meets &&
@@ -586,6 +589,40 @@ public static class Checks
           $"overlaps {under.Name} by {Points(width)} × {Points(height)}pt", other: under);
       }
     }
+  }
+
+  private static bool AdjacentBackdrops(List<Placed> panels)
+  {
+    if (panels.Count < 2)
+    {
+      return false;
+    }
+    var visited = new HashSet<int> { 0 };
+    var queue = new Queue<int>();
+    queue.Enqueue(0);
+    while (queue.Count > 0)
+    {
+      Placed current = panels[queue.Dequeue()];
+      for (int index = 0; index < panels.Count; index++)
+      {
+        if (!visited.Contains(index) && ShareBoundary(current, panels[index]))
+        {
+          visited.Add(index);
+          queue.Enqueue(index);
+        }
+      }
+    }
+    return visited.Count == panels.Count;
+  }
+
+  private static bool ShareBoundary(Placed first, Placed second)
+  {
+    double horizontalOverlap = Math.Min(first.Right, second.Right) - Math.Max(first.Left, second.Left);
+    double verticalOverlap = Math.Min(first.Bottom, second.Bottom) - Math.Max(first.Top, second.Top);
+    double horizontalGap = Math.Max(first.Left, second.Left) - Math.Min(first.Right, second.Right);
+    double verticalGap = Math.Max(first.Top, second.Top) - Math.Min(first.Bottom, second.Bottom);
+    return (horizontalOverlap > OverflowTolerance && verticalGap <= LaneGap) ||
+      (verticalOverlap > OverflowTolerance && horizontalGap <= LaneGap);
   }
 
   private static bool BoxesOverlap(Placed first, Placed second)
@@ -1035,14 +1072,7 @@ public static class Checks
         {
           continue;
         }
-        bool ColumnAligned(Placed item)
-        {
-          double itemCentre = (item.Left + item.Right) / 2;
-          return outside.Any(other =>
-            (other.Shows("left") && Math.Abs(item.Left - other.Left) <= Meets) ||
-            (other.HasHorizontalCentre && Math.Abs(itemCentre - (other.Left + other.Right) / 2) <= Meets));
-        }
-        if (row.Count(ColumnAligned) >= 2)
+        if (FollowsExternalColumns(row, outside))
         {
           continue;
         }
@@ -1074,6 +1104,42 @@ public static class Checks
             $"its row of {names} is uneven: {string.Join("; ", problems)}");
         }
       }
+    }
+  }
+
+  private static bool FollowsExternalColumns(List<Placed> row, List<Placed> outside)
+  {
+    var owner = new Dictionary<Placed, int>(ReferenceEqualityComparer.Instance);
+    int matched = 0;
+    for (int index = 0; index < row.Count; index++)
+    {
+      var seen = new HashSet<Placed>(ReferenceEqualityComparer.Instance);
+      if (Match(index, seen) && ++matched >= 2)
+      {
+        return true;
+      }
+    }
+    return false;
+
+    bool Match(int index, HashSet<Placed> seen)
+    {
+      Placed item = row[index];
+      double itemCentre = (item.Left + item.Right) / 2;
+      foreach (Placed other in outside)
+      {
+        if (!seen.Add(other))
+        {
+          continue;
+        }
+        bool aligns = (other.Shows("left") && Math.Abs(item.Left - other.Left) <= Meets) ||
+          (other.HasHorizontalCentre && Math.Abs(itemCentre - (other.Left + other.Right) / 2) <= Meets);
+        if (aligns && (!owner.TryGetValue(other, out int current) || Match(current, seen)))
+        {
+          owner[other] = index;
+          return true;
+        }
+      }
+      return false;
     }
   }
 

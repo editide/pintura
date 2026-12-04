@@ -842,28 +842,33 @@ function measureBox(node) {
 // A paragraph's last line when wrapping leaves it at most words, fewer than a line above it, and under 40% wide.
 function runt(paragraph, most = 2, scale = 1) {
   const characters = [];
+  let text = '';
   const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
     acceptNode: (node) => node.classList?.contains('bullet') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
   });
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (node.nodeName === 'BR') {
-      characters.push({ character: '\n' });
+      text += '\n';
+      characters.push(null);
     }
     if (node.nodeType === Node.TEXT_NODE) {
       let offset = 0;
       for (const character of node.data) {
         if (character !== '\u200B') {
-          characters.push({ character, node, offset });
+          const entry = { node, start: offset, end: offset + character.length };
+          text += character;
+          for (let unit = 0; unit < character.length; unit++) {
+            characters.push(entry);
+          }
         }
         offset += character.length;
       }
     }
   }
-  const text = characters.map((entry) => entry.character).join('');
   const range = document.createRange();
   const rect = (index) => {
-    range.setStart(characters[index].node, characters[index].offset);
-    range.setEnd(characters[index].node, characters[index].offset + characters[index].character.length);
+    range.setStart(characters[index].node, characters[index].start);
+    range.setEnd(characters[index].node, characters[index].end);
     return range.getBoundingClientRect();
   };
   const end = text.replace(/[ \t\n]+$/, '').length;
@@ -873,8 +878,8 @@ function runt(paragraph, most = 2, scale = 1) {
   const style = getComputedStyle(paragraph);
   const available = paragraph.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const lineWidth = (from, to) => {
-    range.setStart(characters[from].node, characters[from].offset);
-    range.setEnd(characters[to - 1].node, characters[to - 1].offset + characters[to - 1].character.length);
+    range.setStart(characters[from].node, characters[from].start);
+    range.setEnd(characters[to - 1].node, characters[to - 1].end);
     return range.getBoundingClientRect().width / scale;
   };
   const start = shortLastLine(text, (first, second) => {
@@ -953,5 +958,5 @@ function overflow(fit, text, frame, content) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { countLines, overflow, fitted, shadowFilter, shortLastLine, widened, ruleRuns };
+  module.exports = { countLines, overflow, fitted, shadowFilter, runt, shortLastLine, widened, ruleRuns };
 }

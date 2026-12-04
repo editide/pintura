@@ -1910,6 +1910,47 @@ public class CheckTests
   }
 
   [Fact]
+  public void A_card_clipping_separated_backdrop_panels_is_still_flagged_as_overlapping()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Separated panels
+      elements:
+        - id: panel_a
+          shape: rectangle
+          frame: [40, 120, 240, 110]
+        - id: panel_b
+          shape: rectangle
+          frame: [360, 270, 240, 110]
+        - id: card_a
+          shape: rectangle
+          frame: [60, 140, 80, 40]
+          text: Alpha
+        - id: card_b
+          shape: rectangle
+          frame: [500, 320, 80, 40]
+          text: Beta
+        - id: bridge
+          shape: rectangle
+          frame: [220, 200, 180, 100]
+          text: Bridge
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.StartsWith("overlaps")).ToList();
+
+    // Assert
+    findings.Select(finding => $"{finding.Where} {finding.Message}").ShouldBe(
+    [
+      "two/bridge overlaps panel_a by 60 × 30pt",
+      "two/bridge overlaps panel_b by 40 × 30pt"
+    ]);
+  }
+
+  [Fact]
   public void Column_aligned_rows_inside_a_swimlane_are_not_uneven()
   {
     // Arrange
@@ -1953,6 +1994,45 @@ public class CheckTests
 
     // Assert
     findings.ShouldBeEmpty();
+  }
+
+  [Fact]
+  public void One_wide_external_header_matching_two_cards_does_not_exempt_an_uneven_row()
+  {
+    // Arrange
+    using var deck = new DeckFixture();
+    deck.Write("deck/slides/two.yaml", """
+      layout: content
+      title: Wide header
+      elements:
+        - id: banner
+          shape: rectangle
+          frame: [100, 90, 400, 24]
+          text: Banner
+        - id: lane
+          shape: rectangle
+          frame: [40, 130, 800, 80]
+        - id: step_1
+          shape: rectangle
+          frame: [100, 145, 80, 50]
+          text: First
+        - id: step_2
+          shape: rectangle
+          frame: [260, 145, 80, 50]
+          text: Second
+        - id: step_3
+          shape: rectangle
+          frame: [580, 145, 80, 50]
+          text: Third
+      """);
+
+    // Act
+    List<Finding> findings = Checks.Geometry(deck.Load())
+      .Where(finding => finding.Message.Contains("uneven")).ToList();
+
+    // Assert
+    Finding finding = findings.ShouldHaveSingleItem();
+    finding.Where.ShouldBe("two/lane");
   }
 
   [Fact]
