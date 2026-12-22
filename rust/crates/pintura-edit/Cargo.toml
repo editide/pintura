@@ -1,0 +1,16 @@
+[package]
+name = "pintura-edit"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+pintura-model = { path = "../pintura-model" }
+pintura-loader = { path = "../pintura-loader" }
+pintura-scene = { path = "../pintura-scene" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+indexmap = { workspace = true }
+regex = { workspace = true }
+sha2 = { workspace = true }
+chrono = { workspace = true }
+thiserror = { workspace = true }
