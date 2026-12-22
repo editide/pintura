@@ -247,7 +247,9 @@ impl Patcher {
     where
         F: FnOnce(&str) -> Result<(String, T), PatchError>,
     {
-        let _guard = files_gate().lock().unwrap_or_else(|e| e.into_inner());
+        let _guard = transaction
+            .is_none()
+            .then(|| files_gate().lock().unwrap_or_else(|e| e.into_inner()));
         let mut owned_tx = FileTransaction::new();
         let files = match transaction {
             Some(tx) => tx,

@@ -3,6 +3,7 @@ use std::env;
 use std::io::{self, BufWriter, Write};
 use std::path::Path;
 use std::process::ExitCode;
+use std::time::Duration;
 
 use chrono::Local;
 use pintura_cli::{
@@ -12,6 +13,10 @@ use pintura_cli::{
 use pintura_edit::{CommentChange, CommentEditor, CommentList, DiffCommand, PickList, Saves};
 use pintura_loader::{CommentFile, load_presentation};
 use pintura_model::{full_path, relative_path};
+use pintura_server::{
+    Browser, InstanceRegistry, PresentationStore, PreviewServer, ServerInstance, Viewers,
+};
+use tokio::sync::watch;
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -196,8 +201,25 @@ fn run(args: &[String]) -> i32 {
                     .and_then(|p| PickList::write(&p, options.json, &mut out))
             }
         }
-        Some(HeadlessCommand::Url) => Err("--url is not supported yet.".to_string()),
-        None => Err("live preview server is not supported in Milestone 1.".to_string()),
+        Some(HeadlessCommand::Url) => {
+            let registry = InstanceRegistry::default_registry();
+            match registry.find(&root, false) {
+                Some(running) => writeln!(out, "{}", running.url())
+                    .map(|()| 0)
+                    .map_err(|e| e.to_string()),
+                None => Err(format!("no server is running {}.", root.display())),
+            }
+        }
+        None => {
+            drop(out);
+            return match run_preview(&root, &options) {
+                Ok(code) => code,
+                Err(err) => {
+                    eprintln!("{err}");
+                    1
+                }
+            };
+        }
     };
 
     let _ = out.flush();
@@ -255,4 +277,130 @@ fn resolve_comments(root: &Path, ids: &[String], output: &mut dyn Write) -> Resu
     )
     .map_err(|e| e.to_string())?;
     Ok(0)
+}
+
+struct UnregisterGuard<'a> {
+    registry: &'a InstanceRegistry,
+    instance: &'a ServerInstance,
+}
+
+impl Drop for UnregisterGuard<'_> {
+    fn drop(&mut self) {
+        self.registry.unregister(self.instance);
+    }
+}
+
+fn run_preview(root: &Path, options: &CommandLineOptions) -> Result<i32, String> {
+    let watched = env::var("DOTNET_WATCH").ok().as_deref() == Some("1");
+    let first_run = matches!(
+        env::var("DOTNET_WATCH_ITERATION").ok().as_deref(),
+        None | Some("1")
+    );
+    let registry = InstanceRegistry::default_registry();
+
+    if !watched {
+        if let Some(existing) = registry.find(root, false) {
+            if options.port_specified && existing.port as i32 != options.port {
+                return Err(format!(
+                    "{} is already served at {}.",
+                    root.display(),
+                    existing.url()
+                ));
+            }
+            println!("  already serving {} at {}", root.display(), existing.url());
+            if !options.no_open {
+                Browser::open(&existing.url());
+            }
+            return Ok(0);
+        }
+    }
+
+    let assets = PreviewServer::interface_folder();
+    let port = PreviewServer::choose_port(options.port as u16, options.port_specified)
+        .map_err(|e| e.to_string())?;
+    let store = PresentationStore::new(root, &assets, PresentationStore::stdout_log(), None, true);
+    let instance = ServerInstance::new(
+        std::process::id(),
+        root.to_string_lossy().into_owned(),
+        port,
+        false,
+        Some(ServerInstance::current_build()),
+        None,
+    );
+
+    let (shutdown_tx, shutdown_rx) = watch::channel(false);
+    let viewers_tx = shutdown_tx.clone();
+    let viewers = Viewers::new(Duration::from_secs(10), move || {
+        println!("  stopped   {}  no page open", Local::now().format("%H:%M:%S"));
+        let _ = viewers_tx.send(true);
+    });
+    if options.no_open && !watched {
+        viewers.expect();
+    }
+
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| e.to_string())?;
+
+    let exit = runtime.block_on(async {
+        let server = PreviewServer::start_with_shutdown(
+            store.clone(),
+            if watched { None } else { Some(viewers.clone()) },
+            port,
+            shutdown_tx.clone(),
+            shutdown_rx,
+        )
+        .await
+        .map_err(|e| e.to_string())?;
+
+        println!("  {}", root.display());
+        println!("  interface {}", assets.display());
+        println!("  watching for changes, serving http://localhost:{port}");
+
+        registry.register(&instance).map_err(|e| e.to_string())?;
+        let _guard = UnregisterGuard {
+            registry: &registry,
+            instance: &instance,
+        };
+
+        let signal_tx = shutdown_tx.clone();
+        tokio::spawn(async move {
+            wait_for_termination_signal().await;
+            let _ = signal_tx.send(true);
+        });
+
+        if first_run && !options.no_open {
+            Browser::open(&instance.url());
+        }
+
+        server.wait().await;
+        Ok::<i32, String>(0)
+    });
+
+    viewers.dispose();
+    store.dispose();
+    exit
+}
+
+async fn wait_for_termination_signal() {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{SignalKind, signal};
+        let mut sigterm = signal(SignalKind::terminate()).ok();
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => {}
+            _ = async {
+                if let Some(ref mut s) = sigterm {
+                    s.recv().await;
+                } else {
+                    std::future::pending::<()>().await;
+                }
+            } => {}
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = tokio::signal::ctrl_c().await;
+    }
 }

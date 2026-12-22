@@ -36,8 +36,6 @@ fn binary_milestone_2_commands_print_clear_message_and_exit_one() {
         vec![root.to_string_lossy().into(), "--export".into(), "out.pptx".into()],
         vec![root.to_string_lossy().into(), "--export-html".into(), "out.html".into()],
         vec![root.to_string_lossy().into(), "--export-json".into()],
-        vec![root.to_string_lossy().into(), "--url".into()],
-        vec![root.to_string_lossy().into()],
     ];
     for args in cases {
         let out = Command::new(pintura_bin()).args(&args).output().unwrap();
@@ -48,6 +46,119 @@ fn binary_milestone_2_commands_print_clear_message_and_exit_one() {
             "expected clear unimplemented message for {args:?}, got: {stderr}"
         );
     }
+}
+
+#[test]
+fn binary_url_without_running_server_exits_one() {
+    let deck = DeckFixture::new();
+    let cache = TempFolder::new();
+    let root = deck.folder.path_to("deck");
+    let out = Command::new(pintura_bin())
+        .arg(&root)
+        .arg("--url")
+        .env("PINTURA_CACHE", &cache.root)
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("no server is running"),
+        "expected no server message, got: {stderr}"
+    );
+}
+
+#[test]
+fn binary_preview_server_starts_serves_and_answers_url() {
+    use std::io::{BufRead, BufReader};
+    use std::net::TcpListener;
+    use std::process::{Child, Stdio};
+
+    struct ChildGuard(Option<Child>);
+    impl Drop for ChildGuard {
+        fn drop(&mut self) {
+            if let Some(mut child) = self.0.take() {
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+        }
+    }
+
+    let deck = DeckFixture::new();
+    let cache = TempFolder::new();
+    let root = deck.folder.path_to("deck");
+
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    drop(listener);
+
+    let mut child = Command::new(pintura_bin())
+        .arg(&root)
+        .arg("--port")
+        .arg(port.to_string())
+        .arg("--no-open")
+        .env("PINTURA_CACHE", &cache.root)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+
+    let stdout = child.stdout.take().unwrap();
+    let _guard = ChildGuard(Some(child));
+
+    let mut reader = BufReader::new(stdout);
+    let mut lines = Vec::new();
+    let expected_serving = format!("watching for changes, serving http://localhost:{port}");
+    loop {
+        let mut line = String::new();
+        let n = reader.read_line(&mut line).unwrap();
+        assert!(n > 0, "preview server exited early; output: {lines:?}");
+        let trimmed = line.trim_end().to_string();
+        lines.push(trimmed.clone());
+        if trimmed.contains(&expected_serving) {
+            break;
+        }
+    }
+
+    let url_out = Command::new(pintura_bin())
+        .arg(&root)
+        .arg("--url")
+        .env("PINTURA_CACHE", &cache.root)
+        .output()
+        .unwrap();
+    assert_eq!(url_out.status.code(), Some(0));
+    assert_eq!(
+        String::from_utf8_lossy(&url_out.stdout).trim(),
+        format!("http://localhost:{port}")
+    );
+
+    let reuse_out = Command::new(pintura_bin())
+        .arg(&root)
+        .arg("--no-open")
+        .env("PINTURA_CACHE", &cache.root)
+        .output()
+        .unwrap();
+    assert_eq!(reuse_out.status.code(), Some(0));
+    assert!(
+        String::from_utf8_lossy(&reuse_out.stdout).contains("already serving"),
+        "stdout: {}",
+        String::from_utf8_lossy(&reuse_out.stdout)
+    );
+
+    let conflict_port = if port == 65535 { port - 1 } else { port + 1 };
+    let conflict_out = Command::new(pintura_bin())
+        .arg(&root)
+        .arg("--port")
+        .arg(conflict_port.to_string())
+        .arg("--no-open")
+        .env("PINTURA_CACHE", &cache.root)
+        .output()
+        .unwrap();
+    assert_eq!(conflict_out.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&conflict_out.stderr).contains("is already served at"),
+        "stderr: {}",
+        String::from_utf8_lossy(&conflict_out.stderr)
+    );
 }
 
 #[test]

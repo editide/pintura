@@ -12,9 +12,11 @@ pintura-model = { path = "../pintura-model" }
 pintura-loader = { path = "../pintura-loader" }
 pintura-scene = { path = "../pintura-scene" }
 pintura-edit = { path = "../pintura-edit" }
+pintura-server = { path = "../pintura-server" }
 chrono = { workspace = true }
 indexmap = { workspace = true }
 regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
+tokio = { workspace = true }

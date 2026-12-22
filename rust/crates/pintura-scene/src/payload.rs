@@ -1,10 +1,12 @@
 use indexmap::IndexMap;
 use pintura_model::{
-    Chart, ChartSeries, Color, ColorMath, Comment, Layout, NumberFormat, Origin, Placeholder,
-    Presentation, Reference, Rejection, Slide, Theme, TracePayload, Variant, json,
+    Chart, ChartSeries, Color, ColorMath, Comment, FileSystem, Layout, NumberFormat, Origin,
+    Placeholder, Presentation, Reference, Rejection, Slide, Theme, TracePayload, Variant, json,
+    pictures, theme_fonts,
 };
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
+use std::path::Path;
 
 use crate::scene::{
     Resolved, SceneBuilder, SceneItem, SceneParagraph, SceneRun, SceneTable, SceneValue,
@@ -1810,4 +1812,64 @@ impl PayloadBuilder {
     pub fn hex_value(value: &SceneValue, theme: &Theme) -> Option<String> {
         value.as_color().and_then(|c| Self::hex(c, theme))
     }
+
+    /// A picture's type, or a font's, which the page loads but no slide may place.
+    pub fn served_type(path: &str) -> Option<&'static str> {
+        let p = Path::new(path);
+        pictures::content_type(p).or_else(|| theme_fonts::content_type(p))
+    }
+
+    /// Every picture the layouts, the slides and the variants of open picks place, and every font the theme
+    /// ships.
+    pub fn presentation_media(presentation: &Presentation) -> HashSet<String> {
+        presentation
+            .theme
+            .layouts
+            .values()
+            .flat_map(|layout| layout.elements.iter())
+            .chain(
+                presentation
+                    .offered()
+                    .into_iter()
+                    .flat_map(|slide| slide.elements.iter()),
+            )
+            .filter_map(|element| element.picture_path.clone())
+            .chain(presentation.theme.faces.iter().map(|face| face.path.clone()))
+            .collect()
+    }
+
+    /// A picture's or font's address, naming the revision it's read at when that isn't the working tree.
+    pub fn media_url(files: &dyn FileSystem, path: &str, fill: Option<&str>) -> String {
+        let stamp = files.stamp(Path::new(path));
+        let mut url = format!(
+            "api/media?path={}&v={}",
+            escape_data_string(path),
+            escape_data_string(&stamp)
+        );
+        if let Some(tree) = files.git_tree() {
+            url.push_str(&format!("&at={}", tree.commit));
+        }
+        match fill {
+            None => url,
+            Some(hex) => format!("{url}&fill={}", escape_data_string(hex)),
+        }
+    }
+}
+
+fn escape_data_string(input: &str) -> String {
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    let mut out = String::with_capacity(input.len());
+    for &byte in input.as_bytes() {
+        if matches!(
+            byte,
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~'
+        ) {
+            out.push(byte as char);
+        } else {
+            out.push('%');
+            out.push(HEX[(byte >> 4) as usize] as char);
+            out.push(HEX[(byte & 0x0F) as usize] as char);
+        }
+    }
+    out
 }

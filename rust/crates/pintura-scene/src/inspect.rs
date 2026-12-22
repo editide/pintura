@@ -2,12 +2,14 @@ use std::sync::OnceLock;
 
 use indexmap::IndexMap;
 use pintura_model::{
-    ChartProperties, Color, ColorMath, Origin, Slide, TextProperties, Theme, TracePayload, json,
+    ChartProperties, Color, ColorMath, Origin, Presentation, Slide, TextProperties, Theme,
+    TracePayload, json,
 };
 use regex::Regex;
 use serde::Serialize;
 
-use crate::scene::{Resolved, SceneItem, SceneParagraph, SceneValue};
+use crate::scene::{Resolved, SceneBuilder, SceneItem, SceneParagraph, SceneValue};
+use crate::theme_view::ThemeView;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -115,6 +117,35 @@ pub struct CellEntry {
     pub paragraphs: Vec<ParagraphEntry>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trace: Option<TracePayload>,
+}
+
+/// The item drawn `index`th on a slide, as the page numbers them; `None` when the slide has
+/// no such item or fails to load.
+pub fn detail_at(
+    presentation: &Presentation,
+    slide_id: &str,
+    index: usize,
+) -> Option<ElementDetail> {
+    let slide = presentation.find(slide_id)?;
+    if slide.error.is_some() {
+        return None;
+    }
+    let scene = SceneBuilder::build(presentation, slide).ok()?;
+    let item = scene.items.get(index)?;
+    Some(element_detail(&presentation.theme, slide, item))
+}
+
+/// An item on a layout's specimen, as the layout's stage draws it.
+pub fn layout_detail_at(
+    presentation: &Presentation,
+    layout_id: &str,
+    index: usize,
+) -> Option<ElementDetail> {
+    let layout = presentation.theme.layouts.get(layout_id)?;
+    let specimen = ThemeView::specimen(&presentation.theme, layout);
+    let scene = SceneBuilder::build(presentation, &specimen).ok()?;
+    let item = scene.items.get(index)?;
+    Some(element_detail(&presentation.theme, &specimen, item))
 }
 
 pub fn element_detail(theme: &Theme, slide: &Slide, item: &SceneItem) -> ElementDetail {

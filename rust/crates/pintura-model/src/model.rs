@@ -1496,11 +1496,13 @@ pub struct Run {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Comment {
+    #[serde(default)]
     pub id: String,
+    #[serde(default)]
     pub slide: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub element: Option<String>,
-    #[serde(with = "crate::json::vec_f64")]
+    #[serde(default, with = "crate::json::vec_f64")]
     pub at: Vec<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub by: Option<String>,
@@ -1510,6 +1512,7 @@ pub struct Comment {
     pub rev: Option<String>,
     #[serde(default, skip_serializing_if = "crate::json::is_false")]
     pub uncommitted: bool,
+    #[serde(default)]
     pub text: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub done: Option<String>,

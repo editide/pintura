@@ -1,10 +1,11 @@
 pub mod inspect;
 pub mod payload;
 pub mod scene;
+pub mod theme_view;
 
 pub use inspect::{
     CellEntry, DisplayInfo, ElementDetail, OriginInfo, ParagraphEntry, PropertyEntry, RunEntry,
-    element_detail, format_g3, property_entry,
+    detail_at, element_detail, format_g3, layout_detail_at, property_entry,
 };
 
 pub use payload::{
@@ -17,4 +18,10 @@ pub use payload::{
 pub use scene::{
     Resolved, SceneBuilder, SceneCell, SceneItem, SceneParagraph, SceneRun, SceneTable,
     SceneValue, SlideScene,
+};
+pub use theme_view::{
+    ChartStylePayload, ChartStylesPayload, FontPayload, FormatSamplePayload, LayoutPayload,
+    NamedColorPayload, OriginPayload, ShadePayload, StrayColorPayload, StylePayload,
+    StyleSamplePayload, TableRowSamplePayload, TableStylePayload, ThemeColorPayload, ThemeView,
+    ThemeViewPayload, UsesPayload,
 };
