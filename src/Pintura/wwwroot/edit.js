@@ -1088,11 +1088,7 @@ function beginText(node, place) {
       fixed.contentEditable = 'false';
     }
   }
-  // Firefox puts no caret beside a field without text there to hold it.
-  for (const field of flow.querySelectorAll('[data-field]')) {
-    field.before('\u200B');
-    field.after('\u200B');
-  }
+  holdCarets(flow);
   editing.text = { slide: currentSlide().id, node, item, flow, fields, before: paragraphTexts(flow),
     shell: flow.querySelector('.paragraph')?.cloneNode(false) };
   node.classList.add('editing');
@@ -1106,6 +1102,32 @@ function beginText(node, place) {
   flow.addEventListener('paste', textPaste);
   flow.addEventListener('input', keepParagraph);
   flow.addEventListener('blur', () => finishText(true), { once: true });
+}
+
+// Firefox puts no caret beside a field without text there to hold it. Where there is text, a zero-width space would
+// only break the kerning across it, which can wrap the lines differently from how the slide draws them.
+function holdCarets(flow) {
+  for (const field of flow.querySelectorAll('.paragraph [data-field]')) {
+    if (!textBeside(field, false)) {
+      field.before('\u200B');
+    }
+    if (!textBeside(field, true)) {
+      field.after('\u200B');
+    }
+  }
+}
+
+// The text node touching a field, in whichever run holds it, or null where a bullet, a break, another field, or
+// nothing does.
+function textBeside(field, forward) {
+  let node = forward ? field.nextSibling : field.previousSibling;
+  while (node && node.nodeType !== Node.TEXT_NODE) {
+    if (node.nodeType !== Node.ELEMENT_NODE || node.matches('.bullet, [data-field]')) {
+      return null;
+    }
+    node = forward ? node.firstChild : node.lastChild;
+  }
+  return node?.length > 0 ? node : null;
 }
 
 function textKey(event) {
@@ -1216,7 +1238,7 @@ function settleSelection() {
   selection.setBaseAndExtent(...from, ...to);
 }
 
-// A caret at the start of a field taking no typing, before Backspace, or at its end, before Delete, moves out past the
+// A caret at the start of a field taking no typing, before Backspace, or at its end, before Delete, moves out past any
 // character holding the caret there, so the key takes the text beside the field, which the browser won't from inside
 // it. True when it moved.
 function leaveField(span, forward) {
@@ -1225,8 +1247,8 @@ function leaveField(span, forward) {
   if (at !== (forward ? fieldText(span).length : 0)) {
     return false;
   }
-  const holder = forward ? span.nextSibling : span.previousSibling;
-  if (holder?.nodeType !== Node.TEXT_NODE) {
+  const holder = textBeside(span, forward);
+  if (!holder) {
     return false;
   }
   const held = forward ? holder.data.startsWith('​') : holder.data.endsWith('​');
@@ -1388,7 +1410,11 @@ function textInput(event) {
 // flow gets an empty one again, in the first paragraph's style, to type into.
 function keepParagraph() {
   const { flow, shell } = editing.text ?? {};
-  if (!flow || !shell || flow.querySelector('.paragraph')) {
+  if (!flow || !shell) {
+    return;
+  }
+  if (flow.querySelector('.paragraph')) {
+    holdCarets(flow);
     return;
   }
   const paragraph = shell.cloneNode(false);
