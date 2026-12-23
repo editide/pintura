@@ -13,10 +13,15 @@ pintura-loader = { path = "../pintura-loader" }
 pintura-scene = { path = "../pintura-scene" }
 pintura-edit = { path = "../pintura-edit" }
 pintura-server = { path = "../pintura-server" }
+pintura-browser = { path = "../pintura-browser" }
 chrono = { workspace = true }
 indexmap = { workspace = true }
+percent-encoding = { workspace = true }
 regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true }
+
+[dev-dependencies]
+axum = { workspace = true }

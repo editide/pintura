@@ -6,15 +6,17 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use chrono::Local;
+use pintura_browser::{BrowserDiscovery, HeadlessBrowser};
 use pintura_cli::{
-    CheckRunner, CommandLineOptions, Documentation, HeadlessCommand, HeadlessRunner,
+    BrowserCommands, CommandLineOptions, Documentation, HeadlessCommand, HeadlessRunner,
     PresentationDiscovery,
 };
 use pintura_edit::{CommentChange, CommentEditor, CommentList, DiffCommand, PickList, Saves};
 use pintura_loader::{CommentFile, load_presentation};
 use pintura_model::{full_path, relative_path};
 use pintura_server::{
-    Browser, InstanceRegistry, PresentationStore, PreviewServer, ServerInstance, Viewers,
+    Browser, HeadlessServer, InstanceRegistry, PresentationStore, PreviewServer, ServerInstance,
+    Viewers,
 };
 use tokio::sync::watch;
 
@@ -25,6 +27,27 @@ fn main() -> ExitCode {
 }
 
 fn run(args: &[String]) -> i32 {
+    if args.len() == 1 && args[0] == HeadlessBrowser::INSTALL_ARGUMENT {
+        return install_browser();
+    }
+    if args.len() == 2 && args[0] == HeadlessServer::SERVE_ARGUMENT {
+        let served = full_path(Path::new(&args[1]));
+        let runtime = match tokio::runtime::Builder::new_multi_thread()
+            .enable_all()
+            .build()
+        {
+            Ok(rt) => rt,
+            Err(err) => {
+                eprintln!("{err}");
+                return 1;
+            }
+        };
+        return runtime.block_on(HeadlessServer::serve(
+            &served,
+            &InstanceRegistry::default_registry(),
+        ));
+    }
+
     let options = match CommandLineOptions::parse(args) {
         Ok(opts) => opts,
         Err(err) => {
@@ -119,19 +142,12 @@ fn run(args: &[String]) -> i32 {
     };
 
     let result = match options.command {
-        Some(HeadlessCommand::Check) => {
-            if options.revision.is_some() {
-                Err("--check --diff is not supported in Milestone 1.".to_string())
-            } else {
-                CheckRunner::run(
-                    &root,
-                    options.export,
-                    options.slides.as_ref(),
-                    options.json,
-                    &mut out,
-                )
-            }
-        }
+        Some(HeadlessCommand::Check | HeadlessCommand::Screenshot) => BrowserCommands::run(
+            &root,
+            &options,
+            &InstanceRegistry::default_registry(),
+            &mut out,
+        ),
         Some(
             cmd @ (HeadlessCommand::List
             | HeadlessCommand::Outline
@@ -146,9 +162,6 @@ fn run(args: &[String]) -> i32 {
             &mut out,
             options.slides.as_ref(),
         ),
-        Some(HeadlessCommand::Screenshot) => {
-            Err("--screenshot is not supported in Milestone 1.".to_string())
-        }
         Some(HeadlessCommand::Diff) => DiffCommand::run(
             &root,
             options.revision.as_deref().unwrap_or("HEAD"),
@@ -226,6 +239,22 @@ fn run(args: &[String]) -> i32 {
     match result {
         Ok(code) => code,
         Err(err) => {
+            eprintln!("{err}");
+            1
+        }
+    }
+}
+
+fn install_browser() -> i32 {
+    match BrowserDiscovery::find() {
+        Ok(path) => {
+            println!("using browser at {}", path.display());
+            0
+        }
+        Err(err) => {
+            eprintln!(
+                "Rust Pintura drives an installed Edge, Chrome, Chromium, or cached Playwright browser directly."
+            );
             eprintln!("{err}");
             1
         }

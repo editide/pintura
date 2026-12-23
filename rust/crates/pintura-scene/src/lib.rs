@@ -1,4 +1,5 @@
 pub mod inspect;
+pub mod measure;
 pub mod payload;
 pub mod scene;
 pub mod theme_view;
@@ -6,6 +7,10 @@ pub mod theme_view;
 pub use inspect::{
     CellEntry, DisplayInfo, ElementDetail, OriginInfo, ParagraphEntry, PropertyEntry, RunEntry,
     detail_at, element_detail, format_g3, layout_detail_at, property_entry,
+};
+pub use measure::{
+    BoxMeasure, ChartLabel, ChartMeasure, ContrastMeasure, FontMeasure, Measurement,
+    PictureMeasure, Runt,
 };
 
 pub use payload::{

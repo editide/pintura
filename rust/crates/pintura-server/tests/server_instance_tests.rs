@@ -2,12 +2,13 @@ mod common;
 
 use std::net::{Ipv4Addr, SocketAddr, TcpListener};
 use std::path::Path;
+use std::process::{Command, Stdio};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use common::DeckFixture;
-use pintura_server::{Browser, InstanceRegistry, ServerInstance, Viewers};
+use pintura_server::{Browser, HeadlessServer, InstanceRegistry, ServerInstance, Viewers};
 
 #[test]
 fn a_server_is_found_by_its_process_in_the_registry() {
@@ -132,4 +133,153 @@ fn browser_picks_the_right_opener_for_each_platform() {
         vec!["wslview", "explorer.exe"]
     );
     assert_eq!(Browser::openers(false, false, None), vec!["xdg-open"]);
+}
+
+#[test]
+fn a_headless_server_starts_holding_none_of_the_commands_standard_streams() {
+    let fixture = DeckFixture::new();
+
+    let start = HeadlessServer::start_info(&fixture.path_to("deck"), &fixture.root).unwrap();
+
+    assert!(!start.redirect_stdin);
+    assert!(!start.redirect_stdout);
+    assert!(!start.redirect_stderr);
+    if cfg!(windows) {
+        assert!(start.use_shell_execute);
+    } else {
+        assert_eq!(start.program, "/bin/sh");
+        assert!(
+            start.args[1].contains("</dev/null"),
+            "args[1] was {}",
+            start.args[1]
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_preview_running_another_build_isnt_borrowed_to_draw() {
+    let fixture = DeckFixture::new();
+    let registry = InstanceRegistry::new(fixture.path_to("servers"));
+    let preview = TcpListener::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, 0))).unwrap();
+    let headless = TcpListener::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, 0))).unwrap();
+    let preview_port = preview.local_addr().unwrap().port();
+    let headless_port = headless.local_addr().unwrap().port();
+    let root_str = fixture.root.to_string_lossy().into_owned();
+
+    // The registry trusts only a live process; git waits on its open input on every system.
+    let mut server = Command::new("git")
+        .args(["hash-object", "--stdin"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("spawn git hash-object");
+
+    registry
+        .register(&ServerInstance::new(
+            std::process::id(),
+            root_str.clone(),
+            preview_port,
+            false,
+            Some("older".to_string()),
+            None,
+        ))
+        .unwrap();
+    registry
+        .register(&ServerInstance::new(
+            server.id(),
+            root_str,
+            headless_port,
+            true,
+            Some(ServerInstance::current_build()),
+            None,
+        ))
+        .unwrap();
+
+    let url = HeadlessServer::find(&fixture.root, &registry).await.unwrap();
+
+    drop(preview);
+    drop(headless);
+    drop(server.stdin.take());
+    let _ = server.wait();
+
+    assert_eq!(url, format!("http://127.0.0.1:{headless_port}"));
+}
+
+#[test]
+fn stop_does_not_kill_a_process_whose_start_time_does_not_match() {
+    let fixture = DeckFixture::new();
+    let registry = InstanceRegistry::new(fixture.path_to("servers"));
+    let stale = ServerInstance::new(
+        std::process::id(),
+        fixture.root.to_string_lossy().into_owned(),
+        5555,
+        true,
+        Some("older".to_string()),
+        Some(1),
+    );
+    registry.register(&stale).unwrap();
+
+    HeadlessServer::stop(&stale, &registry);
+
+    // This process survived and the stale record was removed.
+    assert!(registry.find_by_pid(std::process::id()).is_none());
+    assert!(
+        !registry
+            .folder()
+            .join(format!("{}.json", std::process::id()))
+            .exists()
+    );
+}
+
+#[tokio::test]
+async fn a_headless_server_that_stops_before_registering_names_its_log() {
+    let fixture = DeckFixture::new();
+    let registry = InstanceRegistry::new(fixture.path_to("servers"));
+    let mut process = Command::new(std::env::current_exe().unwrap())
+        .arg("--help")
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn short-lived process");
+    let log = fixture.path_to("server.log");
+
+    let err = HeadlessServer::wait_for_registration(&mut process, &registry, &log)
+        .await
+        .expect_err("short-lived process should fail registration");
+
+    let _ = process.wait();
+    assert!(
+        err.to_string().contains(log.to_string_lossy().as_ref()),
+        "error message '{}' did not name log '{}'",
+        err,
+        log.display()
+    );
+}
+
+#[tokio::test]
+async fn retire_or_stop_falls_back_to_stop_when_endpoint_unreachable() {
+    let fixture = DeckFixture::new();
+    let registry = InstanceRegistry::new(fixture.path_to("servers"));
+    let unused = TcpListener::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, 0))).unwrap();
+    let port = unused.local_addr().unwrap().port();
+    drop(unused);
+
+    let stale = ServerInstance::new(
+        std::process::id(),
+        fixture.root.to_string_lossy().into_owned(),
+        port,
+        true,
+        Some("older".to_string()),
+        Some(1),
+    );
+    registry.register(&stale).unwrap();
+
+    HeadlessServer::retire_or_stop(&stale, &registry).await;
+
+    assert!(
+        !registry
+            .folder()
+            .join(format!("{}.json", std::process::id()))
+            .exists()
+    );
 }

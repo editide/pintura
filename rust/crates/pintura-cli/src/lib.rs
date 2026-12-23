@@ -1,9 +1,11 @@
+pub mod browser_commands;
 pub mod checks;
 pub mod cli;
 pub mod docs;
-pub mod export_gaps;
 pub mod inspection;
 pub mod outline;
+
+pub use browser_commands::BrowserCommands;
 
 pub use checks::{
     BoxMeasure, ChartLabel, ChartMeasure, CheckRunner, Checks, ContrastMeasure, Finding,
@@ -13,7 +15,8 @@ pub use cli::{
     AccountCommand, CliError, CommandLineOptions, HeadlessCommand, PresentationDiscovery,
 };
 pub use docs::{Documentation, DocumentationError, TOPICS};
-pub use export_gaps::ExportGaps;
+pub use pintura_edit::export_gaps;
+pub use pintura_edit::ExportGaps;
 pub use inspection::{
     CellEntry, DisplayInfo, ElementDetail, ElementEntry, HeadlessRunner, OriginInfo,
     ParagraphEntry, PropertyEntry, RunEntry, SlideEntry,

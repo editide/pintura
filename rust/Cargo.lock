@@ -574,11 +574,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
+name = "pintura-browser"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "libc",
+ "pintura-loader",
+ "pintura-model",
+ "pintura-scene",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "pintura-cli"
 version = "0.1.0"
 dependencies = [
+ "axum",
  "chrono",
  "indexmap",
+ "percent-encoding",
+ "pintura-browser",
  "pintura-edit",
  "pintura-loader",
  "pintura-model",
@@ -662,6 +679,7 @@ dependencies = [
  "libc",
  "notify",
  "percent-encoding",
+ "pintura-browser",
  "pintura-edit",
  "pintura-loader",
  "pintura-model",

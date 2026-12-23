@@ -32,7 +32,6 @@ fn binary_milestone_2_commands_print_clear_message_and_exit_one() {
         vec!["--whoami".into()],
         vec!["--new".into(), "out".into()],
         vec!["--import".into(), "in.pptx".into(), "out".into()],
-        vec![root.to_string_lossy().into(), "--screenshot".into(), "one".into()],
         vec![root.to_string_lossy().into(), "--export".into(), "out.pptx".into()],
         vec![root.to_string_lossy().into(), "--export-html".into(), "out.html".into()],
         vec![root.to_string_lossy().into(), "--export-json".into()],
@@ -46,6 +45,18 @@ fn binary_milestone_2_commands_print_clear_message_and_exit_one() {
             "expected clear unimplemented message for {args:?}, got: {stderr}"
         );
     }
+
+    let pdf_out = Command::new(pintura_bin())
+        .arg(&root)
+        .arg("--pdf")
+        .output()
+        .unwrap();
+    assert_eq!(pdf_out.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&pdf_out.stderr).contains("Unknown option '--pdf'."),
+        "stderr: {}",
+        String::from_utf8_lossy(&pdf_out.stderr)
+    );
 }
 
 #[test]

@@ -5,7 +5,7 @@ use std::io;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener as StdTcpListener};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex as StdMutex, OnceLock};
 use std::time::Duration;
 
 use axum::body::Body;
@@ -19,10 +19,12 @@ use bytes::Bytes;
 use chrono::Local;
 use futures_util::stream;
 use indexmap::IndexMap;
-use percent_encoding::percent_decode_str;
+use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, percent_decode_str, utf8_percent_encode};
+use pintura_browser::HeadlessBrowser;
 use pintura_edit::{
-    CommentChange, CommentEditor, FileTransaction, PageEdits, PatchError, Patcher, PickChange,
-    PickEditor, SaveBox, SaveRequest, Saves, SlideMove, ValueEdit, files_gate,
+    Checks, CommentChange, CommentEditor, FileTransaction, Finding, FontSetting, PageEdits,
+    PatchError, Patcher, PickChange, PickEditor, SaveBox, SaveRequest, Saves, SlideMove, ValueEdit,
+    files_gate,
 };
 use pintura_loader::{LibretaPage, LibretaReader};
 use pintura_model::files::lexical_normalize;
@@ -39,8 +41,45 @@ use tokio::task::JoinHandle;
 use tokio_stream::wrappers::WatchStream;
 
 use crate::comparison::{Comparison, RevertRequest, SaveCache, slide_file};
-use crate::instances::{ViewerGuard, Viewers};
+use crate::instances::{InstanceRegistry, ServerInstance, ViewerGuard, Viewers};
 use crate::store::PresentationStore;
+
+const UNRESERVED: &AsciiSet = &NON_ALPHANUMERIC
+    .remove(b'-')
+    .remove(b'_')
+    .remove(b'.')
+    .remove(b'~');
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportProgressPayload {
+    pub stage: Option<String>,
+    pub fraction: Option<f64>,
+}
+
+#[derive(Default)]
+pub struct ExportProgress {
+    pub gate: tokio::sync::Mutex<()>,
+    stage: StdMutex<Option<String>>,
+    fraction: StdMutex<Option<f64>>,
+}
+
+impl ExportProgress {
+    pub fn set_stage(&self, stage: Option<String>) {
+        *self.stage.lock().unwrap_or_else(|e| e.into_inner()) = stage;
+    }
+
+    pub fn set_fraction(&self, fraction: Option<f64>) {
+        *self.fraction.lock().unwrap_or_else(|e| e.into_inner()) = fraction;
+    }
+
+    pub fn snapshot(&self) -> ExportProgressPayload {
+        ExportProgressPayload {
+            stage: self.stage.lock().unwrap_or_else(|e| e.into_inner()).clone(),
+            fraction: *self.fraction.lock().unwrap_or_else(|e| e.into_inner()),
+        }
+    }
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -93,6 +132,8 @@ pub struct ServerState {
     pub save_cache: Arc<SaveCache>,
     pub viewers: Option<Arc<Viewers>>,
     pub shutdown_rx: watch::Receiver<bool>,
+    pub headless: Arc<HeadlessBrowser>,
+    pub progress: Arc<ExportProgress>,
 }
 
 impl ServerState {
@@ -100,6 +141,20 @@ impl ServerState {
         store: Arc<PresentationStore>,
         viewers: Option<Arc<Viewers>>,
         shutdown_rx: watch::Receiver<bool>,
+    ) -> Self {
+        let store_for_assets = Arc::clone(&store);
+        let headless = Arc::new(HeadlessBrowser::with_url_fn(
+            || "http://127.0.0.1:0".to_string(),
+            Some(Box::new(move || store_for_assets.asset_version())),
+        ));
+        Self::with_headless(store, viewers, shutdown_rx, headless)
+    }
+
+    pub fn with_headless(
+        store: Arc<PresentationStore>,
+        viewers: Option<Arc<Viewers>>,
+        shutdown_rx: watch::Receiver<bool>,
+        headless: Arc<HeadlessBrowser>,
     ) -> Self {
         let comparison = Arc::new(Comparison::new(Arc::clone(&store)));
         let save_cache = Arc::new(SaveCache::new(Arc::clone(&store)));
@@ -109,6 +164,8 @@ impl ServerState {
             save_cache,
             viewers,
             shutdown_rx,
+            headless,
+            progress: Arc::new(ExportProgress::default()),
         }
     }
 }
@@ -117,6 +174,7 @@ pub struct PreviewServer {
     port: u16,
     store: Arc<PresentationStore>,
     viewers: Option<Arc<Viewers>>,
+    headless: Arc<HeadlessBrowser>,
     shutdown_tx: watch::Sender<bool>,
     done_rx: watch::Receiver<bool>,
     task: Option<JoinHandle<()>>,
@@ -140,9 +198,20 @@ impl PreviewServer {
         shutdown_rx: watch::Receiver<bool>,
     ) -> io::Result<Self> {
         let (v4_listener, v6_listener, bound_port) = bind_loopback_listeners(port).await?;
-        let state = ServerState::new(Arc::clone(&store), viewers.clone(), shutdown_rx.clone());
+        let store_for_assets = Arc::clone(&store);
+        let headless = Arc::new(HeadlessBrowser::with_url_fn(
+            move || format!("http://127.0.0.1:{bound_port}"),
+            Some(Box::new(move || store_for_assets.asset_version())),
+        ));
+        let state = ServerState::with_headless(
+            Arc::clone(&store),
+            viewers.clone(),
+            shutdown_rx.clone(),
+            Arc::clone(&headless),
+        );
         let router = Self::create_router(state);
 
+        let headless_for_task = Arc::clone(&headless);
         let (done_tx, done_rx) = watch::channel(false);
         let task = tokio::spawn(async move {
             let mut shut_v4 = shutdown_rx.clone();
@@ -160,6 +229,7 @@ impl PreviewServer {
             } else {
                 let _ = v4_fut.await;
             }
+            headless_for_task.dispose().await;
             let _ = done_tx.send(true);
         });
 
@@ -167,6 +237,7 @@ impl PreviewServer {
             port: bound_port,
             store,
             viewers,
+            headless,
             shutdown_tx,
             done_rx,
             task: Some(task),
@@ -189,6 +260,10 @@ impl PreviewServer {
         self.viewers.as_ref()
     }
 
+    pub fn headless(&self) -> &Arc<HeadlessBrowser> {
+        &self.headless
+    }
+
     pub fn shutdown_sender(&self) -> watch::Sender<bool> {
         self.shutdown_tx.clone()
     }
@@ -207,9 +282,10 @@ impl PreviewServer {
         if let Some(task) = self.task.take() {
             let _ = task.await;
         }
+        self.headless.dispose().await;
     }
 
-    pub fn create_router(state: ServerState) -> Router {
+    fn base_router() -> Router<ServerState> {
         Router::new()
             .route("/api/presentation", get(get_presentation))
             .route("/api/theme", get(get_theme))
@@ -227,15 +303,75 @@ impl PreviewServer {
             .route("/api/picks", post(post_picks))
             .route("/api/revert", post(post_revert))
             .route("/api/trace", post(post_trace))
+            .route("/api/screenshot", get(get_screenshot))
+            .route("/api/measure", get(get_measure))
+            .route("/api/findings", get(get_findings))
+            .route("/api/export/progress", get(get_export_progress))
             .route("/api/export/{format}", post(post_export))
             .route("/api/events", get(get_events))
             .fallback(static_or_not_found)
+    }
+
+    pub fn create_router(state: ServerState) -> Router {
+        Self::base_router()
             .layer(middleware::from_fn_with_state(
                 state.clone(),
                 ready_gate_middleware,
             ))
             .layer(middleware::from_fn(from_this_machine_middleware))
             .with_state(state)
+    }
+
+    pub(crate) fn create_headless_router(
+        state: ServerState,
+        viewers: Arc<Viewers>,
+        registry: InstanceRegistry,
+        instance: ServerInstance,
+    ) -> Router {
+        let retire_viewers = Arc::clone(&viewers);
+        let touch_viewers = Arc::clone(&viewers);
+        Self::base_router()
+            .route(
+                "/api/retire",
+                post(move || {
+                    let registry = registry.clone();
+                    let instance = instance.clone();
+                    let viewers = Arc::clone(&retire_viewers);
+                    async move {
+                        registry.unregister(&instance);
+                        viewers.retire();
+                        StatusCode::OK
+                    }
+                }),
+            )
+            .layer(middleware::from_fn_with_state(
+                state.clone(),
+                ready_gate_middleware,
+            ))
+            .layer(middleware::from_fn(from_this_machine_middleware))
+            .with_state(state)
+            .layer(middleware::from_fn(move |req: Request, next: Next| {
+                let viewers = Arc::clone(&touch_viewers);
+                async move {
+                    let _guard = viewers.connect();
+                    next.run(req).await
+                }
+            }))
+    }
+
+    pub fn download_stem(title: &str, folder: &str) -> String {
+        static NON_WORD: OnceLock<Regex> = OnceLock::new();
+        let re = NON_WORD.get_or_init(|| Regex::new(r"[^\p{L}\p{N}]+").expect("valid regex"));
+        let stripped = title.replace(['\'', '’'], "");
+        let parts: Vec<&str> = re
+            .split(&stripped)
+            .filter(|word| !word.is_empty())
+            .collect();
+        if parts.is_empty() {
+            folder.to_string()
+        } else {
+            parts.join("-")
+        }
     }
 
     /// Serves `wwwroot` from a published copy beside the executable, or from the workspace's
@@ -1441,11 +1577,280 @@ async fn post_trace(
     }
 }
 
-async fn post_export(AxumPath(_format): AxumPath<String>) -> Response {
-    refused(
-        StatusCode::NOT_IMPLEMENTED,
-        "export is not implemented yet",
-    )
+async fn post_export(
+    State(state): State<ServerState>,
+    AxumPath(format): AxumPath<String>,
+) -> Response {
+    if !matches!(format.as_str(), "html" | "pptx" | "pdf") {
+        return refused(
+            StatusCode::NOT_FOUND,
+            &format!("there is no {format} export; choose html, pptx, or pdf"),
+        );
+    }
+    let store = Arc::clone(&state.store);
+    let _ = tokio::task::spawn_blocking(move || store.refresh()).await;
+    let Some(presentation) = state.store.presentation() else {
+        return refused(
+            StatusCode::CONFLICT,
+            "the presentation doesn't load; fix its error first",
+        );
+    };
+    let deck = state.store.deck();
+    if deck.error.is_some() {
+        return refused(
+            StatusCode::CONFLICT,
+            "the presentation doesn't load; fix its error first",
+        );
+    }
+    let folder_name = Path::new(presentation.root.trim_end_matches(['/', '\\']))
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("deck");
+    let stem = PreviewServer::download_stem(&presentation.name, folder_name);
+    let file_name = format!("{stem}.{format}");
+
+    if format != "pdf" {
+        return refused(
+            StatusCode::NOT_IMPLEMENTED,
+            &format!("{format} export is not implemented yet"),
+        );
+    }
+
+    let warnings = PickEditor::warnings(&presentation);
+    let _gate = state.progress.gate.lock().await;
+    state.progress.set_stage(Some("Printing PDF".to_string()));
+    let _clear = StageClearGuard(&state.progress);
+
+    match state.headless.print(&deck.size).await {
+        Ok(pdf_bytes) => {
+            let mut builder = Response::builder()
+                .status(StatusCode::OK)
+                .header(header::CONTENT_TYPE, "application/pdf")
+                .header(
+                    header::CONTENT_DISPOSITION,
+                    content_disposition(&file_name),
+                );
+            if !warnings.is_empty() {
+                if let Ok(json_warnings) = json::to_string(&warnings) {
+                    let encoded = utf8_percent_encode(&json_warnings, UNRESERVED).to_string();
+                    builder = builder.header("Pintura-Findings", encoded);
+                }
+            }
+            builder
+                .body(Body::from(Bytes::from(pdf_bytes)))
+                .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+        }
+        Err(err) => refused(
+            StatusCode::SERVICE_UNAVAILABLE,
+            &format!("headless Chromium failed: {err}"),
+        ),
+    }
+}
+
+struct StageClearGuard<'a>(&'a ExportProgress);
+
+impl Drop for StageClearGuard<'_> {
+    fn drop(&mut self) {
+        self.0.set_stage(None);
+        self.0.set_fraction(None);
+    }
+}
+
+fn content_disposition(file_name: &str) -> String {
+    if file_name.is_ascii() {
+        let safe = file_name.replace(['"', '\\', '\r', '\n'], "_");
+        format!("attachment; filename=\"{safe}\"")
+    } else {
+        let ascii_fallback: String = file_name
+            .chars()
+            .map(|c| {
+                if c.is_ascii() && !matches!(c, '"' | '\\' | '\r' | '\n') {
+                    c
+                } else {
+                    '_'
+                }
+            })
+            .collect();
+        let encoded = utf8_percent_encode(file_name, UNRESERVED).to_string();
+        format!("attachment; filename=\"{ascii_fallback}\"; filename*=UTF-8''{encoded}")
+    }
+}
+
+fn plain_text(status: StatusCode, message: &str) -> Response {
+    Response::builder()
+        .status(status)
+        .header(header::CONTENT_TYPE, "text/plain; charset=utf-8")
+        .body(Body::from(message.to_string()))
+        .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+}
+
+fn png_response(bytes: Vec<u8>) -> Response {
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, "image/png")
+        .body(Body::from(Bytes::from(bytes)))
+        .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+}
+
+#[derive(Deserialize)]
+struct ScreenshotQuery {
+    slide: String,
+    base: Option<String>,
+}
+
+async fn get_screenshot(
+    State(state): State<ServerState>,
+    Query(query): Query<ScreenshotQuery>,
+) -> Response {
+    let store = Arc::clone(&state.store);
+    let _ = tokio::task::spawn_blocking(move || store.refresh()).await;
+
+    if let Some(base) = query.base.as_deref() {
+        if query.slide == "theme" {
+            return plain_text(
+                StatusCode::BAD_REQUEST,
+                "--diff compares slides, not the theme view",
+            );
+        }
+        let target = if query.slide == "all" {
+            None
+        } else {
+            Some(query.slide.as_str())
+        };
+        return match state.headless.compare(target, base).await {
+            Ok((Some(png), _)) => png_response(png),
+            Ok((None, Some(problem))) => plain_text(StatusCode::NOT_FOUND, &problem),
+            Ok((None, None)) => plain_text(StatusCode::NOT_FOUND, ""),
+            Err(err) => plain_text(
+                StatusCode::SERVICE_UNAVAILABLE,
+                &format!("headless Chromium failed: {err}"),
+            ),
+        };
+    }
+
+    if query.slide == "theme" {
+        return match state.headless.theme_screenshot().await {
+            Ok(png) => png_response(png),
+            Err(err) => plain_text(
+                StatusCode::SERVICE_UNAVAILABLE,
+                &format!("headless Chromium failed: {err}"),
+            ),
+        };
+    }
+
+    if query.slide != "all" {
+        let deck = state.store.deck();
+        let found = deck
+            .slides
+            .iter()
+            .chain(deck.variants.iter())
+            .any(|candidate| candidate.id == query.slide);
+        if !found {
+            return plain_text(
+                StatusCode::NOT_FOUND,
+                &format!("no slide '{}'", query.slide),
+            );
+        }
+    }
+
+    let target = if query.slide == "all" {
+        None
+    } else {
+        Some(query.slide.as_str())
+    };
+    match state.headless.screenshot(target).await {
+        Ok(png) => png_response(png),
+        Err(err) => plain_text(
+            StatusCode::SERVICE_UNAVAILABLE,
+            &format!("headless Chromium failed: {err}"),
+        ),
+    }
+}
+
+#[derive(Deserialize)]
+struct MeasureQuery {
+    slides: Option<String>,
+    base: Option<String>,
+}
+
+async fn get_measure(
+    State(state): State<ServerState>,
+    Query(query): Query<MeasureQuery>,
+) -> Response {
+    let store = Arc::clone(&state.store);
+    let _ = tokio::task::spawn_blocking(move || store.refresh()).await;
+
+    let wanted: Option<Vec<String>> = query.slides.as_deref().map(|s| {
+        s.split(',')
+            .filter(|part| !part.is_empty())
+            .map(str::to_string)
+            .collect()
+    });
+    match state
+        .headless
+        .measure(wanted.as_deref(), query.base.as_deref())
+        .await
+    {
+        Ok(measurement) => json_ok(&measurement),
+        Err(err) => plain_text(
+            StatusCode::SERVICE_UNAVAILABLE,
+            &format!("headless Chromium failed: {err}"),
+        ),
+    }
+}
+
+#[derive(Deserialize)]
+struct FindingsQuery {
+    slide: String,
+}
+
+async fn get_findings(
+    State(state): State<ServerState>,
+    Query(query): Query<FindingsQuery>,
+) -> Response {
+    let store = Arc::clone(&state.store);
+    let _ = tokio::task::spawn_blocking(move || store.refresh_if_dirty()).await;
+
+    let Some(presentation) = state.store.presentation() else {
+        return json_ok(&Vec::<Finding>::new());
+    };
+
+    let slide = query.slide;
+    let measurement = match state
+        .headless
+        .measure(Some(std::slice::from_ref(&slide)), None)
+        .await
+    {
+        Ok(m) => m,
+        Err(err) => {
+            return plain_text(
+                StatusCode::SERVICE_UNAVAILABLE,
+                &format!("headless Chromium failed: {err}"),
+            );
+        }
+    };
+
+    match tokio::task::spawn_blocking(move || {
+        let findings = Checks::all(
+            &presentation,
+            &measurement,
+            FontSetting::default_setting(),
+            false,
+        );
+        findings
+            .into_iter()
+            .filter(|f| f.slide.as_deref() == Some(slide.as_str()))
+            .collect::<Vec<_>>()
+    })
+    .await
+    {
+        Ok(filtered) => json_ok(&filtered),
+        Err(err) => plain_text(StatusCode::INTERNAL_SERVER_ERROR, &err.to_string()),
+    }
+}
+
+async fn get_export_progress(State(state): State<ServerState>) -> Response {
+    json_ok(&state.progress.snapshot())
 }
 
 fn writable(edit: &ValueEdit, theme: bool) -> bool {

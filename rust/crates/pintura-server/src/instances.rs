@@ -79,6 +79,7 @@ impl ServerInstance {
 
 /// One file per running server, so a second launch of the same presentation reuses the first rather than
 /// starting another on the next port. A server killed without cleanup leaves its file for the next lookup to prune.
+#[derive(Debug, Clone)]
 pub struct InstanceRegistry {
     folder: PathBuf,
 }
@@ -243,6 +244,110 @@ fn process_alive(pid: u32) -> bool {
 #[cfg(not(unix))]
 fn process_alive(pid: u32) -> bool {
     pid != 0
+}
+
+#[cfg(target_os = "linux")]
+pub fn process_start_ticks(pid: u32) -> Option<i64> {
+    const UNIX_EPOCH_TICKS: i128 = 621_355_968_000_000_000;
+    if pid == 0 || pid > i32::MAX as u32 {
+        return None;
+    }
+    let stat = fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+    let paren = stat.rfind(')')?;
+    let starttime: u128 = stat[paren + 1..]
+        .split_whitespace()
+        .nth(19)?
+        .parse()
+        .ok()?;
+    let proc_stat = fs::read_to_string("/proc/stat").ok()?;
+    let btime: u128 = proc_stat
+        .lines()
+        .find_map(|line| line.strip_prefix("btime "))?
+        .trim()
+        .parse()
+        .ok()?;
+    let clk_tck = unsafe { libc::sysconf(libc::_SC_CLK_TCK) };
+    if clk_tck <= 0 {
+        return None;
+    }
+    let ticks = UNIX_EPOCH_TICKS
+        + (btime as i128) * 10_000_000
+        + ((starttime as i128) * 10_000_000) / (clk_tck as i128);
+    Some(ticks as i64)
+}
+
+#[cfg(target_os = "macos")]
+pub fn process_start_ticks(pid: u32) -> Option<i64> {
+    const UNIX_EPOCH_TICKS: i128 = 621_355_968_000_000_000;
+    if pid == 0 || pid > i32::MAX as u32 {
+        return None;
+    }
+    let mut info: libc::proc_bsdinfo = unsafe { std::mem::zeroed() };
+    let size = std::mem::size_of::<libc::proc_bsdinfo>() as libc::c_int;
+    let ret = unsafe {
+        libc::proc_pidinfo(
+            pid as libc::c_int,
+            libc::PROC_PIDTBSDINFO,
+            0,
+            (&mut info as *mut libc::proc_bsdinfo).cast::<libc::c_void>(),
+            size,
+        )
+    };
+    if ret != size {
+        return None;
+    }
+    let ticks = UNIX_EPOCH_TICKS
+        + (info.pbi_start_tvsec as i128) * 10_000_000
+        + (info.pbi_start_tvusec as i128) * 10;
+    Some(ticks as i64)
+}
+
+#[cfg(all(unix, not(any(target_os = "linux", target_os = "macos"))))]
+pub fn process_start_ticks(_pid: u32) -> Option<i64> {
+    None
+}
+
+#[cfg(windows)]
+pub fn process_start_ticks(pid: u32) -> Option<i64> {
+    const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+    const WINDOWS_TO_DOTNET_TICKS: i64 = 504_911_232_000_000_000;
+    #[repr(C)]
+    #[derive(Default)]
+    struct FileTime {
+        low: u32,
+        high: u32,
+    }
+    unsafe extern "system" {
+        fn OpenProcess(access: u32, inherit: i32, pid: u32) -> isize;
+        fn GetProcessTimes(
+            process: isize,
+            creation: *mut FileTime,
+            exit: *mut FileTime,
+            kernel: *mut FileTime,
+            user: *mut FileTime,
+        ) -> i32;
+        fn CloseHandle(handle: isize) -> i32;
+    }
+    if pid == 0 {
+        return None;
+    }
+    unsafe {
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if handle == 0 {
+            return None;
+        }
+        let mut creation = FileTime::default();
+        let mut exit = FileTime::default();
+        let mut kernel = FileTime::default();
+        let mut user = FileTime::default();
+        let ok = GetProcessTimes(handle, &mut creation, &mut exit, &mut kernel, &mut user);
+        CloseHandle(handle);
+        if ok == 0 {
+            return None;
+        }
+        let raw = ((creation.high as u64) << 32) | (creation.low as u64);
+        Some((raw as i64).saturating_add(WINDOWS_TO_DOTNET_TICKS))
+    }
 }
 
 struct ViewerState {
@@ -636,5 +741,12 @@ mod tests {
             vec!["wslview", "explorer.exe"]
         );
         assert_eq!(Browser::openers(false, false, None), vec!["xdg-open"]);
+    }
+
+    #[test]
+    fn process_start_ticks_returns_some_for_self_and_none_for_missing_pid() {
+        let ticks = process_start_ticks(std::process::id()).expect("current process ticks");
+        assert!(ticks > 621_355_968_000_000_000);
+        assert_eq!(process_start_ticks(999_999_999), None);
     }
 }
