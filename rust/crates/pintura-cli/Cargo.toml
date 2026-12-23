@@ -15,6 +15,7 @@ pintura-edit = { path = "../pintura-edit" }
 pintura-server = { path = "../pintura-server" }
 pintura-browser = { path = "../pintura-browser" }
 pintura-export = { path = "../pintura-export" }
+pintura-import = { path = "../pintura-import" }
 chrono = { workspace = true }
 indexmap = { workspace = true }
 percent-encoding = { workspace = true }

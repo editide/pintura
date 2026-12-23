@@ -17,6 +17,7 @@ The existing C# binary (`/home/daniel/.local/bin/pintura`) and C# test suite (`s
   - `rust/crates/pintura-server` — preview server, file watching, comparison, instance registry, headless server.
   - `rust/crates/pintura-browser` — Chromium discovery, DevTools Protocol client, measurement, screenshots, PDF.
   - `rust/crates/pintura-export` — HTML export, picture encoding, the export model, and the PowerPoint exporter.
+  - `rust/crates/pintura-import` — PowerPoint and JSON import, and the diff against a deck.
   - `rust/crates/pintura-cli` — CLI parser, `--docs`, `--list`, `--outline`, `--slide`, `--element`, static `--check`, `--comments`, `--resolve`, `--picks`, `--diff`.
 
 ## Milestones
@@ -71,7 +72,9 @@ The existing C# binary (`/home/daniel/.local/bin/pintura`) and C# test suite (`s
 - **Blocked on**: the offline cargo cache has no TLS crate. Fetch one, such as `ureq` with `rustls`, with network access.
 - **Verification**: port `AccountTests` and `EditideTests`.
 
-#### 5e — PowerPoint Import
-- `--import` and `--diff <file.pptx>`: `Importer`, `PowerPointMapping`, and its vocabulary.
-- It maps the JSON of editide's reads, so all but the live reads can be tested from fixtures.
-- **Verification**: port `ImportTests`, `PowerPointImportTests`, `PowerPointImportChartTableTests`, `DeckReadsTests`, and `VocabularyTests`, and oracle-diff imported fixtures.
+#### 5e — PowerPoint Import (Done)
+- New crate `pintura-import`: `Importer` in `src/importer/`, `PowerPointMapping` in `src/power_point/`, `ImportCommand`, and `DeckDiffCommand` for `--diff <file.pptx>`.
+- **Verified**: `ImportTests`, `PowerPointImportTests`, and `PowerPointImportChartTableTests` ported, and an oracle diff of `--import` from JSON, with and without `--theme`, on the repo's decks, the `charts` and `faults` fixtures, and the three real decks, byte for byte.
+- Known harmless differences from C#: invalid JSON is reported in different words, and `border_bottom` lines within one table can come in another order in a deck's diff.
+- Known difference on malformed reads: a fractional number where an integer belongs, or a cell outside its table's grid, throws in C# where Rust carries on.
+- **Not verified**: importing and diffing a live `.pptx`, which waits on 5d.

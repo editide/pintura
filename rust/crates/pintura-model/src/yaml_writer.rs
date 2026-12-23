@@ -79,12 +79,18 @@ impl YamlWriter {
         format!("- {}", &body[2..])
     }
 
+    /// The shortest digits that read back the same, with an exponent below 0.0001 and from 1E+17, as .NET writes them.
     pub fn number(value: f64) -> String {
+        let scientific = format!("{value:e}");
+        let (digits, exponent) = scientific.split_once('e').unwrap_or((&scientific, "0"));
+        let exponent: i32 = exponent.parse().unwrap_or(0);
         if value == 0.0 {
-            return "0".to_string();
+            "0".to_string()
+        } else if (-4..17).contains(&exponent) {
+            value.to_string()
+        } else {
+            format!("{digits}E{}{:02}", if exponent < 0 { '-' } else { '+' }, exponent.abs())
         }
-        let s = format!("{value}");
-        if s == "-0" { "0".to_string() } else { s }
     }
 
     /// Text as a scalar in a block list or map: plain where it reads back as itself,
@@ -106,11 +112,11 @@ impl YamlWriter {
                 '\n' => out.push_str("\\n"),
                 '\r' => out.push_str("\\r"),
                 '\t' => out.push_str("\\t"),
-                '\u{2028}' => out.push_str("\\u2028"),
-                '\u{2029}' => out.push_str("\\u2029"),
-                c if c.is_control() => {
-                    use std::fmt::Write;
-                    let _ = write!(out, "\\u{:04X}", c as u32);
+                ' '..='~' => out.push(ch),
+                _ if escaped_re().is_match(ch.encode_utf8(&mut [0; 4])) => {
+                    for unit in ch.encode_utf16(&mut [0; 2]) {
+                        out.push_str(&format!("\\u{unit:04X}"));
+                    }
                 }
                 c => out.push(c),
             }
@@ -151,7 +157,7 @@ impl YamlWriter {
         if flow && text.chars().any(|c| matches!(c, ',' | '[' | ']' | '{' | '}')) {
             return false;
         }
-        !reserved_re().is_match(text) && text.parse::<f64>().is_err()
+        !reserved_re().is_match(text) && (text.parse::<f64>().is_err() || text.eq_ignore_ascii_case("inf"))
     }
 
     fn scalar(value: &YamlValue, flow: bool) -> String {
@@ -246,7 +252,7 @@ impl YamlWriter {
         }
         if Self::flat(item, 0) {
             let inlined = Self::inline(item);
-            if (inlined.chars().count() as isize) <= room {
+            if length(&inlined) <= room {
                 return format!(" {inlined}");
             }
         }
@@ -261,7 +267,7 @@ impl YamlWriter {
         let mut lines: Vec<String> = Vec::new();
         let next_pad = format!("{pad}  ");
         for (key, item) in map {
-            let room = WIDTH as isize - pad.len() as isize - key.chars().count() as isize - 2;
+            let room = WIDTH as isize - pad.len() as isize - length(key) - 2;
             let text = format!("{pad}{}:{}", Self::key(key), Self::value(item, &next_pad, room));
             let block = text.contains('\n');
             if spaced && block && !lines.is_empty() && !lines.last().unwrap().is_empty() {
@@ -300,7 +306,7 @@ impl YamlWriter {
             }
             if Self::flat(item, 0) {
                 let inlined = Self::inline(item);
-                if (inlined.chars().count() as isize) <= room {
+                if length(&inlined) <= room {
                     out.push_str(&format!("{pad}- {inlined}"));
                     continue;
                 }
@@ -314,6 +320,20 @@ impl YamlWriter {
         }
         out
     }
+}
+
+/// A text's width on a line, in UTF-16 units.
+fn length(text: &str) -> isize {
+    text.encode_utf16().count() as isize
+}
+
+/// What a double-quoted scalar escapes besides its quotes and backslashes: anything unseen or unassigned, spaces other
+/// than the plain one, and everything past the basic plane.
+fn escaped_re() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| {
+        Regex::new(r"[\p{Cc}\p{Zs}\p{Zl}\p{Zp}\p{Co}\p{Cn}\x{FEFF}\x{10000}-\x{10FFFF}]").expect("valid regex")
+    })
 }
 
 fn reserved_re() -> &'static Regex {

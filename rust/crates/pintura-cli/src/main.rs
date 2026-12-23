@@ -12,6 +12,7 @@ use pintura_cli::{
     HeadlessRunner, PresentationDiscovery, Starter,
 };
 use pintura_edit::{CommentChange, CommentEditor, CommentList, DiffCommand, PickList, Saves};
+use pintura_import::{DeckDiffCommand, ImportCommand};
 use pintura_loader::{CommentFile, load_presentation};
 use pintura_model::{full_path, relative_path};
 use pintura_server::{
@@ -100,9 +101,14 @@ fn run(args: &[String]) -> i32 {
         return 1;
     }
 
-    if options.import.is_some() {
-        eprintln!("--import is not supported yet.");
-        return 1;
+    if let Some(import) = &options.import {
+        let folder = options.import_folder.as_deref().unwrap_or_default();
+        let result = ImportCommand::run(import, folder, options.theme_only, &mut out, options.slides.as_ref());
+        let _ = out.flush();
+        return result.unwrap_or_else(|err| {
+            eprintln!("{err}");
+            1
+        });
     }
 
     let root = match &options.root {
@@ -166,13 +172,11 @@ fn run(args: &[String]) -> i32 {
             &mut out,
             options.slides.as_ref(),
         ),
-        Some(HeadlessCommand::Diff) => DiffCommand::run(
-            &root,
-            options.revision.as_deref().unwrap_or("HEAD"),
-            options.json,
-            &mut out,
-            options.slides.as_ref(),
-        ),
+        Some(HeadlessCommand::Diff) => {
+            let revision = options.revision.as_deref().unwrap_or("HEAD");
+            let run = if DiffCommand::is_deck(revision) { DeckDiffCommand::run } else { DiffCommand::run };
+            run(&root, revision, options.json, &mut out, options.slides.as_ref())
+        }
         Some(HeadlessCommand::ExportPptx) => ExportCommand::pptx(
             &root,
             options.output.as_deref().unwrap_or_default(),
