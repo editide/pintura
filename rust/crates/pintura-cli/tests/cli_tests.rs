@@ -1,8 +1,12 @@
 mod common;
+#[path = "../../pintura-export/tests/common/fake_editide.rs"]
+mod fake_editide;
 
-use std::process::Command;
+use std::io::Write;
+use std::process::{Command, Output, Stdio};
 
 use common::{DeckFixture, TempFolder, repo_root};
+use fake_editide::FakeEditide;
 use pintura_cli::{CheckRunner, HeadlessCommand, HeadlessRunner};
 use pintura_model::SlideSelection;
 
@@ -70,40 +74,121 @@ fn import_writes_a_models_json_as_a_presentation_or_its_theme_alone() {
     }
 }
 
+/// Runs the binary against `editide`, signed in by nothing but `key`, with its settings and cache under `home`.
+fn run_against(editide: &FakeEditide, home: &TempFolder, key: Option<&str>, stdin: &str, args: &[&str]) -> Output {
+    let mut command = Command::new(pintura_bin());
+    command
+        .args(args)
+        .env("EDITIDE_URL", &editide.url)
+        .env_remove("EDITIDE_API_KEY")
+        .env("HOME", &home.root)
+        .env("LOCALAPPDATA", &home.root)
+        .env("XDG_CONFIG_HOME", &home.root)
+        .env("PINTURA_CACHE", home.path_to("cache"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    if let Some(key) = key {
+        command.env("EDITIDE_API_KEY", key);
+    }
+    let mut child = command.spawn().unwrap();
+    // A command that reads no input may have exited already.
+    let _ = child.stdin.take().unwrap().write_all(stdin.as_bytes());
+    child.wait_with_output().unwrap()
+}
+
+fn said(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
+}
+
 #[test]
-fn binary_unported_commands_print_clear_message_and_exit_one() {
+fn binary_signs_in_with_a_key_from_standard_input_and_out_again() {
+    let home = TempFolder::new();
+    let editide = FakeEditide::new().answer(
+        "GET /api/auth/whoami",
+        200,
+        r#"{ "product": "api", "tier": "max", "slides_delivered_this_period": 3,
+             "tier_definition": { "monthly_slides_included": 750 } }"#,
+    );
+    let run = |key, stdin, args: &[&str]| run_against(&editide, &home, key, stdin, args);
+
+    let nothing = run(None, "\n", &["--login"]);
+    let signed_out = run(None, "", &["--whoami"]);
+    let login = run(None, " key-1 \n", &["--login"]);
+    let shown = run(None, "", &["--whoami"]);
+    let shadowed = run(Some("key-2"), "key-1\n", &["--login"]);
+    let logout = run(None, "", &["--logout"]);
+    let after = run(None, "", &["--whoami"]);
+
+    assert_eq!(nothing.status.code(), Some(1));
+    assert!(said(&nothing.stderr).contains("no key given; make one at https://app.editide.com/dashboard/keys"));
+    for out in [&signed_out, &after] {
+        assert_eq!(out.status.code(), Some(1));
+        let expected = "Not signed in: sign in with `pintura --login`, or set EDITIDE_API_KEY.\n";
+        assert_eq!(said(&out.stderr), expected);
+    }
+    assert_eq!(said(&login.stdout), "Signed in on editide's api max plan.\n");
+    assert_eq!(
+        said(&shown.stdout),
+        "api max, with the key from pintura --login\n3 of 750 slides exported this billing period\n"
+    );
+    assert!(said(&shadowed.stdout).contains("EDITIDE_API_KEY is set, though"));
+    assert_eq!(said(&logout.stdout), "Signed out.\n");
+    let keys: Vec<String> = editide.seen().iter().map(|seen| seen.headers["x-api-key"].clone()).collect();
+    assert_eq!(keys, ["key-1", "key-1", "key-1"]);
+}
+
+#[test]
+fn binary_refuses_to_keep_a_key_editide_rejects() {
+    let home = TempFolder::new();
+    let editide = FakeEditide::new().answer("GET /api/auth/whoami", 401, r#"{ "error": "Invalid API key" }"#);
+
+    let login = run_against(&editide, &home, None, "key-1\n", &["--login"]);
+
+    assert_eq!(login.status.code(), Some(1));
+    assert!(said(&login.stderr).contains("editide didn't accept the API key"));
+    assert!(!home.path_to("pintura/account.json").exists());
+}
+
+#[test]
+fn binary_deck_commands_ask_for_a_key_and_pass_on_what_editide_refuses() {
     let deck = DeckFixture::new();
-    let root = deck.folder.path_to("deck");
+    let home = TempFolder::new();
+    let root = deck.folder.path_to("deck").to_string_lossy().into_owned();
     let pptx = repo_root().join("src/Pintura.Tests/fixtures/pptx/example.pptx").to_string_lossy().into_owned();
-    let cases: Vec<Vec<String>> = vec![
-        vec!["--login".into()],
-        vec!["--logout".into()],
-        vec!["--whoami".into()],
-        vec!["--import".into(), pptx.clone(), deck.folder.path_to("out").to_string_lossy().into()],
-        vec![root.to_string_lossy().into(), "--diff".into(), pptx],
-        vec![root.to_string_lossy().into(), "--export".into(), "out.pptx".into()],
+    let out = deck.folder.path_to("out").to_string_lossy().into_owned();
+    let exported = deck.folder.path_to("out.pptx").to_string_lossy().into_owned();
+    let cases = [
+        vec!["--import", pptx.as_str(), out.as_str()],
+        vec![root.as_str(), "--diff", pptx.as_str()],
+        vec![root.as_str(), "--export", exported.as_str()],
     ];
     for args in cases {
-        let out = Command::new(pintura_bin()).args(&args).output().unwrap();
-        assert_eq!(out.status.code(), Some(1), "args={args:?}");
-        let stderr = String::from_utf8_lossy(&out.stderr);
-        assert!(
-            stderr.contains("not supported"),
-            "expected clear unimplemented message for {args:?}, got: {stderr}"
-        );
-    }
+        let editide = FakeEditide::new()
+            .answer("GET /version", 200, r#"{ "version": "1.0.7" }"#)
+            .answer("POST /api/presentations", 403, r#"{ "error": "This key can't open decks" }"#);
 
-    let pdf_out = Command::new(pintura_bin())
-        .arg(&root)
-        .arg("--pdf")
-        .output()
-        .unwrap();
-    assert_eq!(pdf_out.status.code(), Some(1));
-    assert!(
-        String::from_utf8_lossy(&pdf_out.stderr).contains("Unknown option '--pdf'."),
-        "stderr: {}",
-        String::from_utf8_lossy(&pdf_out.stderr)
-    );
+        let keyless = run_against(&editide, &home, None, "", &args);
+        let asked = editide.seen().len();
+        let refused = run_against(&editide, &home, Some("key-1"), "", &args);
+
+        assert_eq!(asked, 0, "{args:?}");
+        for (out, message) in [(keyless, "sign in with `pintura --login`"), (refused, "This key can't open decks")] {
+            assert_eq!(out.status.code(), Some(1), "{args:?}");
+            assert!(said(&out.stderr).contains(message), "{args:?}: {}", said(&out.stderr));
+        }
+        assert!(!deck.folder.path_to("out").exists() && !deck.folder.path_to("out.pptx").exists());
+    }
+}
+
+#[test]
+fn binary_refuses_an_unknown_option() {
+    let deck = DeckFixture::new();
+
+    let out = Command::new(pintura_bin()).arg(deck.folder.path_to("deck")).arg("--pdf").output().unwrap();
+
+    assert_eq!(out.status.code(), Some(1));
+    assert!(said(&out.stderr).contains("Unknown option '--pdf'."), "{}", said(&out.stderr));
 }
 
 #[test]

@@ -28,6 +28,20 @@ fn a_download_is_named_for_the_title_with_hyphens_between_words() {
 }
 
 #[tokio::test]
+async fn a_powerpoint_export_refuses_a_slide_that_doesnt_load_rather_than_leave_it_out() {
+    let deck = DeckFixture::new();
+    deck.write("deck/slides/two.yaml", "layout: content\nelements:\n  - { id: box, frame: [0, 0] }");
+    let mut served = Served::start(&deck).await;
+
+    let response = served.request("POST", "/api/export/pptx", &[], None).await;
+
+    assert_eq!(response.status, 409);
+    assert!(response.text().contains("two doesn't load"), "{}", response.text());
+
+    served.stop().await;
+}
+
+#[tokio::test]
 async fn exporting_to_pdf_prints_a_page_per_slide_at_its_size_in_points_with_its_text_as_text() {
     let deck = DeckFixture::new();
     let wwwroot = PreviewServer::interface_folder();

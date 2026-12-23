@@ -26,16 +26,18 @@ use pintura_edit::{
     PatchError, Patcher, PickChange, PickEditor, SaveBox, SaveRequest, Saves, SlideMove, ValueEdit,
     files_gate,
 };
-use pintura_export::{HtmlExport, HtmlOptions};
+use pintura_export::tools::hex;
+use pintura_export::{ExportOptions, Exporter, HtmlExport, HtmlOptions, SvgRequest, ToolHosts};
 use pintura_loader::{LibretaPage, LibretaReader};
 use pintura_model::files::lexical_normalize;
 use pintura_model::{
-    MarkupContext, Presentation, Revisions, Theme, TracePayload, full_path, is_slide_stem, is_svg,
+    MarkupContext, Presentation, Revisions, Temporary, Theme, TracePayload, full_path, is_slide_stem, is_svg,
     json, svg_paint, within,
 };
 use pintura_scene::inspect;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use tokio::net::TcpListener;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
@@ -1634,11 +1636,24 @@ async fn post_export(
         };
     }
 
-    if format != "pdf" {
-        return refused(
-            StatusCode::NOT_IMPLEMENTED,
-            &format!("{format} export is not implemented yet"),
-        );
+    if format == "pptx" {
+        // The deck would leave a slide that doesn't load out, with nothing in it to say so.
+        let broken: Vec<&str> =
+            presentation.slides.iter().filter(|slide| slide.error.is_some()).map(|slide| slide.id.as_str()).collect();
+        if !broken.is_empty() {
+            return refused(StatusCode::CONFLICT, &format!("{} doesn't load; fix it first", broken.join(", ")));
+        }
+        let _gate = state.progress.gate.lock().await;
+        let _clear = StageClearGuard(&state.progress);
+        let (progress, headless) = (Arc::clone(&state.progress), Arc::clone(&state.headless));
+        let name = file_name.clone();
+        let built = tokio::task::spawn_blocking(move || pptx(&presentation, &name, &headless, &progress))
+            .await
+            .unwrap_or_else(|err| Err(err.to_string()));
+        return match built {
+            Ok((bytes, findings)) => download(bytes, PPTX_TYPE, &file_name, &findings),
+            Err(err) => refused(StatusCode::INTERNAL_SERVER_ERROR, &err),
+        };
     }
 
     let warnings = PickEditor::warnings(&presentation);
@@ -1653,6 +1668,31 @@ async fn post_export(
             &format!("headless Chromium failed: {err}"),
         ),
     }
+}
+
+/// Exports over the presentation's last export, kept in the temporary folder, so pressing Export again rewrites only the
+/// slides that changed. Answers the deck and what the page lists beside it.
+fn pptx(
+    presentation: &Presentation,
+    name: &str,
+    headless: &HeadlessBrowser,
+    progress: &ExportProgress,
+) -> Result<(Vec<u8>, Vec<String>), String> {
+    let root = full_path(Path::new(&presentation.root));
+    let key = hex(&Sha256::digest(root.to_string_lossy().as_bytes()));
+    let deck = Temporary::folder(&["exports", &key[..12]]).join(name);
+    progress.set_fraction(Some(0.0));
+    let heard = |fraction: f64| progress.set_fraction(Some(fraction));
+    let runtime = tokio::runtime::Handle::current();
+    let rasterize = |pictures: &[SvgRequest]| {
+        runtime.block_on(headless.rasterize_async(pictures)).map_err(|error| format!("headless Chromium failed: {error}"))
+    };
+    let options = ExportOptions { progress: Some(&heard), fresh: false, only: None, rasterize: &rasterize };
+    let report = Exporter::write(presentation, &deck, ToolHosts::default_host()?.as_ref(), &options)?;
+    let bytes = std::fs::read(&report.file).map_err(|error| format!("{}: {error}", report.file.display()))?;
+    let mut findings = PickEditor::warnings(presentation);
+    findings.extend(report.gaps);
+    Ok((bytes, findings))
 }
 
 /// A file to save under `file_name`, with what the export couldn't carry over for the page to list beside it.
@@ -1671,6 +1711,8 @@ fn download(bytes: Vec<u8>, content_type: &str, file_name: &str, findings: &[Str
         .body(Body::from(bytes))
         .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
+
+const PPTX_TYPE: &str = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 
 struct StageClearGuard<'a>(&'a ExportProgress);
 
@@ -2088,7 +2130,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn server_serves_static_api_and_405_501() {
+    async fn server_serves_static_api_and_405() {
         let ws = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .parent()
             .unwrap()
@@ -2120,13 +2162,6 @@ mod tests {
         // GET /api/export/html -> 405
         let (status, _, _) = send_http(port, Method::GET, "/api/export/html", &host).await;
         assert_eq!(status, 405);
-
-        // POST /api/export/pptx -> 501
-        let (status, _, body) = send_http(port, Method::POST, "/api/export/pptx", &host).await;
-        assert_eq!(status, 501);
-        assert!(std::str::from_utf8(&body)
-            .unwrap()
-            .contains("export is not implemented yet"));
 
         // Path traversal -> 404
         let (status, _, _) = send_http(port, Method::GET, "/../Cargo.toml", &host).await;

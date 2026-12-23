@@ -8,7 +8,7 @@ The existing C# binary (`/home/daniel/.local/bin/pintura`) and C# test suite (`s
 - **Cargo binary**: `/home/daniel/.cargo/bin/cargo` (use `--offline --manifest-path rust/Cargo.toml` in sandboxed shells).
 - **C# oracle**: `/home/daniel/.local/bin/pintura`, Libreta at `/home/daniel/.local/bin/libreta`, .NET SDK at `/home/daniel/.dotnet/dotnet`.
 - **Real decks for oracle testing**: `~/projects/decks/{anthropic-s-1,core-weave,gta}/presentation` (ignore `man-city`).
-- **Offline cargo cache**: has `saphyr-parser 0.0.6`, `serde`, `serde_json`, `indexmap`, `regex`, `quick-xml`, `sha2`, `chrono` (`default-features = false, features = ["std", "clock"]`), `thiserror`, `axum`, `tokio`, `notify`, `image`, `webp`, `zip`, `rand`. Does **not** have `sha1` or `tempfile` (inline RFC 3174 SHA-1 is in `pintura-edit/src/edits.rs`; tests use `std::env::temp_dir()`). It has no TLS crate, which 5d needs.
+- **Offline cargo cache**: has `saphyr-parser 0.0.6`, `serde`, `serde_json`, `indexmap`, `regex`, `quick-xml`, `sha2`, `chrono` (`default-features = false, features = ["std", "clock"]`), `thiserror`, `axum`, `tokio`, `notify`, `image`, `webp`, `zip`, `rand`. Does **not** have `sha1` or `tempfile` (inline RFC 3174 SHA-1 is in `pintura-edit/src/edits.rs`; tests use `std::env::temp_dir()`).
 - **Crate layout**:
   - `rust/crates/pintura-model` — span-preserving YAML (`saphyr-parser`), `YamlWriter`, domain model, markup, colors, axis scale, pictures, SVG paint, `GitTree` & `Revisions`, `SlideSelection`.
   - `rust/crates/pintura-loader` — presentation/theme/layout/slide/chart/table loader, Libreta book bridge (`~/.cache/pintura/answers/`), `CommentFile` & `PickFile` readers, `load_at_revision`.
@@ -16,7 +16,7 @@ The existing C# binary (`/home/daniel/.local/bin/pintura`) and C# test suite (`s
   - `rust/crates/pintura-edit` — `FileTransaction`, `Patcher`, `EntryList`, `CommentEditor`/`CommentList`, `PickEditor`/`PickList`, `PageEdits`, `Saves`, `Differ`/`DiffCommand`.
   - `rust/crates/pintura-server` — preview server, file watching, comparison, instance registry, headless server.
   - `rust/crates/pintura-browser` — Chromium discovery, DevTools Protocol client, measurement, screenshots, PDF.
-  - `rust/crates/pintura-export` — HTML export, picture encoding, the export model, and the PowerPoint exporter.
+  - `rust/crates/pintura-export` — HTML export, picture encoding, the export model, the PowerPoint exporter, and the editide client and account.
   - `rust/crates/pintura-import` — PowerPoint and JSON import, and the diff against a deck.
   - `rust/crates/pintura-cli` — CLI parser, `--docs`, `--list`, `--outline`, `--slide`, `--element`, static `--check`, `--comments`, `--resolve`, `--picks`, `--diff`.
 
@@ -60,21 +60,21 @@ The existing C# binary (`/home/daniel/.local/bin/pintura`) and C# test suite (`s
 - Known harmless differences from C#: .NET escapes some characters, such as a no-break space, as `\u00A0` where Rust writes them as they are, and writes small numbers as `1E-06` where Rust writes `1e-6`.
 
 #### 5c — PowerPoint Exporter against a Fake Tool Host (Done)
-- `Exporter` in `pintura-export/src/exporter/`, `ExportManifest`, the package edits in `package.rs`, and `ExportCommand::pptx`, which reports "not supported" until 5d gives `ToolHosts` a host.
+- `Exporter` in `pintura-export/src/exporter/`, `ExportManifest`, the package edits in `package.rs`, and `ExportCommand::pptx`.
 - `dotnet_json` spells the model as .NET does, so slide and design hashes match and a deck the C# build exported isn't billed again.
 - **Verified**: `ExporterTests`, `IncrementalExportTests`, and the exporter cases of `PictureTests` ported, and an oracle of every tool call on the repo's decks, the `charts` and `faults` fixtures, and the three real decks: a first export, an export over the other build's deck, and an incremental update.
 - Known harmless difference from C#: a recolored SVG is equivalent XML spelled differently, so its cached PNG has another name.
 - Deliberate difference from C#: resuming a partial export deletes only layouts the design doesn't name, where C# compares names with ids and so could delete Pintura's own.
-- **Not verified**: the exported deck through editide's real tools, which waits on 5d.
 
-#### 5d — editide Client and Accounts
-- HTTPS client, `--login`, `--logout`, `--whoami` (Windows DPAPI behind `#[cfg(windows)]`), `--export`, and `POST /api/export/pptx`.
-- **Blocked on**: the offline cargo cache has no TLS crate. Fetch one, such as `ureq` with `rustls`, with network access.
-- **Verification**: port `AccountTests` and `EditideTests`.
+#### 5d — editide Client and Accounts (Done)
+- `EditideTools` (`pintura-export/src/editide.rs`) on `ureq` with `rustls`, `aws-lc-rs`, and the operating system's certificates; `Account` and `AccountCommands` (`account.rs`) for `--login`, `--logout`, and `--whoami`; `--export`; and `POST /api/export/pptx`.
+- **Verified**: `EditideTests` and `AccountTests` ported against a fake editide on a local socket (`fake_editide.rs`), and every request of an export compared with C#'s on the repo's decks, the fixtures, and the three real decks.
+- **Verified on staging**: the four repo decks and the `charts` fixture exported, then diffed and imported back by both builds with the same results, and re-exported by C# with nothing billed.
+- Deliberate difference from C#: a redirect is refused rather than followed, since the key would go along.
+- **Not verified**: the key's encryption on Windows, which type-checks but hasn't run there.
 
 #### 5e — PowerPoint Import (Done)
 - New crate `pintura-import`: `Importer` in `src/importer/`, `PowerPointMapping` in `src/power_point/`, `ImportCommand`, and `DeckDiffCommand` for `--diff <file.pptx>`.
 - **Verified**: `ImportTests`, `PowerPointImportTests`, and `PowerPointImportChartTableTests` ported, and an oracle diff of `--import` from JSON, with and without `--theme`, on the repo's decks, the `charts` and `faults` fixtures, and the three real decks, byte for byte.
 - Known harmless differences from C#: invalid JSON is reported in different words, and `border_bottom` lines within one table can come in another order in a deck's diff.
 - Known difference on malformed reads: a fractional number where an integer belongs, or a cell outside its table's grid, throws in C# where Rust carries on.
-- **Not verified**: importing and diffing a live `.pptx`, which waits on 5d.

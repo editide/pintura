@@ -6,6 +6,7 @@ use pintura_model::Temporary;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
+use crate::editide::EditideTools;
 use crate::node::{Object, items};
 
 /// editide's tools on one deck, as the exporter and the import call them.
@@ -37,9 +38,15 @@ pub trait ToolHost {
 pub struct ToolHosts;
 
 impl ToolHosts {
-    /// editide's API, which this build can't reach yet.
+    pub const PRODUCTION: &str = "https://cloud.editide.com";
+
+    /// editide's API at `EDITIDE_URL`, or at editide's own when unset.
     pub fn default_host() -> Result<Box<dyn ToolHost>, String> {
-        Err("exporting, importing, and diffing a deck run on editide, which is not supported yet.".to_string())
+        Ok(Box::new(EditideTools::connect(&Self::url())?))
+    }
+
+    pub fn url() -> String {
+        std::env::var("EDITIDE_URL").ok().filter(|url| !url.is_empty()).unwrap_or_else(|| Self::PRODUCTION.to_string())
     }
 }
 

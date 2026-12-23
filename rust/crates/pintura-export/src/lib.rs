@@ -1,3 +1,5 @@
+pub mod account;
+pub mod editide;
 pub mod exporter;
 pub mod html;
 pub mod manifest;
@@ -9,6 +11,8 @@ pub mod tools;
 pub mod vocabulary;
 pub mod webp;
 
+pub use account::{Account, AccountCommands, AccountPlan};
+pub use editide::EditideTools;
 pub use exporter::{ExportBilling, ExportOptions, ExportReport, Exporter, SvgRequest};
 pub use html::{HtmlExport, HtmlOptions, Progress};
 pub use manifest::{ExportManifest, ExportedSlide};

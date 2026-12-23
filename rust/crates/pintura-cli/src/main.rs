@@ -8,10 +8,11 @@ use std::time::Duration;
 use chrono::Local;
 use pintura_browser::{BrowserDiscovery, HeadlessBrowser};
 use pintura_cli::{
-    BrowserCommands, CommandLineOptions, Documentation, ExportCommand, HeadlessCommand,
+    AccountCommand,    BrowserCommands, CommandLineOptions, Documentation, ExportCommand, HeadlessCommand,
     HeadlessRunner, PresentationDiscovery, Starter,
 };
 use pintura_edit::{CommentChange, CommentEditor, CommentList, DiffCommand, PickList, Saves};
+use pintura_export::{Account, AccountCommands};
 use pintura_import::{DeckDiffCommand, ImportCommand};
 use pintura_loader::{CommentFile, load_presentation};
 use pintura_model::{full_path, relative_path};
@@ -96,9 +97,18 @@ fn run(args: &[String]) -> i32 {
         };
     }
 
-    if options.account.is_some() {
-        eprintln!("account commands (--login, --logout, --whoami) are not supported yet.");
-        return 1;
+    if let Some(command) = &options.account {
+        let account = Account::default_account();
+        let result = match command {
+            AccountCommand::Login => AccountCommands::login(&account, &mut out),
+            AccountCommand::Logout => AccountCommands::logout(&account, &mut out),
+            AccountCommand::WhoAmI => AccountCommands::show(&account, &mut out),
+        };
+        let _ = out.flush();
+        return result.unwrap_or_else(|err| {
+            eprintln!("{err}");
+            1
+        });
     }
 
     if let Some(import) = &options.import {
