@@ -43,14 +43,44 @@ fn export_json_prints_the_model_and_exits_one_when_a_slide_is_broken() {
 }
 
 #[test]
+fn import_writes_a_models_json_as_a_presentation_or_its_theme_alone() {
+    let deck = DeckFixture::new();
+    let json = deck.folder.path_to("model.json");
+    let model = Command::new(pintura_bin()).arg(deck.folder.path_to("deck")).arg("--export-json").output().unwrap();
+    std::fs::write(&json, model.stdout).unwrap();
+    let import = |deck: &std::path::Path, folder: &std::path::Path, options: &[&str]| {
+        Command::new(pintura_bin()).arg("--import").arg(deck).arg(folder).args(options).output().unwrap()
+    };
+    let (whole, theme) = (deck.folder.path_to("whole"), deck.folder.path_to("alone"));
+
+    let imported = import(&json, &whole, &[]);
+    let themed = import(&json, &theme, &["--theme"]);
+    let refused = import(&json, &whole, &[]);
+    let missing = import(&deck.folder.path_to("missing.json"), &deck.folder.path_to("out"), &[]);
+
+    assert_eq!(imported.status.code(), Some(0));
+    let report = String::from_utf8(imported.stdout).unwrap();
+    assert!(report.starts_with(&format!("{}: 2 slides, 2 layouts\n", whole.display())), "{report}");
+    assert!(whole.join("slides/two.yaml").is_file());
+    assert_eq!(themed.status.code(), Some(0));
+    assert!(theme.join("theme.yaml").is_file() && !theme.join("slides").exists());
+    for (failed, message) in [(refused, "pick an empty folder"), (missing, "no file at ")] {
+        assert_eq!(failed.status.code(), Some(1));
+        assert!(String::from_utf8_lossy(&failed.stderr).contains(message), "{message}");
+    }
+}
+
+#[test]
 fn binary_unported_commands_print_clear_message_and_exit_one() {
     let deck = DeckFixture::new();
     let root = deck.folder.path_to("deck");
+    let pptx = repo_root().join("src/Pintura.Tests/fixtures/pptx/example.pptx").to_string_lossy().into_owned();
     let cases: Vec<Vec<String>> = vec![
         vec!["--login".into()],
         vec!["--logout".into()],
         vec!["--whoami".into()],
-        vec!["--import".into(), "in.pptx".into(), "out".into()],
+        vec!["--import".into(), pptx.clone(), deck.folder.path_to("out").to_string_lossy().into()],
+        vec![root.to_string_lossy().into(), "--diff".into(), pptx],
         vec![root.to_string_lossy().into(), "--export".into(), "out.pptx".into()],
     ];
     for args in cases {

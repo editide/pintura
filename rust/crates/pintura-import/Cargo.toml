@@ -1,0 +1,21 @@
+[package]
+name = "pintura-import"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+pintura-model = { path = "../pintura-model" }
+pintura-loader = { path = "../pintura-loader" }
+pintura-edit = { path = "../pintura-edit" }
+pintura-export = { path = "../pintura-export" }
+icu_normalizer = { workspace = true }
+indexmap = { workspace = true }
+quick-xml = { workspace = true }
+regex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+zip = { workspace = true }
+
+[dev-dependencies]
+pintura-scene = { path = "../pintura-scene" }
