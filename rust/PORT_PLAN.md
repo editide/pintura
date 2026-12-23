@@ -77,4 +77,5 @@ The existing C# binary (`/home/daniel/.local/bin/pintura`) and C# test suite (`s
 - New crate `pintura-import`: `Importer` in `src/importer/`, `PowerPointMapping` in `src/power_point/`, `ImportCommand`, and `DeckDiffCommand` for `--diff <file.pptx>`.
 - **Verified**: `ImportTests`, `PowerPointImportTests`, and `PowerPointImportChartTableTests` ported, and an oracle diff of `--import` from JSON, with and without `--theme`, on the repo's decks, the `charts` and `faults` fixtures, and the three real decks, byte for byte.
 - Known harmless differences from C#: invalid JSON is reported in different words, and `border_bottom` lines within one table can come in another order in a deck's diff.
+- Deliberate difference from C#: an element that doesn't load is found by the id in its error, where C# searches by reloading the deck without each element in turn and can report one element under another's error.
 - Known difference on malformed reads: a fractional number where an integer belongs, or a cell outside its table's grid, throws in C# where Rust carries on.

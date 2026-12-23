@@ -179,6 +179,34 @@ fn a_table_cells_empty_paragraph_with_formatting_of_its_own_imports() {
 }
 
 #[test]
+fn each_missing_picture_is_left_out_under_its_own_name() {
+    let folder = TempFolder::new();
+    let mut deck = snapshot(&example());
+    let slide = &mut array_mut(&mut deck["slides"])[1];
+    let id = slide["id"].as_str().expect("an id").to_string();
+    let picture = |name: &str| {
+        json!({ "id": name, "kind": "picture", "paragraphs": [],
+            "properties": { "frame": [10, 10, 40, 40], "picture": format!("{name}.png") } })
+    };
+    let items = array_mut(&mut slide["items"]);
+    let kept = items.len();
+    items.insert(0, picture("lost_first"));
+    items.push(picture("lost_last"));
+
+    let result = Importer::import(deck, &example(), &folder.path_to("deck")).expect("an import");
+
+    let left: Vec<&String> = result.findings.iter().filter(|finding| finding.contains("left out")).collect();
+    assert_eq!(left.len(), 2, "{left:?}");
+    for name in ["lost_first", "lost_last"] {
+        let own = |finding: &&String| finding.starts_with(&format!("slide:{id}/element/{name}:"));
+        let finding = left.iter().copied().find(|finding| own(finding)).expect("a finding");
+        assert!(finding.contains(&format!("/{name}.png")), "{finding}");
+    }
+    let imported = snapshot(&folder.path_to("deck"));
+    assert_eq!(array(&array(&imported["slides"])[1]["items"]).len(), kept);
+}
+
+#[test]
 fn an_element_the_format_cant_hold_is_left_out_with_a_finding_and_the_rest_imports() {
     let mut before = snapshot(&default_theme());
     let chart = slide_items_mut(&mut before).find(|item| item["kind"] == "chart").expect("a chart");

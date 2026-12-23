@@ -41,8 +41,8 @@ impl Key {
 /// How a load of the drafts went.
 enum Attempt {
     Loaded(Box<Presentation>),
-    /// What failed, and the scope it is in: `slide:id/` or `layout:id/`.
-    Broken(LoadError, String),
+    /// What failed, each with the scope it is in: `slide:id/` or `layout:id/`.
+    Broken(Vec<(LoadError, String)>),
 }
 
 impl Importer {
@@ -50,17 +50,30 @@ impl Importer {
     pub(super) fn write_and_load(&mut self) -> Result<Value, String> {
         // One element the format can't hold costs that element, not the whole import.
         loop {
-            let (error, scope) = match self.attempt()? {
+            let failures = match self.attempt()? {
                 Attempt::Loaded(presentation) => return Self::snapshot(&presentation),
-                Attempt::Broken(error, scope) => (error, scope),
+                Attempt::Broken(failures) => failures,
             };
-            let Some(culprit) = self.culprit(&scope)? else {
-                let kind = scope.split(':').next().unwrap_or_default();
-                return Err(format!("the import wrote a {kind} that doesn't load: {error}"));
-            };
-            let left = self.items.remove(culprit);
-            self.findings.push(format!("{}: left out, since it doesn't load as written: {}", left.key, error.problem));
+            for (error, scope) in failures {
+                let (culprit, error) = match self.named(&error, &scope) {
+                    Some(named) => (named, error),
+                    None => self.culprit(error, &scope)?,
+                };
+                let left = self.items.remove(culprit);
+                let problem = error.problem;
+                self.findings.push(format!("{}: left out, since it doesn't load as written: {problem}", left.key));
+            }
         }
+    }
+
+    /// The element of `scope` the error's key path names, as `elements.id` or a key under it.
+    fn named(&self, error: &LoadError, scope: &str) -> Option<usize> {
+        let path = error.origin.path.strip_prefix("elements.")?;
+        let element = format!("{scope}element/");
+        self.items.iter().position(|item| {
+            let rest = item.key.strip_prefix(&element).and_then(|id| path.strip_prefix(id));
+            rest.is_some_and(|rest| rest.is_empty() || rest.starts_with(['.', '[']))
+        })
     }
 
     fn attempt(&self) -> Result<Attempt, String> {
@@ -69,44 +82,53 @@ impl Importer {
         self.write()?;
         match load(&self.folder) {
             Ok(presentation) => {
-                let broken = presentation.slides.iter().find_map(|slide| {
-                    slide.error.clone().map(|error| Attempt::Broken(error, format!("slide:{}/", slide.id)))
-                });
-                Ok(broken.unwrap_or_else(|| Attempt::Loaded(Box::new(presentation))))
+                let failures: Vec<_> = presentation
+                    .slides
+                    .iter()
+                    .filter_map(|slide| Some((slide.error.clone()?, format!("slide:{}/", slide.id))))
+                    .collect();
+                Ok(if failures.is_empty() {
+                    Attempt::Loaded(Box::new(presentation))
+                } else {
+                    Attempt::Broken(failures)
+                })
             }
             Err(error) => {
                 let scope = LAYOUT_FILE.captures(&error.origin.file).map(|found| format!("layout:{}/", &found[1]));
                 match scope {
-                    Some(scope) => Ok(Attempt::Broken(error, scope)),
+                    Some(scope) => Ok(Attempt::Broken(vec![(error, scope)])),
                     None => Err(error.to_string()),
                 }
             }
         }
     }
 
-    /// An item of `scope` it can't load with, or none when none is: taking its items away in turn until it loads, the
-    /// last taken, since several may each fail alone and `write_and_load` asks again.
-    fn culprit(&mut self, scope: &str) -> Result<Option<usize>, String> {
+    /// An item of `scope` it can't load with, and that item's error, for an error that names no element: takes the scope's
+    /// items away in turn until it loads, and answers the last, since several may each fail alone and `write_and_load`
+    /// asks again.
+    fn culprit(&mut self, mut error: LoadError, scope: &str) -> Result<(usize, LoadError), String> {
         let mut taken: Vec<(usize, ItemDraft)> = Vec::new();
-        let mut found = Ok(None);
-        while let Some(index) = self.items.iter().position(|item| item.key.starts_with(scope)) {
+        let mut found = None;
+        while found.is_none() {
+            let Some(index) = self.items.iter().position(|item| item.key.starts_with(scope)) else {
+                let kind = scope.split(':').next().unwrap_or_default();
+                found = Some(Err(format!("the import wrote a {kind} that doesn't load: {error}")));
+                break;
+            };
             taken.push((index, self.items.remove(index)));
             match self.attempt() {
-                Ok(Attempt::Broken(_, broken)) if broken == scope => {}
-                Ok(_) => {
-                    found = Ok(Some(index + taken.len() - 1));
-                    break;
-                }
-                Err(error) => {
-                    found = Err(error);
-                    break;
-                }
+                Ok(Attempt::Broken(failures)) => match failures.into_iter().find(|(_, broken)| broken == scope) {
+                    Some((still, _)) => error = still,
+                    None => found = Some(Ok(index + taken.len() - 1)),
+                },
+                Ok(Attempt::Loaded(_)) => found = Some(Ok(index + taken.len() - 1)),
+                Err(failure) => found = Some(Err(failure)),
             }
         }
         for (index, item) in taken.into_iter().rev() {
             self.items.insert(index, item);
         }
-        found
+        found.expect("the search ends with an answer").map(|index| (index, error))
     }
 
     /// States a key where the item's level can: on the item, its chart, or its table.
