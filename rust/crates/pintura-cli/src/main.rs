@@ -179,9 +179,7 @@ fn run(args: &[String]) -> i32 {
         Some(HeadlessCommand::ExportHtml) => {
             ExportCommand::html(&root, options.output.as_deref().unwrap_or_default(), &mut out)
         }
-        Some(HeadlessCommand::ExportJson) => {
-            Err("--export-json is not supported yet.".to_string())
-        }
+        Some(HeadlessCommand::ExportJson) => ExportCommand::json(&root, &mut out),
         Some(HeadlessCommand::Comments) => {
             if options.resolved {
                 CommentList::write_resolved(

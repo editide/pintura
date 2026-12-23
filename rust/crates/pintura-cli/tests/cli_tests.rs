@@ -23,6 +23,26 @@ fn binary_version_and_help_exit_zero() {
 }
 
 #[test]
+fn export_json_prints_the_model_and_exits_one_when_a_slide_is_broken() {
+    let deck = DeckFixture::new();
+    let root = deck.folder.path_to("deck");
+    let export = || Command::new(pintura_bin()).arg(&root).arg("--export-json").output().unwrap();
+
+    let clean = export();
+    deck.folder.write("deck/slides/two.yaml", "layout: missing\n");
+    let broken = export();
+
+    assert_eq!(clean.status.code(), Some(0));
+    let model: serde_json::Value = serde_json::from_slice(&clean.stdout).unwrap();
+    assert_eq!(model["name"], "Test deck");
+    assert_eq!(broken.status.code(), Some(1));
+    let model: serde_json::Value = serde_json::from_slice(&broken.stdout).unwrap();
+    let slide = model["slides"].as_array().unwrap().iter().find(|slide| slide["id"] == "two").unwrap();
+    assert!(slide["error"].as_str().unwrap().contains("unknown layout missing"));
+    assert!(slide.get("items").is_none());
+}
+
+#[test]
 fn binary_unported_commands_print_clear_message_and_exit_one() {
     let deck = DeckFixture::new();
     let root = deck.folder.path_to("deck");
@@ -32,7 +52,6 @@ fn binary_unported_commands_print_clear_message_and_exit_one() {
         vec!["--whoami".into()],
         vec!["--import".into(), "in.pptx".into(), "out".into()],
         vec![root.to_string_lossy().into(), "--export".into(), "out.pptx".into()],
-        vec![root.to_string_lossy().into(), "--export-json".into()],
     ];
     for args in cases {
         let out = Command::new(pintura_bin()).args(&args).output().unwrap();

@@ -16,7 +16,7 @@ The existing C# binary (`/home/daniel/.local/bin/pintura`) and C# test suite (`s
   - `rust/crates/pintura-edit` — `FileTransaction`, `Patcher`, `EntryList`, `CommentEditor`/`CommentList`, `PickEditor`/`PickList`, `PageEdits`, `Saves`, `Differ`/`DiffCommand`.
   - `rust/crates/pintura-server` — preview server, file watching, comparison, instance registry, headless server.
   - `rust/crates/pintura-browser` — Chromium discovery, DevTools Protocol client, measurement, screenshots, PDF.
-  - `rust/crates/pintura-export` — HTML export and picture encoding.
+  - `rust/crates/pintura-export` — HTML export, picture encoding, and the export model.
   - `rust/crates/pintura-cli` — CLI parser, `--docs`, `--list`, `--outline`, `--slide`, `--element`, static `--check`, `--comments`, `--resolve`, `--picks`, `--diff`.
 
 ## Milestones
@@ -53,11 +53,12 @@ The existing C# binary (`/home/daniel/.local/bin/pintura`) and C# test suite (`s
 - **Verified**: `html_export_tests.rs`, `picture_cache_tests.rs`, `starter_tests.rs`, and an oracle diff of `--export-html` on the repo's decks, the `charts` and `faults` fixtures, and the three real decks.
 - Known harmless differences from C#: WebP bytes come from a different libwebp build, and a recolored SVG closes empty elements with `/>` rather than ` />`.
 
-#### 5b — Export Model and `--export-json` (Next)
-- `ExportBuilder` and the `ExportDeck` records in `pintura-export` (`ExportGaps` is already in `pintura-edit`).
-- **Verification**: port `ExportTests`, and oracle-diff `--export-json` on every deck.
+#### 5b — Export Model and `--export-json` (Done)
+- `ExportBuilder` and the `ExportDeck` types in `pintura-export/src/model.rs` (`ExportGaps` is already in `pintura-edit`), with properties as the typed `ExportValue`.
+- **Verified**: `export_model_tests.rs`, and an oracle diff of `--export-json` on the repo's decks, the `charts` and `faults` fixtures, and the three real decks.
+- Known harmless differences from C#: .NET escapes some characters, such as a no-break space, as `\u00A0` where Rust writes them as they are, and writes small numbers as `1E-06` where Rust writes `1e-6`.
 
-#### 5c — PowerPoint Exporter against a Fake Tool Host
+#### 5c — PowerPoint Exporter against a Fake Tool Host (Next)
 - `IToolHost`, `Exporter`, and `ExportManifest` for incremental exports.
 - **Verification**: port `ExporterTests` and `IncrementalExportTests`, and compare tool-call transcripts with C#, which needs no network and bills no slides.
 
