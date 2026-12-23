@@ -242,3 +242,47 @@ async fn measure_and_findings_endpoints_return_expected_json() {
 
     broken_served.stop().await;
 }
+
+#[tokio::test]
+async fn exporting_to_html_downloads_the_presentation_as_one_page_named_for_its_title() {
+    let deck = DeckFixture::new();
+    let wwwroot = PreviewServer::interface_folder();
+    let mut served = Served::start_with(&deck, Some(&wwwroot), false).await;
+
+    let response = served.request("POST", "/api/export/html", &[], None).await;
+
+    assert_eq!(response.status, 200);
+    assert_eq!(response.header("content-type"), Some("text/html; charset=utf-8"));
+    assert_eq!(
+        response.header("content-disposition"),
+        Some("attachment; filename=\"Test-deck.html\"")
+    );
+    let html = response.text();
+    assert!(html.contains("<title>Test deck</title>"));
+    assert!(!html.contains("<script src="));
+    assert!(response.header("pintura-findings").is_none());
+    let progress = served.get_json("/api/export/progress").await;
+    assert_eq!(progress["stage"], Value::Null);
+
+    served.stop().await;
+}
+
+#[tokio::test]
+async fn exporting_to_html_lists_the_fonts_the_theme_doesnt_ship() {
+    let deck = DeckFixture::new();
+    let theme = deck.read("theme/theme.yaml").replace("heading: Georgia", "heading: DM Sans");
+    deck.write("theme/theme.yaml", &theme);
+    let wwwroot = PreviewServer::interface_folder();
+    let mut served = Served::start_with(&deck, Some(&wwwroot), false).await;
+
+    let response = served.request("POST", "/api/export/html", &[], None).await;
+
+    assert_eq!(response.status, 200);
+    let listed = response.header("pintura-findings").expect("Pintura-Findings header");
+    let listed = percent_decode_str(listed).decode_utf8().unwrap();
+    let findings: Vec<String> = serde_json::from_str(&listed).unwrap();
+    assert_eq!(findings.len(), 1);
+    assert!(findings[0].starts_with("DM Sans isn't in the theme's fonts/"));
+
+    served.stop().await;
+}

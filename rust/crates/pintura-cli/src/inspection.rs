@@ -270,7 +270,7 @@ impl HeadlessRunner {
                 json_out,
                 output,
             ),
-            _ => Err("not supported in Milestone 1".to_string()),
+            _ => Err("this command reads no slides".to_string()),
         }
     }
 

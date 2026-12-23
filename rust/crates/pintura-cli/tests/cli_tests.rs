@@ -23,17 +23,15 @@ fn binary_version_and_help_exit_zero() {
 }
 
 #[test]
-fn binary_milestone_2_commands_print_clear_message_and_exit_one() {
+fn binary_unported_commands_print_clear_message_and_exit_one() {
     let deck = DeckFixture::new();
     let root = deck.folder.path_to("deck");
     let cases: Vec<Vec<String>> = vec![
         vec!["--login".into()],
         vec!["--logout".into()],
         vec!["--whoami".into()],
-        vec!["--new".into(), "out".into()],
         vec!["--import".into(), "in.pptx".into(), "out".into()],
         vec![root.to_string_lossy().into(), "--export".into(), "out.pptx".into()],
-        vec![root.to_string_lossy().into(), "--export-html".into(), "out.html".into()],
         vec![root.to_string_lossy().into(), "--export-json".into()],
     ];
     for args in cases {

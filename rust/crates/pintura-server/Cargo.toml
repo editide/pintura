@@ -9,6 +9,7 @@ pintura-loader = { path = "../pintura-loader" }
 pintura-scene = { path = "../pintura-scene" }
 pintura-edit = { path = "../pintura-edit" }
 pintura-browser = { path = "../pintura-browser" }
+pintura-export = { path = "../pintura-export" }
 axum = { workspace = true }
 tokio = { workspace = true }
 tokio-stream = { workspace = true }

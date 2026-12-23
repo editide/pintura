@@ -26,6 +26,7 @@ use pintura_edit::{
     PatchError, Patcher, PickChange, PickEditor, SaveBox, SaveRequest, Saves, SlideMove, ValueEdit,
     files_gate,
 };
+use pintura_export::{HtmlExport, HtmlOptions};
 use pintura_loader::{LibretaPage, LibretaReader};
 use pintura_model::files::lexical_normalize;
 use pintura_model::{
@@ -1609,6 +1610,30 @@ async fn post_export(
     let stem = PreviewServer::download_stem(&presentation.name, folder_name);
     let file_name = format!("{stem}.{format}");
 
+    if format == "html" {
+        let progress = Arc::clone(&state.progress);
+        let assets = state.store.assets().to_path_buf();
+        let _gate = state.progress.gate.lock().await;
+        let _clear = StageClearGuard(&state.progress);
+        let built = tokio::task::spawn_blocking(move || {
+            let report = |stage: &str, fraction: Option<f64>| {
+                progress.set_stage(Some(stage.to_string()));
+                progress.set_fraction(fraction);
+            };
+            let options = HtmlOptions { progress: Some(&report), ..Default::default() };
+            let html = HtmlExport::build(&presentation, &assets, &options)?;
+            Ok::<_, String>((html, HtmlExport::warnings(&presentation)))
+        })
+        .await
+        .unwrap_or_else(|err| Err(err.to_string()));
+        return match built {
+            Ok((html, warnings)) => {
+                download(html.into_bytes(), "text/html; charset=utf-8", &file_name, &warnings)
+            }
+            Err(err) => refused(StatusCode::INTERNAL_SERVER_ERROR, &err),
+        };
+    }
+
     if format != "pdf" {
         return refused(
             StatusCode::NOT_IMPLEMENTED,
@@ -1622,29 +1647,29 @@ async fn post_export(
     let _clear = StageClearGuard(&state.progress);
 
     match state.headless.print(&deck.size).await {
-        Ok(pdf_bytes) => {
-            let mut builder = Response::builder()
-                .status(StatusCode::OK)
-                .header(header::CONTENT_TYPE, "application/pdf")
-                .header(
-                    header::CONTENT_DISPOSITION,
-                    content_disposition(&file_name),
-                );
-            if !warnings.is_empty() {
-                if let Ok(json_warnings) = json::to_string(&warnings) {
-                    let encoded = utf8_percent_encode(&json_warnings, UNRESERVED).to_string();
-                    builder = builder.header("Pintura-Findings", encoded);
-                }
-            }
-            builder
-                .body(Body::from(Bytes::from(pdf_bytes)))
-                .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
-        }
+        Ok(pdf_bytes) => download(pdf_bytes, "application/pdf", &file_name, &warnings),
         Err(err) => refused(
             StatusCode::SERVICE_UNAVAILABLE,
             &format!("headless Chromium failed: {err}"),
         ),
     }
+}
+
+/// A file to save under `file_name`, with what the export couldn't carry over for the page to list beside it.
+fn download(bytes: Vec<u8>, content_type: &str, file_name: &str, findings: &[String]) -> Response {
+    let mut builder = Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, content_type)
+        .header(header::CONTENT_DISPOSITION, content_disposition(file_name));
+    if !findings.is_empty() {
+        if let Ok(listed) = json::to_string(findings) {
+            let encoded = utf8_percent_encode(&listed, UNRESERVED).to_string();
+            builder = builder.header("Pintura-Findings", encoded);
+        }
+    }
+    builder
+        .body(Body::from(bytes))
+        .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
 
 struct StageClearGuard<'a>(&'a ExportProgress);
@@ -2096,8 +2121,8 @@ mod tests {
         let (status, _, _) = send_http(port, Method::GET, "/api/export/html", &host).await;
         assert_eq!(status, 405);
 
-        // POST /api/export/html -> 501
-        let (status, _, body) = send_http(port, Method::POST, "/api/export/html", &host).await;
+        // POST /api/export/pptx -> 501
+        let (status, _, body) = send_http(port, Method::POST, "/api/export/pptx", &host).await;
         assert_eq!(status, 501);
         assert!(std::str::from_utf8(&body)
             .unwrap()

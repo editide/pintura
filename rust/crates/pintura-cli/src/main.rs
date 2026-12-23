@@ -8,8 +8,8 @@ use std::time::Duration;
 use chrono::Local;
 use pintura_browser::{BrowserDiscovery, HeadlessBrowser};
 use pintura_cli::{
-    BrowserCommands, CommandLineOptions, Documentation, HeadlessCommand, HeadlessRunner,
-    PresentationDiscovery,
+    BrowserCommands, CommandLineOptions, Documentation, ExportCommand, HeadlessCommand,
+    HeadlessRunner, PresentationDiscovery, Starter,
 };
 use pintura_edit::{CommentChange, CommentEditor, CommentList, DiffCommand, PickList, Saves};
 use pintura_loader::{CommentFile, load_presentation};
@@ -74,9 +74,13 @@ fn run(args: &[String]) -> i32 {
         return 0;
     }
 
-    if options.new_folder.is_some() {
-        eprintln!("--new is not supported in Milestone 1.");
-        return 1;
+    if let Some(created) = &options.new_folder {
+        if let Err(err) = Starter::create(Path::new(created)) {
+            eprintln!("{err}");
+            return 1;
+        }
+        println!("created {created}; preview it with: pintura {created}");
+        return 0;
     }
 
     if let Some(doc) = &options.documentation {
@@ -92,12 +96,12 @@ fn run(args: &[String]) -> i32 {
     }
 
     if options.account.is_some() {
-        eprintln!("account commands (--login, --logout, --whoami) are not supported in Milestone 1.");
+        eprintln!("account commands (--login, --logout, --whoami) are not supported yet.");
         return 1;
     }
 
     if options.import.is_some() {
-        eprintln!("--import is not supported in Milestone 1.");
+        eprintln!("--import is not supported yet.");
         return 1;
     }
 
@@ -173,7 +177,7 @@ fn run(args: &[String]) -> i32 {
             Err("--export <file> is not supported yet.".to_string())
         }
         Some(HeadlessCommand::ExportHtml) => {
-            Err("--export-html is not supported yet.".to_string())
+            ExportCommand::html(&root, options.output.as_deref().unwrap_or_default(), &mut out)
         }
         Some(HeadlessCommand::ExportJson) => {
             Err("--export-json is not supported yet.".to_string())
