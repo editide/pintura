@@ -25,4 +25,5 @@ thiserror = { workspace = true }
 tokio = { workspace = true }
 
 [dev-dependencies]
+zip = { workspace = true }
 axum = { workspace = true }

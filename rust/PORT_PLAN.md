@@ -16,7 +16,7 @@ The existing C# binary (`/home/daniel/.local/bin/pintura`) and C# test suite (`s
   - `rust/crates/pintura-edit` — `FileTransaction`, `Patcher`, `EntryList`, `CommentEditor`/`CommentList`, `PickEditor`/`PickList`, `PageEdits`, `Saves`, `Differ`/`DiffCommand`.
   - `rust/crates/pintura-server` — preview server, file watching, comparison, instance registry, headless server.
   - `rust/crates/pintura-browser` — Chromium discovery, DevTools Protocol client, measurement, screenshots, PDF.
-  - `rust/crates/pintura-export` — HTML export, picture encoding, and the export model.
+  - `rust/crates/pintura-export` — HTML export, picture encoding, the export model, and the PowerPoint exporter.
   - `rust/crates/pintura-cli` — CLI parser, `--docs`, `--list`, `--outline`, `--slide`, `--element`, static `--check`, `--comments`, `--resolve`, `--picks`, `--diff`.
 
 ## Milestones
@@ -58,9 +58,13 @@ The existing C# binary (`/home/daniel/.local/bin/pintura`) and C# test suite (`s
 - **Verified**: `export_model_tests.rs`, and an oracle diff of `--export-json` on the repo's decks, the `charts` and `faults` fixtures, and the three real decks.
 - Known harmless differences from C#: .NET escapes some characters, such as a no-break space, as `\u00A0` where Rust writes them as they are, and writes small numbers as `1E-06` where Rust writes `1e-6`.
 
-#### 5c — PowerPoint Exporter against a Fake Tool Host (Next)
-- `IToolHost`, `Exporter`, and `ExportManifest` for incremental exports.
-- **Verification**: port `ExporterTests` and `IncrementalExportTests`, and compare tool-call transcripts with C#, which needs no network and bills no slides.
+#### 5c — PowerPoint Exporter against a Fake Tool Host (Done)
+- `Exporter` in `pintura-export/src/exporter/`, `ExportManifest`, the package edits in `package.rs`, and `ExportCommand::pptx`, which reports "not supported" until 5d gives `ToolHosts` a host.
+- `dotnet_json` spells the model as .NET does, so slide and design hashes match and a deck the C# build exported isn't billed again.
+- **Verified**: `ExporterTests`, `IncrementalExportTests`, and the exporter cases of `PictureTests` ported, and an oracle of every tool call on the repo's decks, the `charts` and `faults` fixtures, and the three real decks: a first export, an export over the other build's deck, and an incremental update.
+- Known harmless difference from C#: a recolored SVG is equivalent XML spelled differently, so its cached PNG has another name.
+- Deliberate difference from C#: resuming a partial export deletes only layouts the design doesn't name, where C# compares names with ids and so could delete Pintura's own.
+- **Not verified**: the exported deck through editide's real tools, which waits on 5d.
 
 #### 5d — editide Client and Accounts
 - HTTPS client, `--login`, `--logout`, `--whoami` (Windows DPAPI behind `#[cfg(windows)]`), `--export`, and `POST /api/export/pptx`.

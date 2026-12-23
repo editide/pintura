@@ -1,12 +1,17 @@
+pub mod exporter;
 pub mod html;
+pub mod manifest;
 pub mod model;
 pub mod node;
+pub mod package;
 pub mod picture_cache;
 pub mod tools;
 pub mod vocabulary;
 pub mod webp;
 
+pub use exporter::{ExportBilling, ExportOptions, ExportReport, Exporter, SvgRequest};
 pub use html::{HtmlExport, HtmlOptions, Progress};
+pub use manifest::{ExportManifest, ExportedSlide};
 pub use model::{
     ExportBuilder, ExportCell, ExportColor, ExportDeck, ExportFont, ExportFormat, ExportItem, ExportLayout,
     ExportLevel, ExportParagraph, ExportProperties, ExportRect, ExportRun, ExportSeries, ExportSlide, ExportTheme,

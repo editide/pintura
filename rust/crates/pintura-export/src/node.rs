@@ -52,8 +52,8 @@ fn write_dotnet(node: &Value, out: &mut String) {
         Value::Null => out.push_str("null"),
         Value::Bool(flag) => out.push_str(if *flag { "true" } else { "false" }),
         Value::Number(number) => match number.as_f64() {
-            Some(value) if number.is_f64() => out.push_str(&dotnet_number(value)),
-            _ => out.push_str(&number.to_string()),
+            Some(value) => out.push_str(&dotnet_number(value)),
+            None => out.push_str(&number.to_string()),
         },
         Value::String(text) => write_dotnet_string(text, out),
         Value::Array(entries) => {
@@ -81,12 +81,12 @@ fn write_dotnet(node: &Value, out: &mut String) {
     }
 }
 
-/// The shortest digits that read back the same, with an exponent below 1E-05 and from 1E+15.
+/// The shortest digits that read back the same, with an exponent below 1E-04 and from 1E+17.
 fn dotnet_number(value: f64) -> String {
     let scientific = format!("{value:e}");
     let (digits, exponent) = scientific.split_once('e').expect("scientific notation has an exponent");
     let exponent: i32 = exponent.parse().expect("an exponent is a whole number");
-    if (-5..15).contains(&exponent) {
+    if (-4..17).contains(&exponent) {
         return value.to_string();
     }
     let sign = if exponent < 0 { '-' } else { '+' };

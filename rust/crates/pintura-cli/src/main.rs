@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::env;
-use std::io::{self, BufWriter, Write};
+use std::io::{self, BufWriter, IsTerminal, Write};
 use std::path::Path;
 use std::process::ExitCode;
 use std::time::Duration;
@@ -173,9 +173,14 @@ fn run(args: &[String]) -> i32 {
             &mut out,
             options.slides.as_ref(),
         ),
-        Some(HeadlessCommand::ExportPptx) => {
-            Err("--export <file> is not supported yet.".to_string())
-        }
+        Some(HeadlessCommand::ExportPptx) => ExportCommand::pptx(
+            &root,
+            options.output.as_deref().unwrap_or_default(),
+            options.slides.as_ref(),
+            &mut out,
+            &mut io::stderr(),
+            io::stderr().is_terminal(),
+        ),
         Some(HeadlessCommand::ExportHtml) => {
             ExportCommand::html(&root, options.output.as_deref().unwrap_or_default(), &mut out)
         }
