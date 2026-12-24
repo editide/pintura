@@ -37,6 +37,7 @@ impl StartInfo {
             const CREATE_NO_WINDOW: u32 = 0x0800_0000;
             const DETACHED_PROCESS: u32 = 0x0000_0008;
             if self.use_shell_execute {
+                keep_standard_handles();
                 cmd.creation_flags(CREATE_NO_WINDOW | DETACHED_PROCESS);
             }
             cmd.stdin(if self.redirect_stdin {
@@ -420,6 +421,20 @@ impl HeadlessServer {
         }
         kill_process(instance.process_id);
         registry.unregister(instance);
+    }
+}
+
+/// Keeps a child from inheriting this command's output, which it would hold open for as long as it runs.
+#[cfg(windows)]
+fn keep_standard_handles() {
+    use std::os::windows::io::AsRawHandle;
+    const HANDLE_FLAG_INHERIT: u32 = 1;
+    unsafe extern "system" {
+        fn SetHandleInformation(handle: *mut std::ffi::c_void, mask: u32, flags: u32) -> i32;
+    }
+    let handles = [io::stdin().as_raw_handle(), io::stdout().as_raw_handle(), io::stderr().as_raw_handle()];
+    for handle in handles.into_iter().filter(|handle| !handle.is_null()) {
+        unsafe { SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0) };
     }
 }
 

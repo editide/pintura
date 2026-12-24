@@ -156,7 +156,7 @@ impl DeckFixture {
         if relative.is_empty() {
             self.root.clone()
         } else {
-            self.root.join(relative)
+            pintura_model::full_path(&self.root.join(relative))
         }
     }
 

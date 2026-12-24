@@ -40,7 +40,7 @@ impl TempFolder {
     }
 
     pub fn path_to(&self, relative: &str) -> PathBuf {
-        self.root.join(relative)
+        pintura_model::full_path(&self.root.join(relative))
     }
 
     pub fn write(&self, relative: &str, content: &str) {
