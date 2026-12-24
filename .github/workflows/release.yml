@@ -11,17 +11,29 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request replaces its older run; runs on main and tags all finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     strategy:
       matrix:
-        include:
-          # The oldest supported Ubuntu, since a binary needs at least the glibc it was built against.
-          - { runtime: linux-x64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
-          - { runtime: linux-arm64, os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
-          - { runtime: osx-arm64, os: macos-latest, target: aarch64-apple-darwin }
-          - { runtime: osx-x64, os: macos-latest, target: x86_64-apple-darwin }
-          - { runtime: win-x64, os: windows-latest, target: x86_64-pc-windows-msvc }
+        # GitHub is short of Macs, so pull requests go without them; run it by hand to include them.
+        # The oldest supported Ubuntu, since a binary needs at least the glibc it was built against.
+        include: >-
+          ${{ fromJSON(github.event_name == 'pull_request' && '[
+            { "runtime": "linux-x64", "os": "ubuntu-22.04", "target": "x86_64-unknown-linux-gnu" },
+            { "runtime": "linux-arm64", "os": "ubuntu-22.04-arm", "target": "aarch64-unknown-linux-gnu" },
+            { "runtime": "win-x64", "os": "windows-latest", "target": "x86_64-pc-windows-msvc" }
+          ]' || '[
+            { "runtime": "linux-x64", "os": "ubuntu-22.04", "target": "x86_64-unknown-linux-gnu" },
+            { "runtime": "linux-arm64", "os": "ubuntu-22.04-arm", "target": "aarch64-unknown-linux-gnu" },
+            { "runtime": "win-x64", "os": "windows-latest", "target": "x86_64-pc-windows-msvc" },
+            { "runtime": "osx-arm64", "os": "macos-latest", "target": "aarch64-apple-darwin" },
+            { "runtime": "osx-x64", "os": "macos-latest", "target": "x86_64-apple-darwin" }
+          ]') }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -79,6 +91,8 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        exclude:
+          - os: ${{ github.event_name == 'pull_request' && 'macos-latest' || 'none' }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
