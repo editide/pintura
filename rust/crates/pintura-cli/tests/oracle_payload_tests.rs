@@ -1,14 +1,11 @@
 mod common;
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 
 use common::repo_root;
 use pintura_loader::load_presentation;
 use pintura_scene::PayloadBuilder;
-
-const DEFAULT_ORACLE_PATH: &str =
-    "/home/daniel/.gemini/antigravity-cli/scratch/teamwork_tmp/51094886-39d5-4b69-b741-4b9bcf4cff4c/oracle/bin/Oracle";
 
 const DECKS: &[&str] = &[
     "presentations/example",
@@ -20,18 +17,7 @@ const DECKS: &[&str] = &[
 ];
 
 fn oracle_path() -> Option<PathBuf> {
-    if let Ok(path) = std::env::var("PINTURA_ORACLE") {
-        let pb = PathBuf::from(path);
-        if pb.exists() {
-            return Some(pb);
-        }
-    }
-    let default = Path::new(DEFAULT_ORACLE_PATH);
-    if default.exists() {
-        Some(default.to_path_buf())
-    } else {
-        None
-    }
+    std::env::var_os("PINTURA_ORACLE").map(PathBuf::from).filter(|p| p.is_file())
 }
 
 fn first_diff(expected: &str, actual: &str) -> String {

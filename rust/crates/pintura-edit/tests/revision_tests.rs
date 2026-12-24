@@ -2,6 +2,7 @@ mod common;
 
 use std::collections::HashMap;
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::fs::symlink;
 
 use common::{DeckFixture, STYLES, git, git_commit, git_rename, slide_body};
@@ -72,6 +73,7 @@ fn a_revision_reads_a_picture_whose_folder_the_working_tree_has_since_removed() 
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn a_repository_reached_through_a_symlink_loads_its_revision() {
     let deck = DeckFixture::new();

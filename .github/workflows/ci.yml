@@ -53,3 +53,31 @@ jobs:
           for presentation in presentations/*/; do
             dotnet run --project src/Pintura -- "$presentation" --check
           done
+
+  rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      # Linux runners lack Arial, which the Meridian and Default fixture themes use.
+      - if: runner.os == 'Linux'
+        run: |
+          echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | sudo debconf-set-selections
+          sudo apt-get update -q && sudo apt-get install -y -q ttf-mscorefonts-installer
+      - run: cargo test --workspace --no-fail-fast
+      - name: Check every presentation
+        run: |
+          for presentation in ../presentations/*/; do
+            cargo run --package pintura-cli -- "$presentation" --check
+          done

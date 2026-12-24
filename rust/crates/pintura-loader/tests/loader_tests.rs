@@ -3,6 +3,7 @@ mod common;
 use common::{DeckFixture, Images, STYLES, THEME, TempFolder};
 use pintura_model::model::{NumberFormat, repository};
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::fs::symlink;
 
 #[test]
@@ -528,6 +529,7 @@ fn malformed_inputs_produce_expected_load_errors_without_panicking() {
         },
         Some("outside the presentation"),
     );
+    #[cfg(unix)]
     check(
         &|d, e| {
             e.write("private.png", "secret");

@@ -1,13 +1,11 @@
 # Pintura Rust Port Plan
 
 Side-by-side Rust port of Pintura in `rust/`, keeping `src/Pintura/` and `src/Pintura/wwwroot/` untouched.
-The existing C# binary (`/home/daniel/.local/bin/pintura`) and C# test suite (`src/Pintura.Tests/`) serve as the live oracle for exact JSON, CLI, YAML patch, and export/import parity.
+The existing C# binary and C# test suite (`src/Pintura.Tests/`) serve as the live oracle for exact JSON, CLI, YAML patch, and export/import parity.
 
 ## Workspace & Environment Notes
 
-- **Cargo binary**: `/home/daniel/.cargo/bin/cargo` (use `--offline --manifest-path rust/Cargo.toml` in sandboxed shells).
-- **C# oracle**: `/home/daniel/.local/bin/pintura`, Libreta at `/home/daniel/.local/bin/libreta`, .NET SDK at `/home/daniel/.dotnet/dotnet`.
-- **Real decks for oracle testing**: `~/projects/decks/{anthropic-s-1,core-weave,gta}/presentation` (ignore `man-city`).
+- **C# oracle**: set `PINTURA_ORACLE` to its binary; the oracle tests skip their comparison without it.
 - **Offline cargo cache**: has `saphyr-parser 0.0.6`, `serde`, `serde_json`, `indexmap`, `regex`, `quick-xml`, `sha2`, `chrono` (`default-features = false, features = ["std", "clock"]`), `thiserror`, `axum`, `tokio`, `notify`, `image`, `webp`, `zip`, `rand`. Does **not** have `sha1` or `tempfile` (inline RFC 3174 SHA-1 is in `pintura-edit/src/edits.rs`; tests use `std::env::temp_dir()`).
 - **Crate layout**:
   - `rust/crates/pintura-model` — span-preserving YAML (`saphyr-parser`), `YamlWriter`, domain model, markup, colors, axis scale, pictures, SVG paint, `GitTree` & `Revisions`, `SlideSelection`.

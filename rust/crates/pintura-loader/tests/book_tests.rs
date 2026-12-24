@@ -9,6 +9,7 @@ use pintura_loader::{
 use pintura_model::files::{GitTree, Revisions};
 use pintura_model::model::NumberFormat;
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -213,6 +214,7 @@ fn deck(slide: &str) -> DeckFixture {
     d
 }
 
+#[cfg(unix)]
 fn fake_libreta(folder: &TempFolder, script: &str) -> String {
     folder.write("libreta.sh", script);
     let path = folder.path_to("libreta.sh");
@@ -778,6 +780,7 @@ fn a_revision_quoting_a_book_outside_the_repository_cant_be_compared() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn libreta_is_asked_once_until_a_file_in_the_book_changes() {
     let folder = TempFolder::new();
@@ -803,6 +806,7 @@ fn libreta_is_asked_once_until_a_file_in_the_book_changes() {
     assert_eq!(calls.lines().count(), 2);
 }
 
+#[cfg(unix)]
 #[test]
 fn a_books_answers_are_kept_across_readers_until_a_file_in_the_book_changes() {
     let folder = TempFolder::new();
@@ -835,6 +839,7 @@ fn a_books_answers_are_kept_across_readers_until_a_file_in_the_book_changes() {
     assert_eq!(fs::read_dir(folder.path_to("kept")).unwrap().count(), 1);
 }
 
+#[cfg(unix)]
 #[test]
 fn a_revisions_answers_are_asked_of_libreta_at_its_commit_once_and_kept_across_readers() {
     let folder = TempFolder::new();
@@ -871,6 +876,7 @@ fn a_revisions_answers_are_asked_of_libreta_at_its_commit_once_and_kept_across_r
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn a_session_reads_each_book_as_it_first_found_it_and_the_next_session_sees_a_change() {
     let folder = TempFolder::new();
@@ -894,6 +900,7 @@ fn a_session_reads_each_book_as_it_first_found_it_and_the_next_session_sees_a_ch
     assert_eq!(calls(), 2);
 }
 
+#[cfg(unix)]
 #[test]
 fn a_books_page_is_exported_again_only_once_the_book_changes() {
     let folder = TempFolder::new();
@@ -920,6 +927,7 @@ fn a_books_page_is_exported_again_only_once_the_book_changes() {
     assert_eq!(calls(), 2);
 }
 
+#[cfg(unix)]
 #[test]
 fn a_presentation_inside_the_book_changes_nothing_libreta_reads_but_formats_above_it_do() {
     let folder = TempFolder::new();
@@ -946,6 +954,7 @@ fn a_presentation_inside_the_book_changes_nothing_libreta_reads_but_formats_abov
     assert_eq!(calls(), 2);
 }
 
+#[cfg(unix)]
 #[test]
 fn a_libreta_that_answers_garbage_or_hangs_is_a_book_error() {
     let folder = TempFolder::new();
@@ -970,6 +979,7 @@ fn a_libreta_that_answers_garbage_or_hangs_is_a_book_error() {
     assert_eq!(late.to_string(), "Libreta didn't answer within 1 s");
 }
 
+#[cfg(unix)]
 #[test]
 fn a_view_row_shown_negated_reads_its_exact_values_negated() {
     let folder = TempFolder::new();
@@ -990,6 +1000,7 @@ fn a_view_row_shown_negated_reads_its_exact_values_negated() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn a_view_row_keeps_the_cells_libreta_names_for_it() {
     let folder = TempFolder::new();
@@ -1010,6 +1021,7 @@ fn a_view_row_keeps_the_cells_libreta_names_for_it() {
     assert!(view.rows[1].cells.is_none());
 }
 
+#[cfg(unix)]
 #[test]
 fn open_cell_errors_success_and_guards() {
     let folder = TempFolder::new();

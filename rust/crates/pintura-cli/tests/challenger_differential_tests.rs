@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 mod common;
 
 use std::fs;
@@ -15,12 +17,7 @@ fn pintura_bin() -> &'static str {
 }
 
 fn oracle_bin() -> Option<PathBuf> {
-    let p = std::env::var_os("PINTURA_ORACLE")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from("/home/daniel/.gemini/antigravity-cli/scratch/teamwork_tmp/51094886-39d5-4b69-b741-4b9bcf4cff4c/oracle/bin/Oracle")
-        });
-    if p.is_file() { Some(p) } else { None }
+    std::env::var_os("PINTURA_ORACLE").map(PathBuf::from).filter(|p| p.is_file())
 }
 
 const THEME_YAML: &str = r##"name: Test
