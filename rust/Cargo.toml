@@ -16,7 +16,7 @@ axum = "0.8.9"
 tokio = { version = "1.54.2", features = ["full"] }
 tokio-stream = { version = "0.1.19", features = ["sync", "time"] }
 futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
-notify = { version = "8.2.2", default-features = false }
+notify = { version = "8.2.2", default-features = false, features = ["macos_fsevent"] }
 http = "1.6.0"
 bytes = "1.12.2"
 percent-encoding = "2.3.2"

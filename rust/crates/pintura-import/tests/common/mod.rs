@@ -13,7 +13,7 @@ use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
 
 pub fn repository(relative: &str) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").canonicalize().expect("the repository").join(relative)
+    pintura_model::full_path(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").join(relative))
 }
 
 pub struct TempFolder {

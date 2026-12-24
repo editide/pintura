@@ -75,7 +75,9 @@ jobs:
         run: |
           echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | sudo debconf-set-selections
           sudo apt-get update -q && sudo apt-get install -y -q ttf-mscorefonts-installer
+      # A hung test holds the step, so its limit is well short of the job's.
       - run: cargo test --workspace --no-fail-fast
+        timeout-minutes: 15
       - name: Check every presentation
         run: |
           for presentation in ../presentations/*/; do

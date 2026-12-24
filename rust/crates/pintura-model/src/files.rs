@@ -40,8 +40,15 @@ pub fn lexical_normalize(path: &Path) -> PathBuf {
                 Some(Component::RootDir) | Some(Component::Prefix(_)) => {}
                 _ => stack.push(Component::ParentDir),
             },
-            Component::RootDir | Component::Prefix(_) => {
+            Component::Prefix(_) => {
                 stack.clear();
+                stack.push(comp);
+            }
+            Component::RootDir => {
+                // A Windows drive comes before its root, as in `C:\`.
+                if !matches!(stack[..], [Component::Prefix(_)]) {
+                    stack.clear();
+                }
                 stack.push(comp);
             }
             Component::Normal(_) => stack.push(comp),
@@ -144,10 +151,7 @@ fn real_path_depth(path: &Path, depth: usize) -> PathBuf {
 pub fn within(path: &Path, folder: &Path) -> bool {
     let real = real_path(path);
     let inside = real_path(folder);
-    let real_str = real.to_string_lossy();
-    let mut inside_str = inside.to_string_lossy().trim_end_matches('/').to_string();
-    inside_str.push('/');
-    real_str.starts_with(&inside_str)
+    real != inside && real.starts_with(&inside)
 }
 
 pub fn glob_match(pattern: &str, name: &str) -> bool {
@@ -593,7 +597,7 @@ impl GitObjects {
             .keys()
             .filter(|k| {
                 let full = trim_end_sep(&full_path(Path::new(k)));
-                full == norm || full.starts_with(&format!("{norm}/"))
+                Path::new(&full).starts_with(&norm)
             })
             .cloned()
             .collect();
@@ -795,7 +799,8 @@ impl Revisions {
     pub fn try_locate(root: &Path) -> Option<RepoInfo> {
         let root_str = full_path(root).to_string_lossy().into_owned();
         let cache = REPO_CACHE.get_or_init(|| Mutex::new(HashMap::new()));
-        if let Some(cached) = cache.lock().unwrap().get(&root_str).cloned() {
+        let cached = cache.lock().unwrap().get(&root_str).cloned();
+        if let Some(cached) = cached {
             if Path::new(&cached.git_dir).is_dir() {
                 return Some(cached);
             }
@@ -885,13 +890,13 @@ impl Revisions {
         let mut guard = cache.lock().unwrap();
         guard.retain(|k, _| {
             let full = trim_end_sep(&full_path(Path::new(k)));
-            full != norm && !full.starts_with(&format!("{norm}/"))
+            !Path::new(&full).starts_with(&norm)
         });
         let scache = SCOPE_CACHE.get_or_init(|| Mutex::new(HashMap::new()));
         let mut sguard = scache.lock().unwrap();
         sguard.retain(|k, _| {
             let full = trim_end_sep(&full_path(Path::new(k)));
-            full != norm && !full.starts_with(&format!("{norm}/"))
+            !Path::new(&full).starts_with(&norm)
         });
     }
 

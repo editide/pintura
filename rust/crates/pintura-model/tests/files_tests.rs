@@ -205,3 +205,43 @@ fn git_tree_reads_committed_files_and_book_keys() {
     pintura_model::GitObjects::close(&dir);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[cfg(windows)]
+#[test]
+fn a_windows_path_keeps_its_drive() {
+    use pintura_model::files::{full_path, relative_path};
+
+    assert_eq!(full_path(Path::new(r"C:\decks\.\acme\..\gta")), Path::new(r"C:\decks\gta"));
+    assert_eq!(full_path(Path::new("C:/decks/gta")).to_string_lossy(), r"C:\decks\gta");
+    assert_eq!(relative_path(Path::new(r"C:\decks\gta"), Path::new(r"C:\decks\theme\a.yaml")), "../theme/a.yaml");
+    assert_eq!(relative_path(Path::new(r"C:\decks"), Path::new(r"D:\books")), "D:/books");
+}
+
+#[test]
+fn a_folder_holds_what_is_under_it_but_not_itself_or_a_longer_name() {
+    use pintura_model::files::within;
+
+    let folder = std::env::temp_dir().join("pintura-within");
+    assert!(within(&folder.join("a").join("b.yaml"), &folder));
+    assert!(!within(&folder, &folder));
+    assert!(!within(&std::env::temp_dir().join("pintura-within-more"), &folder));
+}
+
+#[test]
+fn a_repository_removed_after_it_was_found_is_no_longer_found() {
+    use pintura_model::Revisions;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    let dir = temp_dir();
+    assert!(Command::new("git").args(["init", "-q"]).current_dir(&dir).status().unwrap().success());
+    assert!(Revisions::inside(&dir));
+    std::fs::remove_dir_all(dir.join(".git")).unwrap();
+
+    let (sender, receiver) = mpsc::channel();
+    let root = dir.clone();
+    std::thread::spawn(move || sender.send(Revisions::inside(&root)));
+
+    assert_eq!(receiver.recv_timeout(Duration::from_secs(20)), Ok(false));
+    let _ = std::fs::remove_dir_all(&dir);
+}

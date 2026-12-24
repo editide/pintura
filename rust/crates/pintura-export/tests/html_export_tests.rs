@@ -48,7 +48,7 @@ impl BookReader for PagedBooks {
 }
 
 fn repository() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").canonicalize().unwrap()
+    pintura_model::full_path(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.."))
 }
 
 fn assets() -> PathBuf {

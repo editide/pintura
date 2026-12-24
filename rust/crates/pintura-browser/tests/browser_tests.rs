@@ -49,10 +49,7 @@ impl Drop for TempDir {
 }
 
 fn repo_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../..")
-        .canonicalize()
-        .unwrap()
+    pintura_model::full_path(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.."))
 }
 
 fn wwwroot_dir() -> PathBuf {

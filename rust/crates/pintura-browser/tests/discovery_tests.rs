@@ -69,15 +69,19 @@ fn pintura_browser_override_must_be_executable_file() {
     ctx.pintura_browser = Some(exe.display().to_string());
     assert_eq!(BrowserDiscovery::find_in(&ctx).unwrap(), exe);
 
-    let non_exec = dir.0.join("plain-file");
-    fs::write(&non_exec, b"not executable").unwrap();
+    ctx.pintura_browser = Some(dir.0.join("missing").display().to_string());
+    assert!(BrowserDiscovery::find_in(&ctx).is_err());
+
+    // Windows has no permission that marks a file as a program.
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
+        let non_exec = dir.0.join("plain-file");
+        fs::write(&non_exec, b"not executable").unwrap();
         fs::set_permissions(&non_exec, fs::Permissions::from_mode(0o644)).unwrap();
+        ctx.pintura_browser = Some(non_exec.display().to_string());
+        assert!(BrowserDiscovery::find_in(&ctx).is_err());
     }
-    ctx.pintura_browser = Some(non_exec.display().to_string());
-    assert!(BrowserDiscovery::find_in(&ctx).is_err());
 }
 
 #[cfg(unix)]
