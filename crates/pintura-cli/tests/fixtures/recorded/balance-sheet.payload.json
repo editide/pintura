@@ -1,0 +1,680 @@
+{"name":"Acme Balance Sheet and Cash Flow","size":[960,540],"version":0,"sections":[
+{"slides":["cover"]},
+{"name":"Balance sheet","slides":["balance-sheet-divider","balance-sheet"]},
+{"name":"Cash flow","slides":["cash-flow-divider","cash-flow","funding-2025"]}],"slides":[
+{"id":"cover","number":1,"title":"Acme balance sheet and cash flow","layout":"title","background":"#FFFFFF","items":[
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[60,180,840,90],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":40,"color":"#000000"},"runs":[
+{"text":"Acme balance sheet and cash flow","font":"Arial","size":40,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Acme balance sheet and cash flow"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"subtitle","owner":"slide","kind":"text","role":"placeholder","frame":[60,280,840,40],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":18,"color":"#808080"},"runs":[
+{"text":"Board update, ","font":"Arial","size":18,"color":"#808080"},
+{"text":"September 28, 2026","font":"Arial","size":18,"color":"#808080","field":"date","fieldEdit":
+{"file":"presentations/balance-sheet/presentation.yaml","path":"fields.date","source":"September 28, 2026"}}]}]},"edit":
+{"frame":
+{"path":"placeholders.subtitle.frame"},"text":
+{"path":"placeholders.subtitle","source":"Board update, ${date}"},"align":
+{"path":"placeholders.subtitle.align"},"valign":
+{"path":"placeholders.subtitle.valign"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"layout","rect":[60,180,840,90],"used":true},
+{"kind":"placeholder","name":"subtitle","owner":"layout","rect":[60,280,840,40],"used":true}]},
+{"id":"balance-sheet-divider","number":2,"title":"Balance sheet","layout":"section","section":"Balance sheet","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Acme board update. USD millions unless noted.","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"presentations/balance-sheet/presentation.yaml","path":"fields.footer","source":"Acme board update. USD millions unless noted."}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/section.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/section.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"2","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/section.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/section.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[60,200,840,70],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":40,"color":"#000000"},"runs":[
+{"text":"Balance sheet","font":"Arial","size":40,"color":"#000000","field":"section","fieldEdit":
+{"file":"presentations/balance-sheet/presentation.yaml","path":"slides[2].section","source":"Balance sheet"}}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"${section}"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"summary","owner":"slide","kind":"text","role":"placeholder","frame":[60,280,840,60],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":18,"color":"#808080"},"runs":[
+{"text":"December 2024 to June 2026, before and after the IPO","font":"Arial","size":18,"color":"#808080"}]}]},"edit":
+{"frame":
+{"path":"placeholders.summary.frame"},"text":
+{"path":"placeholders.summary","source":"December 2024 to June 2026, before and after the IPO"},"align":
+{"path":"placeholders.summary.align"},"valign":
+{"path":"placeholders.summary.valign"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"layout","rect":[60,200,840,70],"used":true},
+{"kind":"placeholder","name":"summary","owner":"layout","rect":[60,280,840,60],"used":true}]},
+{"id":"balance-sheet","number":3,"title":"The June 2026 IPO lifted cash to $93.5B","layout":"content","section":"Balance sheet","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Acme board update. USD millions unless noted.","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"presentations/balance-sheet/presentation.yaml","path":"fields.footer","source":"Acme board update. USD millions unless noted."}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"3","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"The June 2026 IPO lifted cash to $93.5B","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"The June 2026 IPO lifted cash to $93.5B"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"balance-sheet","owner":"slide","kind":"table","frame":[40,100,880,380],"table":
+{"widths":[400,160,160,160],"heights":[null,null,null,null,null,null,null,null,null,null],"cells":[
+{"row":1,"column":1,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[]}]}},
+{"row":1,"column":2,"rows":1,"columns":2,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"December 31","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":1,"column":4,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"June 30","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":2,"column":1,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#808080"},"runs":[
+{"text":"USD millions","font":"Arial","size":16,"color":"#808080"}]}]}},
+{"row":2,"column":2,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"2024","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":2,"column":3,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"2025","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":2,"column":4,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"2026","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":3,"column":1,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Cash and cash equivalents","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":2,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"11,385","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":3,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"24,747","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":4,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"93,522","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":4,"column":1,"rows":1,"columns":1,"borderTop":
+{"color":"#808080","width":0.75,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"Total current assets","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":4,"column":2,"rows":1,"columns":1,"borderTop":
+{"color":"#808080","width":0.75,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"16,108","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":4,"column":3,"rows":1,"columns":1,"borderTop":
+{"color":"#808080","width":0.75,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"30,952","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":4,"column":4,"rows":1,"columns":1,"borderTop":
+{"color":"#808080","width":0.75,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"108,047","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":5,"column":1,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Property, plant and equipment, net","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":5,"column":2,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"21,147","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":5,"column":3,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"42,602","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":5,"column":4,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"65,736","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":6,"column":1,"rows":1,"columns":1,"borderTop":
+{"color":"#000000","width":1,"dash":"solid"},"borderBottom":
+{"color":"#000000","width":2,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"Total assets","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":6,"column":2,"rows":1,"columns":1,"borderTop":
+{"color":"#000000","width":1,"dash":"solid"},"borderBottom":
+{"color":"#000000","width":2,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"57,062","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":6,"column":3,"rows":1,"columns":1,"borderTop":
+{"color":"#000000","width":1,"dash":"solid"},"borderBottom":
+{"color":"#000000","width":2,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"92,079","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":6,"column":4,"rows":1,"columns":1,"borderTop":
+{"color":"#000000","width":1,"dash":"solid"},"borderBottom":
+{"color":"#000000","width":2,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"192,770","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":7,"column":1,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Total liabilities","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":7,"column":2,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"31,258","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":7,"column":3,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"50,754","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":7,"column":4,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"65,546","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":8,"column":1,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Redeemable convertible preferred stock","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":8,"column":2,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"20,941","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":8,"column":3,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"38,752","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":8,"column":4,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"—","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":9,"column":1,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Total shareholders' equity","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":9,"column":2,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"4,863","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":9,"column":3,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"2,573","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":9,"column":4,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"127,224","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":10,"column":1,"rows":1,"columns":1,"borderTop":
+{"color":"#000000","width":1,"dash":"solid"},"borderBottom":
+{"color":"#000000","width":2,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"Total liabilities, preferred stock, and equity","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":10,"column":2,"rows":1,"columns":1,"borderTop":
+{"color":"#000000","width":1,"dash":"solid"},"borderBottom":
+{"color":"#000000","width":2,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"57,062","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":10,"column":3,"rows":1,"columns":1,"borderTop":
+{"color":"#000000","width":1,"dash":"solid"},"borderBottom":
+{"color":"#000000","width":2,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"92,079","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":10,"column":4,"rows":1,"columns":1,"borderTop":
+{"color":"#000000","width":1,"dash":"solid"},"borderBottom":
+{"color":"#000000","width":2,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"192,770","font":"Arial","size":16,"color":"#000000","bold":true}]}]}}]},"edit":
+{"frame":
+{"path":"elements.balance-sheet.frame","source":"content"},"delete":
+{"path":"elements.balance-sheet","source":"id: balance-sheet\n    table: balance-sheet\n    frame: content"}}},
+{"id":"source","owner":"slide","kind":"text","frame":[40,482,880,20],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":9,"color":"#808080","italic":true},"runs":[
+{"text":"Source: Acme S-1/A (December 2024 and 2025) and 10-Q (June 30, 2026, unaudited). The IPO converted all preferred stock into common stock.","font":"Arial","size":9,"color":"#808080","italic":true}]}]},"edit":
+{"frame":
+{"path":"elements.source.frame","source":"[40, 482, 880, 20]"},"text":
+{"path":"elements.source.text","source":"\"Source: Acme S-1/A (December 2024 and 2025) and 10-Q (June 30, 2026, unaudited). The IPO converted all preferred stock into common stock.\""},"delete":
+{"path":"elements.source","source":"id: source\n    text: \"Source: Acme S-1/A (December 2024 and 2025) and 10-Q (June 30, 2026, unaudited). The IPO converted all preferred stock into common stock.\"\n    style: source\n    frame: [40, 482, 880, 20]"},"fill":
+{"path":"elements.source.fill"},"stroke":
+{"path":"elements.source.stroke"},"strokeColor":
+{"path":"elements.source.stroke.color"},"strokeWidth":
+{"path":"elements.source.stroke.width"},"align":
+{"path":"elements.source.align"},"valign":
+{"path":"elements.source.valign"},"style":
+{"path":"elements.source.style","source":"source"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":true},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"cash-flow-divider","number":4,"title":"Cash flow","layout":"section","section":"Cash flow","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Acme board update. USD millions unless noted.","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"presentations/balance-sheet/presentation.yaml","path":"fields.footer","source":"Acme board update. USD millions unless noted."}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/section.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/section.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"4","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/section.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/section.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[60,200,840,70],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":40,"color":"#000000"},"runs":[
+{"text":"Cash flow","font":"Arial","size":40,"color":"#000000","field":"section","fieldEdit":
+{"file":"presentations/balance-sheet/presentation.yaml","path":"slides[5].section","source":"Cash flow"}}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"${section}"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"summary","owner":"slide","kind":"text","role":"placeholder","frame":[60,280,840,60],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":18,"color":"#808080"},"runs":[
+{"text":"Fiscal years 2023 to 2025","font":"Arial","size":18,"color":"#808080"}]}]},"edit":
+{"frame":
+{"path":"placeholders.summary.frame"},"text":
+{"path":"placeholders.summary","source":"Fiscal years 2023 to 2025"},"align":
+{"path":"placeholders.summary.align"},"valign":
+{"path":"placeholders.summary.valign"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"layout","rect":[60,200,840,70],"used":true},
+{"kind":"placeholder","name":"summary","owner":"layout","rect":[60,280,840,60],"used":true}]},
+{"id":"cash-flow","number":5,"title":"Capital raising, not operations, funded the capex ramp","layout":"content","section":"Cash flow","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Acme board update. USD millions unless noted.","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"presentations/balance-sheet/presentation.yaml","path":"fields.footer","source":"Acme board update. USD millions unless noted."}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"5","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Capital raising, not operations, funded the capex ramp","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Capital raising, not operations, funded the capex ramp"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"chart","owner":"slide","kind":"chart","frame":[40,100,430,380],"chart":
+{"type":"clustered_bar","family":"bar","grouping":"clustered","legend":"bottom","categories":["Operating","Investing","Financing"],"series":[
+{"name":"2023","values":[4520,-4867,422],"type":"bar","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$4.5B","($4.9B)","$0.4B"]},
+{"name":"2024","values":[5776,-10796,11830],"type":"bar","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$5.8B","($10.8B)","$11.8B"]},
+{"name":"2025","values":[6785,-19575,26350],"type":"bar","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$6.8B","($19.6B)","$26.4B"]}],"colors":["#B4C7E7","#7C9CD6","#4472C4"],"valueAxis":
+{"visible":true,"min":-30000,"max":40000,"step":10000,"format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"gridlines":true,"reverse":false,"tickLabels":["($30.0B)","($20.0B)","($10.0B)","$0.0B","$10.0B","$20.0B","$30.0B","$40.0B"]},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"overlap":0,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.chart.frame","source":"left"},"delete":
+{"path":"elements.chart","source":"id: chart\n    chart: cash-flow-by-activity\n    frame: left"}}},
+{"id":"takeaways","owner":"slide","kind":"text","frame":[490,100,430,380],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":6,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":18,"color":"#000000","bold":true},"runs":[
+{"text":"Net cash by activity, 2023 to 2025","font":"Arial","size":18,"color":"#000000","bold":true}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Operating cash flow grew from $4.5B to $6.8B","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Purchases of property, plant and equipment rose from $4.4B to ","font":"Arial","size":16,"color":"#000000"},
+{"text":"$20.7B","font":"Arial","size":16,"color":"#4472C4","bold":true}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"2025 financing brought in $26.4B","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":3,"spaceAfter":0,"indent":36,"hanging":18,"bullet":"–","mark":
+{"text":"","font":"Arial","size":14,"color":"#000000"},"runs":[
+{"text":"$18.8B from issuing capital stock","font":"Arial","size":14,"color":"#000000"}]},
+{"align":"left","spaceBefore":3,"spaceAfter":0,"indent":36,"hanging":18,"bullet":"–","mark":
+{"text":"","font":"Arial","size":14,"color":"#000000"},"runs":[
+{"text":"$16.1B of new debt, less $6.9B repaid","font":"Arial","size":14,"color":"#000000"}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Cash and restricted cash ended 2025 at $25.1B","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.takeaways.frame","source":"right"},"text":
+{"path":"elements.takeaways.text","source":"|\n      {.lead}\n      Net cash by activity, 2023 to 2025\n      - Operating cash flow grew from $4.5B to $6.8B\n      - Purchases of property, plant and equipment rose from $4.4B to [$20.7B]{.emphasis}\n      - 2025 financing brought in $26.4B\n        - $18.8B from issuing capital stock\n        - $16.1B of new debt, less $6.9B repaid\n      - Cash and restricted cash ended 2025 at $25.1B\n"},"delete":
+{"path":"elements.takeaways","source":"id: takeaways\n    frame: right\n    text: |\n      {.lead}\n      Net cash by activity, 2023 to 2025\n      - Operating cash flow grew from $4.5B to $6.8B\n      - Purchases of property, plant and equipment rose from $4.4B to [$20.7B]{.emphasis}\n      - 2025 financing brought in $26.4B\n        - $18.8B from issuing capital stock\n        - $16.1B of new debt, less $6.9B repaid\n      - Cash and restricted cash ended 2025 at $25.1B\n"},"fill":
+{"path":"elements.takeaways.fill"},"stroke":
+{"path":"elements.takeaways.stroke"},"strokeColor":
+{"path":"elements.takeaways.stroke.color"},"strokeWidth":
+{"path":"elements.takeaways.stroke.width"},"align":
+{"path":"elements.takeaways.align"},"valign":
+{"path":"elements.takeaways.valign"},"style":
+{"path":"elements.takeaways.style"}}},
+{"id":"source","owner":"slide","kind":"text","frame":[40,482,880,20],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":9,"color":"#808080","italic":true},"runs":[
+{"text":"Source: Acme S-1/A, consolidated statements of cash flows","font":"Arial","size":9,"color":"#808080","italic":true}]}]},"edit":
+{"frame":
+{"path":"elements.source.frame","source":"[40, 482, 880, 20]"},"text":
+{"path":"elements.source.text","source":"\"Source: Acme S-1/A, consolidated statements of cash flows\""},"delete":
+{"path":"elements.source","source":"id: source\n    text: \"Source: Acme S-1/A, consolidated statements of cash flows\"\n    style: source\n    frame: [40, 482, 880, 20]"},"fill":
+{"path":"elements.source.fill"},"stroke":
+{"path":"elements.source.stroke"},"strokeColor":
+{"path":"elements.source.stroke.color"},"strokeWidth":
+{"path":"elements.source.stroke.width"},"align":
+{"path":"elements.source.align"},"valign":
+{"path":"elements.source.valign"},"style":
+{"path":"elements.source.style","source":"source"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":true},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"funding-2025","number":6,"title":"Financing covered 2025 investing; cash more than doubled","layout":"content","section":"Cash flow","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Acme board update. USD millions unless noted.","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"presentations/balance-sheet/presentation.yaml","path":"fields.footer","source":"Acme board update. USD millions unless noted."}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"6","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Financing covered 2025 investing; cash more than doubled","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Financing covered 2025 investing; cash more than doubled"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"operating","owner":"slide","kind":"shape","frame":[40,140,240,90],"fill":"#C5E0B4","shape":"rounded_rectangle","adjust":
+{"corner":8},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Operating","font":"Arial","size":16,"color":"#000000","bold":true}]},
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"$6.8B","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.operating.frame","source":"[40, 140, 240, 90]"},"text":
+{"path":"elements.operating.text","source":"|\n      **Operating**\n      $6.8B\n"},"delete":
+{"path":"elements.operating","source":"id: operating\n    shape: rounded_rectangle\n    adjust: { corner: 8 }\n    frame: [40, 140, 240, 90]\n    fill: accent6 lighter 60\n    stroke: none\n    text: |\n      **Operating**\n      $6.8B\n"},"fill":
+{"path":"elements.operating.fill","source":"accent6 lighter 60"},"stroke":
+{"path":"elements.operating.stroke","source":"none"},"strokeColor":
+{"path":"elements.operating.stroke.color"},"strokeWidth":
+{"path":"elements.operating.stroke.width"},"align":
+{"path":"elements.operating.align"},"valign":
+{"path":"elements.operating.valign"},"style":
+{"path":"elements.operating.style"}}},
+{"id":"financing","owner":"slide","kind":"shape","frame":[40,290,240,90],"fill":"#C5E0B4","shape":"rounded_rectangle","adjust":
+{"corner":8},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Financing","font":"Arial","size":16,"color":"#000000","bold":true}]},
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"$26.4B","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.financing.frame","source":"[40, 290, 240, 90]"},"text":
+{"path":"elements.financing.text","source":"|\n      **Financing**\n      $26.4B\n"},"delete":
+{"path":"elements.financing","source":"id: financing\n    shape: rounded_rectangle\n    adjust: { corner: 8 }\n    frame: [40, 290, 240, 90]\n    fill: accent6 lighter 60\n    stroke: none\n    text: |\n      **Financing**\n      $26.4B\n"},"fill":
+{"path":"elements.financing.fill","source":"accent6 lighter 60"},"stroke":
+{"path":"elements.financing.stroke","source":"none"},"strokeColor":
+{"path":"elements.financing.stroke.color"},"strokeWidth":
+{"path":"elements.financing.stroke.width"},"align":
+{"path":"elements.financing.align"},"valign":
+{"path":"elements.financing.valign"},"style":
+{"path":"elements.financing.style"}}},
+{"id":"year","owner":"slide","kind":"shape","frame":[380,215,160,90],"fill":"#44546A","shape":"ellipse","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#FFFFFF","bold":true},"runs":[
+{"text":"2025","font":"Arial","size":16,"color":"#FFFFFF","bold":true}]}]},"edit":
+{"frame":
+{"path":"elements.year.frame","source":"[380, 215, 160, 90]"},"text":
+{"path":"elements.year.text","source":"\"2025\""},"delete":
+{"path":"elements.year","source":"id: year\n    shape: ellipse\n    frame: [380, 215, 160, 90]\n    fill: dark2\n    stroke: none\n    color: light1\n    bold: true\n    text: \"2025\""},"fill":
+{"path":"elements.year.fill","source":"dark2"},"stroke":
+{"path":"elements.year.stroke","source":"none"},"strokeColor":
+{"path":"elements.year.stroke.color"},"strokeWidth":
+{"path":"elements.year.stroke.width"},"align":
+{"path":"elements.year.align"},"valign":
+{"path":"elements.year.valign"},"style":
+{"path":"elements.year.style"}}},
+{"id":"investing","owner":"slide","kind":"shape","frame":[640,140,280,90],"fill":"#F8CBAD","shape":"rounded_rectangle","adjust":
+{"corner":8},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Investing","font":"Arial","size":16,"color":"#000000","bold":true}]},
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"($19.6B)","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.investing.frame","source":"[640, 140, 280, 90]"},"text":
+{"path":"elements.investing.text","source":"|\n      **Investing**\n      ($19.6B)\n"},"delete":
+{"path":"elements.investing","source":"id: investing\n    shape: rounded_rectangle\n    adjust: { corner: 8 }\n    frame: [640, 140, 280, 90]\n    fill: accent2 lighter 60\n    stroke: none\n    text: |\n      **Investing**\n      ($19.6B)\n"},"fill":
+{"path":"elements.investing.fill","source":"accent2 lighter 60"},"stroke":
+{"path":"elements.investing.stroke","source":"none"},"strokeColor":
+{"path":"elements.investing.stroke.color"},"strokeWidth":
+{"path":"elements.investing.stroke.width"},"align":
+{"path":"elements.investing.align"},"valign":
+{"path":"elements.investing.valign"},"style":
+{"path":"elements.investing.style"}}},
+{"id":"net-change","owner":"slide","kind":"shape","frame":[640,290,280,90],"fill":"#4472C4","shape":"rounded_rectangle","adjust":
+{"corner":8},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#FFFFFF"},"runs":[
+{"text":"Net change in cash","font":"Arial","size":16,"color":"#FFFFFF","bold":true}]},
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#FFFFFF"},"runs":[
+{"text":"$13.6B","font":"Arial","size":16,"color":"#FFFFFF"}]}]},"edit":
+{"frame":
+{"path":"elements.net-change.frame","source":"[640, 290, 280, 90]"},"text":
+{"path":"elements.net-change.text","source":"|\n      **Net change in cash**\n      $13.6B\n"},"delete":
+{"path":"elements.net-change","source":"id: net-change\n    shape: rounded_rectangle\n    adjust: { corner: 8 }\n    frame: [640, 290, 280, 90]\n    fill: accent1\n    stroke: none\n    color: light1\n    text: |\n      **Net change in cash**\n      $13.6B\n"},"fill":
+{"path":"elements.net-change.fill","source":"accent1"},"stroke":
+{"path":"elements.net-change.stroke","source":"none"},"strokeColor":
+{"path":"elements.net-change.stroke.color"},"strokeWidth":
+{"path":"elements.net-change.stroke.width"},"align":
+{"path":"elements.net-change.align"},"valign":
+{"path":"elements.net-change.valign"},"style":
+{"path":"elements.net-change.style"}}},
+{"id":"operating-in","owner":"slide","kind":"line","stroke":
+{"color":"#808080","width":1.5,"dash":"solid"},"from":[280,185],"to":[380,250],"end":"triangle","edit":
+{"from":
+{"path":"elements.operating-in.line.from","source":"[280, 185]"},"to":
+{"path":"elements.operating-in.line.to","source":"[380, 250]"},"delete":
+{"path":"elements.operating-in","source":"id: operating-in\n    line: { from: [280, 185], to: [380, 250] }\n    stroke: { color: muted, width: 1.5 }\n    end: triangle"},"stroke":
+{"path":"elements.operating-in.stroke","source":"{ color: muted, width: 1.5 }"},"strokeColor":
+{"path":"elements.operating-in.stroke.color","source":"muted"},"strokeWidth":
+{"path":"elements.operating-in.stroke.width","source":"1.5"}}},
+{"id":"financing-in","owner":"slide","kind":"line","stroke":
+{"color":"#808080","width":1.5,"dash":"solid"},"from":[280,335],"to":[380,270],"end":"triangle","edit":
+{"from":
+{"path":"elements.financing-in.line.from","source":"[280, 335]"},"to":
+{"path":"elements.financing-in.line.to","source":"[380, 270]"},"delete":
+{"path":"elements.financing-in","source":"id: financing-in\n    line: { from: [280, 335], to: [380, 270] }\n    stroke: { color: muted, width: 1.5 }\n    end: triangle"},"stroke":
+{"path":"elements.financing-in.stroke","source":"{ color: muted, width: 1.5 }"},"strokeColor":
+{"path":"elements.financing-in.stroke.color","source":"muted"},"strokeWidth":
+{"path":"elements.financing-in.stroke.width","source":"1.5"}}},
+{"id":"investing-out","owner":"slide","kind":"line","stroke":
+{"color":"#808080","width":1.5,"dash":"solid"},"from":[540,250],"to":[640,185],"start":"oval","end":"triangle","edit":
+{"from":
+{"path":"elements.investing-out.line.from","source":"[540, 250]"},"to":
+{"path":"elements.investing-out.line.to","source":"[640, 185]"},"delete":
+{"path":"elements.investing-out","source":"id: investing-out\n    line: { from: [540, 250], to: [640, 185] }\n    stroke: { color: muted, width: 1.5 }\n    start: oval\n    end: triangle"},"stroke":
+{"path":"elements.investing-out.stroke","source":"{ color: muted, width: 1.5 }"},"strokeColor":
+{"path":"elements.investing-out.stroke.color","source":"muted"},"strokeWidth":
+{"path":"elements.investing-out.stroke.width","source":"1.5"}}},
+{"id":"net-change-out","owner":"slide","kind":"line","stroke":
+{"color":"#808080","width":1.5,"dash":"solid"},"from":[540,270],"to":[640,335],"start":"oval","end":"triangle","edit":
+{"from":
+{"path":"elements.net-change-out.line.from","source":"[540, 270]"},"to":
+{"path":"elements.net-change-out.line.to","source":"[640, 335]"},"delete":
+{"path":"elements.net-change-out","source":"id: net-change-out\n    line: { from: [540, 270], to: [640, 335] }\n    stroke: { color: muted, width: 1.5 }\n    start: oval\n    end: triangle"},"stroke":
+{"path":"elements.net-change-out.stroke","source":"{ color: muted, width: 1.5 }"},"strokeColor":
+{"path":"elements.net-change-out.stroke.color","source":"muted"},"strokeWidth":
+{"path":"elements.net-change-out.stroke.width","source":"1.5"}}},
+{"id":"capex-note","owner":"slide","kind":"shape","frame":[300,100,260,50],"fill":"#FFFFFF","stroke":
+{"color":"#ED7D31","width":1.5,"dash":"solid"},"shape":"callout","tail":[640,160],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":14,"color":"#000000"},"runs":[
+{"text":"Purchases of PP&E alone were $20.7B","font":"Arial","size":14,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.capex-note.frame","source":"[300, 100, 260, 50]"},"text":
+{"path":"elements.capex-note.text","source":"Purchases of PP&E alone were $20.7B"},"delete":
+{"path":"elements.capex-note","source":"id: capex-note\n    shape: callout\n    frame: [300, 100, 260, 50]\n    tail: [640, 160]\n    fill: light1\n    stroke: { color: accent2, width: 1.5 }\n    size: 14\n    text: Purchases of PP&E alone were $20.7B"},"fill":
+{"path":"elements.capex-note.fill","source":"light1"},"stroke":
+{"path":"elements.capex-note.stroke","source":"{ color: accent2, width: 1.5 }"},"strokeColor":
+{"path":"elements.capex-note.stroke.color","source":"accent2"},"strokeWidth":
+{"path":"elements.capex-note.stroke.width","source":"1.5"},"align":
+{"path":"elements.capex-note.align"},"valign":
+{"path":"elements.capex-note.valign"},"style":
+{"path":"elements.capex-note.style"}}},
+{"id":"fx-note","owner":"slide","kind":"text","frame":[640,390,280,20],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Net change includes a $63M exchange-rate effect.","font":"Arial","size":11,"color":"#808080"}]}]},"edit":
+{"frame":
+{"path":"elements.fx-note.frame","source":"[640, 390, 280, 20]"},"text":
+{"path":"elements.fx-note.text","source":"Net change includes a $63M exchange-rate effect."},"delete":
+{"path":"elements.fx-note","source":"id: fx-note\n    text: Net change includes a $63M exchange-rate effect.\n    style: caption\n    frame: [640, 390, 280, 20]"},"fill":
+{"path":"elements.fx-note.fill"},"stroke":
+{"path":"elements.fx-note.stroke"},"strokeColor":
+{"path":"elements.fx-note.stroke.color"},"strokeWidth":
+{"path":"elements.fx-note.stroke.width"},"align":
+{"path":"elements.fx-note.align"},"valign":
+{"path":"elements.fx-note.valign"},"style":
+{"path":"elements.fx-note.style","source":"caption"}}},
+{"id":"source","owner":"slide","kind":"text","frame":[40,482,880,20],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":9,"color":"#808080","italic":true},"runs":[
+{"text":"Source: Acme S-1/A, consolidated statements of cash flows","font":"Arial","size":9,"color":"#808080","italic":true}]}]},"edit":
+{"frame":
+{"path":"elements.source.frame","source":"[40, 482, 880, 20]"},"text":
+{"path":"elements.source.text","source":"\"Source: Acme S-1/A, consolidated statements of cash flows\""},"delete":
+{"path":"elements.source","source":"id: source\n    text: \"Source: Acme S-1/A, consolidated statements of cash flows\"\n    style: source\n    frame: [40, 482, 880, 20]"},"fill":
+{"path":"elements.source.fill"},"stroke":
+{"path":"elements.source.stroke"},"strokeColor":
+{"path":"elements.source.stroke.color"},"strokeWidth":
+{"path":"elements.source.stroke.width"},"align":
+{"path":"elements.source.align"},"valign":
+{"path":"elements.source.valign"},"style":
+{"path":"elements.source.style","source":"source"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]}],"variants":[],"picks":[],"resolved":[],"comments":[],"fonts":[]}

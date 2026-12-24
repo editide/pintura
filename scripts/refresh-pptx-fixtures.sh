@@ -1,27 +1,20 @@
 #!/usr/bin/env bash
 # Re-exports the fixture presentations through editide's API, reads each deck back, and updates the offline .pptx and
-# .reads.json fixtures in src/Pintura.Tests/fixtures/pptx/. Exporting bills slides on your editide account.
+# .reads.json fixtures in tests/fixtures/pptx/. Exporting bills slides on your editide account.
 set -euo pipefail
 
 repository="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-fixtures_directory="${repository}/src/Pintura.Tests/fixtures/pptx"
+fixtures_directory="${repository}/tests/fixtures/pptx"
 
-if command -v dotnet >/dev/null; then
-  dotnet_command="$(command -v dotnet)"
-elif [[ -x "${HOME}/.dotnet/dotnet" ]]; then
-  dotnet_command="${HOME}/.dotnet/dotnet"
-else
-  echo "The .NET 10 SDK was not found on PATH or at ~/.dotnet/dotnet; see https://dot.net/download." >&2
-  exit 1
-fi
+export PATH="${PATH}:${HOME}/.cargo/bin"
 
 names=("$@")
 if [[ "${#names[@]}" -eq 0 ]]; then
   names=(example default-theme balance-sheet board-update)
 fi
 
-"${dotnet_command}" build "${repository}/src/Pintura" --configuration Debug
-pintura="${repository}/src/Pintura/bin/Debug/net10.0/Pintura"
+(cd "${repository}" && cargo build --package pintura-cli)
+pintura="${repository}/target/debug/pintura"
 
 scratch="$(mktemp -d)"
 trap 'rm -rf "${scratch}"' EXIT

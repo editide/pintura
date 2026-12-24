@@ -1,23 +1,20 @@
 #!/usr/bin/env bash
-# Builds Pintura in place and links it onto PATH. A Debug build serves wwwroot from source, so only changes to the C#
+# Builds Pintura in place and links it onto PATH. It serves interface/ from this checkout, so only changes to the Rust
 # need a rebuild.
 set -euo pipefail
 
 repository="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 command_directory="${PINTURA_BIN_DIR:-${HOME}/.local/bin}"
+export PATH="${PATH}:${HOME}/.cargo/bin"
 
-if command -v dotnet >/dev/null; then
-  dotnet_command="$(command -v dotnet)"
-elif [[ -x "${HOME}/.dotnet/dotnet" ]]; then
-  dotnet_command="${HOME}/.dotnet/dotnet"
-else
-  echo "The .NET 10 SDK was not found on PATH or at ~/.dotnet/dotnet; see https://dot.net/download." >&2
+if ! command -v cargo >/dev/null; then
+  echo "Rust was not found on PATH or in ~/.cargo/bin; see https://rustup.rs." >&2
   exit 1
 fi
 
-"${dotnet_command}" build "${repository}/src/Pintura" --configuration Debug
+(cd "${repository}" && cargo build --release --package pintura-cli)
 mkdir -p "${command_directory}"
-ln -sfn "${repository}/src/Pintura/bin/Debug/net10.0/Pintura" "${command_directory}/pintura"
+ln -sfn "${repository}/target/release/pintura" "${command_directory}/pintura"
 "${command_directory}/pintura" --help >/dev/null
 
 echo

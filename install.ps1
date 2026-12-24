@@ -1,4 +1,4 @@
-# Installs the latest Pintura release, which bundles its own runtime:
+# Installs the latest Pintura release:
 #   irm https://raw.githubusercontent.com/editide/pintura/main/install.ps1 | iex
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'

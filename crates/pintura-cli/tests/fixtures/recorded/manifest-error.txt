@@ -1,0 +1,12 @@
+$ pintura deck --check --json
+{"errors":1,"warnings":0,"findings":[{"level":"error","kind":"structure","where":"presentation","message":"unknown key unknown_manifest_key","file":"deck/presentation.yaml","line":3,"topic":"presentations"}]}
+exit 1
+
+$ pintura deck --list --json
+stderr: unknown key unknown_manifest_key in deck/presentation.yaml:3; see pintura --docs presentations
+exit 1
+
+$ pintura deck --outline --json
+stderr: unknown key unknown_manifest_key in deck/presentation.yaml:3; see pintura --docs presentations
+exit 1
+

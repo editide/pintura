@@ -1,0 +1,109 @@
+{"name":"UTF-8 • – … — 🚀","size":[960,540],"version":0,"sections":[
+{"slides":["s1","s2","s3"]}],"slides":[
+{"id":"s1","number":1,"title":"Multi-byte • – … — 🚀👩‍🔬","layout":"content","background":"#FFFFFF","items":[
+{"id":"page","owner":"layout","kind":"text","frame":[860,500,60,30],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"1","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in theme/layouts/content.yaml","textLocked":"page is on the layout; change it in theme/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Georgia","size":28,"color":"#000000"},"runs":[
+{"text":"Multi-byte • – … — 🚀👩‍🔬","font":"Georgia","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"\"Multi-byte • – … — 🚀👩‍🔬\""},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"literal","owner":"slide","kind":"text","frame":[40,100,400,120],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"First • bullet","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Second – dash — em … 🚀","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.literal.frame","source":"[40, 100, 400, 120]"},"text":
+{"path":"elements.literal.text","source":"|\n      First • bullet\n      Second – dash — em … 🚀\n"},"delete":
+{"path":"elements.literal","source":"id: literal\n    frame: [40, 100, 400, 120]\n    text: |\n      First • bullet\n      Second – dash — em … 🚀\n"},"fill":
+{"path":"elements.literal.fill"},"stroke":
+{"path":"elements.literal.stroke"},"strokeColor":
+{"path":"elements.literal.stroke.color"},"strokeWidth":
+{"path":"elements.literal.stroke.width"},"align":
+{"path":"elements.literal.align"},"valign":
+{"path":"elements.literal.valign"},"style":
+{"path":"elements.literal.style"}}},
+{"id":"literal_strip","owner":"slide","kind":"text","frame":[40,230,400,80],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Line A","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Line B","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.literal_strip.frame","source":"[40, 230, 400, 80]"},"text":
+{"path":"elements.literal_strip.text","source":"|-\n      Line A\n      Line B\n"},"delete":
+{"path":"elements.literal_strip","source":"id: literal_strip\n    frame: [40, 230, 400, 80]\n    text: |-\n      Line A\n      Line B\n"},"fill":
+{"path":"elements.literal_strip.fill"},"stroke":
+{"path":"elements.literal_strip.stroke"},"strokeColor":
+{"path":"elements.literal_strip.stroke.color"},"strokeWidth":
+{"path":"elements.literal_strip.stroke.width"},"align":
+{"path":"elements.literal_strip.align"},"valign":
+{"path":"elements.literal_strip.valign"},"style":
+{"path":"elements.literal_strip.style"}}},
+{"id":"folded_keep","owner":"slide","kind":"text","frame":[40,320,400,80],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Folded one Folded two","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[]}]},"edit":
+{"frame":
+{"path":"elements.folded_keep.frame","source":"[40, 320, 400, 80]"},"text":
+{"path":"elements.folded_keep.text","source":">+\n      Folded one\n      Folded two\n\n"},"delete":
+{"path":"elements.folded_keep","source":"id: folded_keep\n    frame: [40, 320, 400, 80]\n    text: >+\n      Folded one\n      Folded two\n\n"},"fill":
+{"path":"elements.folded_keep.fill"},"stroke":
+{"path":"elements.folded_keep.stroke"},"strokeColor":
+{"path":"elements.folded_keep.stroke.color"},"strokeWidth":
+{"path":"elements.folded_keep.stroke.width"},"align":
+{"path":"elements.folded_keep.align"},"valign":
+{"path":"elements.folded_keep.valign"},"style":
+{"path":"elements.folded_keep.style"}}},
+{"id":"flow_box","owner":"slide","kind":"shape","frame":[40,390,400,60],"fill":"#E7E6E6","stroke":
+{"color":"#000000","width":1,"dash":"solid"},"shape":"rounded_rectangle","adjust":
+{"corner":6},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Tilde: ","font":"Arial","size":16,"color":"#000000"},
+{"text":"~","font":"Arial","size":16,"color":"#000000","field":"tilde_val","fieldEdit":
+{"file":"deck/presentation.yaml","path":"fields.tilde_val","source":"~"}},
+{"text":" | Null: ","font":"Arial","size":16,"color":"#000000"},
+{"text":"null","font":"Arial","size":16,"color":"#000000","field":"null_val","fieldEdit":
+{"file":"deck/presentation.yaml","path":"fields.null_val","source":"null"}},
+{"text":" | Q: ","font":"Arial","size":16,"color":"#000000"},
+{"text":"~","font":"Arial","size":16,"color":"#000000","field":"quoted_tilde","fieldEdit":
+{"file":"deck/presentation.yaml","path":"fields.quoted_tilde","source":"\"~\""}},
+{"text":" ","font":"Arial","size":16,"color":"#000000"},
+{"text":"null","font":"Arial","size":16,"color":"#000000","field":"quoted_null","fieldEdit":
+{"file":"deck/presentation.yaml","path":"fields.quoted_null","source":"\"null\""}}]}]},"edit":
+{"frame":
+{"path":"elements.flow_box.frame","source":"[40, 390, 400, 60]"},"text":
+{"path":"elements.flow_box.text","source":"\"Tilde: ${tilde_val} | Null: ${null_val} | Q: ${quoted_tilde} ${quoted_null}\""},"delete":
+{"path":"elements.flow_box","source":"id: flow_box\n    shape: rounded_rectangle\n    adjust: { corner: 6 }\n    frame: [40, 390, 400, 60]\n    text: \"Tilde: ${tilde_val} | Null: ${null_val} | Q: ${quoted_tilde} ${quoted_null}\""},"fill":
+{"path":"elements.flow_box.fill"},"stroke":
+{"path":"elements.flow_box.stroke"},"strokeColor":
+{"path":"elements.flow_box.stroke.color"},"strokeWidth":
+{"path":"elements.flow_box.stroke.width"},"align":
+{"path":"elements.flow_box.align"},"valign":
+{"path":"elements.flow_box.valign"},"style":
+{"path":"elements.flow_box.style"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"s2","number":2,"error":"s2.yaml needs layout in deck/slides/s2.yaml:1; see pintura --docs slides"},
+{"id":"s3","number":3,"error":"s3.yaml needs layout in deck/slides/s3.yaml:1; see pintura --docs slides"}],"variants":[],"picks":[],"resolved":[],"comments":[],"fonts":[]}

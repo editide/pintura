@@ -1,0 +1,30 @@
+[package]
+name = "pintura-cli"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "pintura"
+path = "src/main.rs"
+
+[dependencies]
+pintura-model = { path = "../pintura-model" }
+pintura-loader = { path = "../pintura-loader" }
+pintura-scene = { path = "../pintura-scene" }
+pintura-edit = { path = "../pintura-edit" }
+pintura-server = { path = "../pintura-server" }
+pintura-browser = { path = "../pintura-browser" }
+pintura-export = { path = "../pintura-export" }
+pintura-import = { path = "../pintura-import" }
+chrono = { workspace = true }
+indexmap = { workspace = true }
+percent-encoding = { workspace = true }
+regex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+zip = { workspace = true }
+axum = { workspace = true }

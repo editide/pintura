@@ -1,0 +1,12 @@
+$ pintura deck --check --json
+{"errors":1,"warnings":0,"findings":[{"level":"error","kind":"structure","where":"presentation","message":"theme.yaml needs colors","file":"theme/theme.yaml","line":1,"topic":"themes"}]}
+exit 1
+
+$ pintura deck --list --json
+stderr: theme.yaml needs colors in theme/theme.yaml:1; see pintura --docs themes
+exit 1
+
+$ pintura deck --outline --json
+stderr: theme.yaml needs colors in theme/theme.yaml:1; see pintura --docs themes
+exit 1
+

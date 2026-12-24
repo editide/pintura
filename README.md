@@ -1,4 +1,4 @@
-# <img src="src/Pintura/wwwroot/brand/icon.png" width="36" align="top" alt=""> Pintura – Slides in plain text
+# <img src="interface/brand/icon.png" width="36" align="top" alt=""> Pintura – Slides in plain text
 
 A presentation is a folder of YAML files, and your browser shows it live as you or your agent edit them.
 Pintura checks every slide for what a reviewer would catch, such as text spilling out of its box or a title sitting lower than on the other slides.
@@ -66,7 +66,7 @@ On Windows, in PowerShell:
 irm https://raw.githubusercontent.com/editide/pintura/main/install.ps1 | iex
 ```
 
-Each release carries its own runtime, so nothing else needs installing.
+Nothing else needs installing.
 Screenshots and checks draw slides in an installed Edge or Chrome, or fetch a headless Chromium the first time they need one.
 
 To try the example, clone this repository and open it:
@@ -148,16 +148,16 @@ Everything the blog calls a minefield (inheritance you can't see, element orderi
 
 ## Changing Pintura
 
-Clone the repository and install the [.NET 10 SDK](https://dot.net/download); on WSL, install the Linux SDK inside the distribution and never build with `dotnet.exe`, since it builds on the Windows side, where file locks, processes and ports are out of WSL's reach.
-Run from source with `dotnet watch`, which reloads presentations, the page and C# as you edit:
+Clone the repository and install [Rust](https://rustup.rs) and a C compiler; on WSL, install both inside the distribution.
+Run from source, which reloads presentations and the page as you edit; stop and rerun it after changing the Rust:
 
 ```sh
-dotnet watch --project src/Pintura run -- presentations/example
+cargo run -- presentations/example
 ```
 
-`dotnet test src/Pintura.Tests` runs the C# tests, and `node --test src/Pintura.Tests/*.js` the page's.
+`cargo test --workspace` runs the Rust tests, and `node --test tests/interface/*.js` the page's.
 `./scripts/install-from-source.sh` makes your build the `pintura` on `PATH`, and the installer puts a release back.
-On WSL, `./scripts/install-windows-from-wsl.sh [folder]` publishes your build for Windows to `%USERPROFILE%\dev`, or the folder given, for Windows apps that can't reach WSL.
+On WSL, `./scripts/install-windows-from-wsl.sh [folder]` builds for Windows into `pintura` in `%USERPROFILE%\dev`, or in the folder given, for Windows apps that can't reach WSL.
 [AGENTS.md](AGENTS.md) holds the vocabulary and conventions, for people and coding agents alike.
 
 ## Status

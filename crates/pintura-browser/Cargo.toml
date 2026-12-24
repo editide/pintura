@@ -1,0 +1,22 @@
+[package]
+name = "pintura-browser"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+pintura-scene = { path = "../pintura-scene" }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+ureq = { workspace = true }
+zip = { workspace = true }
+# Unused here, but its default backend is what zip inflates with.
+flate2 = "1"
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
+
+[dev-dependencies]
+axum = { workspace = true }
+pintura-model = { path = "../pintura-model" }
+pintura-loader = { path = "../pintura-loader" }
