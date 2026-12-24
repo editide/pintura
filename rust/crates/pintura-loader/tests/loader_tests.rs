@@ -391,7 +391,8 @@ fn a_picture_from_a_folder_beside_the_presentation_loads() {
     let pres = deck.load();
     let two = pres.slides.iter().find(|s| s.id == "two").unwrap();
     assert_eq!(two.elements.len(), 1);
-    assert_eq!(two.elements[0].picture_path, Some(deck.folder.path_str("shared/logo.png")));
+    let logo = deck.folder.path_to("shared").join("logo.png");
+    assert_eq!(two.elements[0].picture_path.as_deref(), logo.to_str());
 }
 
 #[test]
