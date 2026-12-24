@@ -1,0 +1,76 @@
+$ pintura deck --outline --json --slides 1
+[{"number":1,"id":"s1","title":"Hello","elements":[]}]
+exit 0
+
+$ pintura deck --check --json --slides 1
+{"errors":0,"warnings":0,"findings":[]}
+exit 0
+
+$ pintura deck --outline --json --slides 1-2
+[{"number":1,"id":"s1","title":"Hello","elements":[]},{"number":2,"id":"s2","title":"Two","elements":[]}]
+exit 0
+
+$ pintura deck --check --json --slides 1-2
+{"errors":0,"warnings":0,"findings":[]}
+exit 0
+
+$ pintura deck --outline --json --slides s2
+[{"number":2,"id":"s2","title":"Two","elements":[]}]
+exit 0
+
+$ pintura deck --check --json --slides s2
+{"errors":0,"warnings":0,"findings":[]}
+exit 0
+
+$ pintura deck --outline --json --slides s1,3
+[{"number":1,"id":"s1","title":"Hello","elements":[]},{"number":3,"id":"s3","title":"Three","elements":[]}]
+exit 0
+
+$ pintura deck --check --json --slides s1,3
+{"errors":0,"warnings":1,"findings":[{"level":"warning","kind":"geometry","where":"s3/box","message":"runs 140pt past the slide's right edge","slide":"s3"}]}
+exit 0
+
+$ pintura deck --outline --json --slides 3-1
+stderr: --slides: the range 3-1 runs backwards.
+stderr: run pintura --help for usage.
+exit 1
+
+$ pintura deck --check --json --slides 3-1
+stderr: --slides: the range 3-1 runs backwards.
+stderr: run pintura --help for usage.
+exit 1
+
+$ pintura deck --outline --json --slides 99
+stderr: no slide 99; the deck has 3
+exit 1
+
+$ pintura deck --check --json --slides 99
+stderr: no slide 99; the deck has 3
+exit 1
+
+$ pintura deck --outline --json --slides nonexistent
+stderr: no slide 'nonexistent'. Available: s1, s2, s3
+exit 1
+
+$ pintura deck --check --json --slides nonexistent
+stderr: no slide 'nonexistent'. Available: s1, s2, s3
+exit 1
+
+$ pintura deck --outline --json --slides 1-abc
+stderr: no slide '1-abc'. Available: s1, s2, s3
+exit 1
+
+$ pintura deck --check --json --slides 1-abc
+stderr: no slide '1-abc'. Available: s1, s2, s3
+exit 1
+
+$ pintura deck --outline --json --slides ''
+stderr: --slides takes ids, numbers from 1, and ranges such as 3-5, comma-separated; found '' in ''.
+stderr: run pintura --help for usage.
+exit 1
+
+$ pintura deck --check --json --slides ''
+stderr: --slides takes ids, numbers from 1, and ranges such as 3-5, comma-separated; found '' in ''.
+stderr: run pintura --help for usage.
+exit 1
+

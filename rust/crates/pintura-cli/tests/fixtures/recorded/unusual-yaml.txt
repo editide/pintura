@@ -1,0 +1,140 @@
+$ pintura deck --list
+ 1 s1  content  Multi-byte • – … — 🚀👩‍🔬
+ 2 s2  error: s2.yaml needs layout in deck/slides/s2.yaml:1; see pintura --docs slides
+ 3 s3  error: s3.yaml needs layout in deck/slides/s3.yaml:1; see pintura --docs slides
+exit 1
+
+$ pintura deck --list --json
+[{"number":1,"id":"s1","layout":"content","title":"Multi-byte • – … — 🚀👩‍🔬"},{"number":2,"id":"s2","error":"s2.yaml needs layout in deck/slides/s2.yaml:1; see pintura --docs slides"},{"number":3,"id":"s3","error":"s3.yaml needs layout in deck/slides/s3.yaml:1; see pintura --docs slides"}]
+exit 1
+
+$ pintura deck --outline
+ 1 s1  Multi-byte • – … — 🚀👩‍🔬
+     literal
+       First • bullet
+       Second – dash — em … 🚀
+     literal_strip
+       Line A
+       Line B
+     folded_keep: Folded one Folded two
+     flow_box: Tilde: ~ | Null: null | Q: ~ null
+ 2 s2  error: s2.yaml needs layout in deck/slides/s2.yaml:1; see pintura --docs slides
+ 3 s3  error: s3.yaml needs layout in deck/slides/s3.yaml:1; see pintura --docs slides
+exit 1
+
+$ pintura deck --outline --json
+[{"number":1,"id":"s1","title":"Multi-byte • – … — 🚀👩‍🔬","elements":[{"id":"literal","kind":"text","paragraphs":[{"level":0,"text":"First • bullet"},{"level":0,"text":"Second – dash — em … 🚀"}]},{"id":"literal_strip","kind":"text","paragraphs":[{"level":0,"text":"Line A"},{"level":0,"text":"Line B"}]},{"id":"folded_keep","kind":"text","paragraphs":[{"level":0,"text":"Folded one Folded two"}]},{"id":"flow_box","kind":"shape","paragraphs":[{"level":0,"text":"Tilde: ~ | Null: null | Q: ~ null"}]}]},{"number":2,"id":"s2","elements":[],"error":"s2.yaml needs layout in deck/slides/s2.yaml:1; see pintura --docs slides"},{"number":3,"id":"s3","elements":[],"error":"s3.yaml needs layout in deck/slides/s3.yaml:1; see pintura --docs slides"}]
+exit 1
+
+$ pintura deck --slide s1
+s1: slide 1 on layout content
+  layout      page           text   [860, 500, 60, 30]  "1"
+  title       title          text   [40, 24, 880, 56]  "Multi-byte • – … — 🚀👩‍🔬"
+  slide       literal        text   [40, 100, 400, 120]  "First • bullet / Second – dash — em … 🚀"
+  slide       literal_strip  text   [40, 230, 400, 80]  "Line A / Line B"
+  slide       folded_keep    text   [40, 320, 400, 80]  "Folded one Folded two"
+  slide       flow_box       shape  [40, 390, 400, 60]  "Tilde: ~ | Null: null | Q: ~ null"
+exit 0
+
+$ pintura deck --slide s1 --json
+[{"id":"page","owner":"layout","kind":"text","frame":[860,500,60,30],"text":"1","origin":"theme/layouts/content.yaml:3 elements.page"},{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":"Multi-byte • – … — 🚀👩‍🔬","origin":"deck/slides/s1.yaml:2 title"},{"id":"literal","owner":"slide","kind":"text","frame":[40,100,400,120],"text":"First • bullet / Second – dash — em … 🚀","origin":"deck/slides/s1.yaml:4 elements.literal"},{"id":"literal_strip","owner":"slide","kind":"text","frame":[40,230,400,80],"text":"Line A / Line B","origin":"deck/slides/s1.yaml:9 elements.literal_strip"},{"id":"folded_keep","owner":"slide","kind":"text","frame":[40,320,400,80],"text":"Folded one Folded two","origin":"deck/slides/s1.yaml:14 elements.folded_keep"},{"id":"flow_box","owner":"slide","kind":"shape","frame":[40,390,400,60],"text":"Tilde: ~ | Null: null | Q: ~ null","origin":"deck/slides/s1.yaml:20 elements.flow_box"}]
+exit 0
+
+$ pintura deck --element s1 literal
+s1/literal: text on the slide, deck/slides/s1.yaml:4 elements.literal
+  frame   [40, 100, 400, 120]   ← deck/slides/s1.yaml:5 elements.literal.frame
+  font    body (Arial)          ← theme/styles.yaml:2 text.font
+  size    16                    ← theme/styles.yaml:3 text.size
+  color   dark1 (#000000)       ← theme/styles.yaml:4 text.color
+  align   left                  ← theme/styles.yaml:5 text.align
+  valign  top                   ← theme/styles.yaml:6 text.valign
+  insets  [7.2, 3.6, 7.2, 3.6]  ← theme/styles.yaml:7 text.insets
+
+  paragraph 1: "First • bullet"
+
+  paragraph 2: "Second – dash — em … 🚀"
+exit 0
+
+$ pintura deck --element s1 literal --json
+{"slide":"s1","id":"literal","owner":"slide","kind":"text","origin":"deck/slides/s1.yaml:4 elements.literal","properties":[{"key":"frame","value":[40,100,400,120],"origin":"deck/slides/s1.yaml:5 elements.literal.frame"},{"key":"font","value":"body","display":"body (Arial)","origin":"theme/styles.yaml:2 text.font"},{"key":"size","value":16,"origin":"theme/styles.yaml:3 text.size"},{"key":"color","value":"dark1","display":"dark1 (#000000)","origin":"theme/styles.yaml:4 text.color"},{"key":"align","value":"left","origin":"theme/styles.yaml:5 text.align"},{"key":"valign","value":"top","origin":"theme/styles.yaml:6 text.valign"},{"key":"insets","value":[7.2,3.6,7.2,3.6],"origin":"theme/styles.yaml:7 text.insets"}],"paragraphs":[{"number":1,"text":"First • bullet","level":0,"properties":[],"runs":[]},{"number":2,"text":"Second – dash — em … 🚀","level":0,"properties":[],"runs":[]}]}
+exit 0
+
+$ pintura deck --element s1 literal_strip
+s1/literal_strip: text on the slide, deck/slides/s1.yaml:9 elements.literal_strip
+  frame   [40, 230, 400, 80]    ← deck/slides/s1.yaml:10 elements.literal_strip.frame
+  font    body (Arial)          ← theme/styles.yaml:2 text.font
+  size    16                    ← theme/styles.yaml:3 text.size
+  color   dark1 (#000000)       ← theme/styles.yaml:4 text.color
+  align   left                  ← theme/styles.yaml:5 text.align
+  valign  top                   ← theme/styles.yaml:6 text.valign
+  insets  [7.2, 3.6, 7.2, 3.6]  ← theme/styles.yaml:7 text.insets
+
+  paragraph 1: "Line A"
+
+  paragraph 2: "Line B"
+exit 0
+
+$ pintura deck --element s1 literal_strip --json
+{"slide":"s1","id":"literal_strip","owner":"slide","kind":"text","origin":"deck/slides/s1.yaml:9 elements.literal_strip","properties":[{"key":"frame","value":[40,230,400,80],"origin":"deck/slides/s1.yaml:10 elements.literal_strip.frame"},{"key":"font","value":"body","display":"body (Arial)","origin":"theme/styles.yaml:2 text.font"},{"key":"size","value":16,"origin":"theme/styles.yaml:3 text.size"},{"key":"color","value":"dark1","display":"dark1 (#000000)","origin":"theme/styles.yaml:4 text.color"},{"key":"align","value":"left","origin":"theme/styles.yaml:5 text.align"},{"key":"valign","value":"top","origin":"theme/styles.yaml:6 text.valign"},{"key":"insets","value":[7.2,3.6,7.2,3.6],"origin":"theme/styles.yaml:7 text.insets"}],"paragraphs":[{"number":1,"text":"Line A","level":0,"properties":[],"runs":[]},{"number":2,"text":"Line B","level":0,"properties":[],"runs":[]}]}
+exit 0
+
+$ pintura deck --element s1 folded_keep
+s1/folded_keep: text on the slide, deck/slides/s1.yaml:14 elements.folded_keep
+  frame   [40, 320, 400, 80]    ← deck/slides/s1.yaml:15 elements.folded_keep.frame
+  font    body (Arial)          ← theme/styles.yaml:2 text.font
+  size    16                    ← theme/styles.yaml:3 text.size
+  color   dark1 (#000000)       ← theme/styles.yaml:4 text.color
+  align   left                  ← theme/styles.yaml:5 text.align
+  valign  top                   ← theme/styles.yaml:6 text.valign
+  insets  [7.2, 3.6, 7.2, 3.6]  ← theme/styles.yaml:7 text.insets
+
+  paragraph 1: "Folded one Folded two"
+
+  paragraph 2: ""
+exit 0
+
+$ pintura deck --element s1 folded_keep --json
+{"slide":"s1","id":"folded_keep","owner":"slide","kind":"text","origin":"deck/slides/s1.yaml:14 elements.folded_keep","properties":[{"key":"frame","value":[40,320,400,80],"origin":"deck/slides/s1.yaml:15 elements.folded_keep.frame"},{"key":"font","value":"body","display":"body (Arial)","origin":"theme/styles.yaml:2 text.font"},{"key":"size","value":16,"origin":"theme/styles.yaml:3 text.size"},{"key":"color","value":"dark1","display":"dark1 (#000000)","origin":"theme/styles.yaml:4 text.color"},{"key":"align","value":"left","origin":"theme/styles.yaml:5 text.align"},{"key":"valign","value":"top","origin":"theme/styles.yaml:6 text.valign"},{"key":"insets","value":[7.2,3.6,7.2,3.6],"origin":"theme/styles.yaml:7 text.insets"}],"paragraphs":[{"number":1,"text":"Folded one Folded two","level":0,"properties":[],"runs":[]},{"number":2,"text":"","level":0,"properties":[],"runs":[]}]}
+exit 0
+
+$ pintura deck --element s1 flow_box
+s1/flow_box: shape on the slide, deck/slides/s1.yaml:20 elements.flow_box
+  frame          [40, 390, 400, 60]    ← deck/slides/s1.yaml:23 elements.flow_box.frame
+  shape          rounded_rectangle     ← deck/slides/s1.yaml:21 elements.flow_box.shape
+  adjust.corner  6                     ← deck/slides/s1.yaml:22 elements.flow_box.adjust.corner
+  fill           light2 (#E7E6E6)      ← theme/styles.yaml:13 shape.fill
+  stroke.color   dark1 (#000000)       ← theme/styles.yaml:13 shape.stroke.color
+  stroke.width   1                     ← theme/styles.yaml:13 shape.stroke.width
+  font           body (Arial)          ← theme/styles.yaml:2 text.font
+  size           16                    ← theme/styles.yaml:3 text.size
+  color          dark1 (#000000)       ← theme/styles.yaml:4 text.color
+  align          center                ← theme/styles.yaml:11 shape_text.align
+  valign         middle                ← theme/styles.yaml:11 shape_text.valign
+  insets         [7.2, 3.6, 7.2, 3.6]  ← theme/styles.yaml:7 text.insets
+
+  paragraph 1: "Tilde: ~ | Null: null | Q: ~ null"
+    run "Tilde: "
+    run "~" ${tilde_val}
+    run " | Null: "
+    run "null" ${null_val}
+    run " | Q: "
+    run "~" ${quoted_tilde}
+    run " "
+    run "null" ${quoted_null}
+exit 0
+
+$ pintura deck --element s1 flow_box --json
+{"slide":"s1","id":"flow_box","owner":"slide","kind":"shape","origin":"deck/slides/s1.yaml:20 elements.flow_box","properties":[{"key":"frame","value":[40,390,400,60],"origin":"deck/slides/s1.yaml:23 elements.flow_box.frame"},{"key":"shape","value":"rounded_rectangle","origin":"deck/slides/s1.yaml:21 elements.flow_box.shape"},{"key":"adjust.corner","value":6,"origin":"deck/slides/s1.yaml:22 elements.flow_box.adjust.corner"},{"key":"fill","value":"light2","display":"light2 (#E7E6E6)","origin":"theme/styles.yaml:13 shape.fill"},{"key":"stroke.color","value":"dark1","display":"dark1 (#000000)","origin":"theme/styles.yaml:13 shape.stroke.color"},{"key":"stroke.width","value":1,"origin":"theme/styles.yaml:13 shape.stroke.width"},{"key":"font","value":"body","display":"body (Arial)","origin":"theme/styles.yaml:2 text.font"},{"key":"size","value":16,"origin":"theme/styles.yaml:3 text.size"},{"key":"color","value":"dark1","display":"dark1 (#000000)","origin":"theme/styles.yaml:4 text.color"},{"key":"align","value":"center","origin":"theme/styles.yaml:11 shape_text.align"},{"key":"valign","value":"middle","origin":"theme/styles.yaml:11 shape_text.valign"},{"key":"insets","value":[7.2,3.6,7.2,3.6],"origin":"theme/styles.yaml:7 text.insets"}],"paragraphs":[{"number":1,"text":"Tilde: ~ | Null: null | Q: ~ null","level":0,"properties":[],"runs":[{"text":"Tilde: ","properties":[]},{"text":"~","field":"tilde_val","properties":[]},{"text":" | Null: ","properties":[]},{"text":"null","field":"null_val","properties":[]},{"text":" | Q: ","properties":[]},{"text":"~","field":"quoted_tilde","properties":[]},{"text":" ","properties":[]},{"text":"null","field":"quoted_null","properties":[]}]}]}
+exit 0
+
+$ pintura deck --check
+error    s2           s2.yaml needs layout in deck/slides/s2.yaml:1; see pintura --docs slides
+error    s3           s3.yaml needs layout in deck/slides/s3.yaml:1; see pintura --docs slides
+warning  s1/flow_box  overlaps folded_keep by 400 × 10pt
+2 errors, 1 warning
+exit 1
+
+$ pintura deck --check --json
+{"errors":2,"warnings":1,"findings":[{"level":"error","kind":"structure","where":"s2","message":"s2.yaml needs layout","slide":"s2","file":"deck/slides/s2.yaml","line":1,"topic":"slides"},{"level":"error","kind":"structure","where":"s3","message":"s3.yaml needs layout","slide":"s3","file":"deck/slides/s3.yaml","line":1,"topic":"slides"},{"level":"warning","kind":"geometry","where":"s1/flow_box","message":"overlaps folded_keep by 400 × 10pt","slide":"s1"}]}
+exit 1
+

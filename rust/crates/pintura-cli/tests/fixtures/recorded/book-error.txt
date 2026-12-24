@@ -1,0 +1,8 @@
+$ pintura deck --check --json
+{"errors":1,"warnings":0,"findings":[{"level":"error","kind":"structure","where":"s1","message":"book acme can't be read: Libreta: bad book syntax","slide":"s1","file":"deck/slides/s1.yaml","line":2,"topic":"books"}]}
+exit 1
+
+$ pintura deck --list --json
+[{"number":1,"id":"s1","error":"book acme can't be read: Libreta: bad book syntax in deck/slides/s1.yaml:2; see pintura --docs books"}]
+exit 1
+

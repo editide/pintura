@@ -1,0 +1,662 @@
+{"name":"Acme Board Update","size":[960,540],"version":0,"sections":[
+{"slides":["cover"]},
+{"name":"Full-year results","slides":["full-year","income-statement","segment-ebitda","operating-income-bridge"]},
+{"name":"First half of 2026","slides":["first-half"]}],"slides":[
+{"id":"cover","number":1,"title":"Acme financial results","layout":"title","background":"#FFFFFF","items":[
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[60,180,840,90],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":40,"color":"#000000"},"runs":[
+{"text":"Acme financial results","font":"Arial","size":40,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Acme financial results"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"subtitle","owner":"slide","kind":"text","role":"placeholder","frame":[60,280,840,40],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":18,"color":"#808080"},"runs":[
+{"text":"Board update, ","font":"Arial","size":18,"color":"#808080"},
+{"text":"September 28, 2026","font":"Arial","size":18,"color":"#808080","field":"date","fieldEdit":
+{"file":"presentations/default-theme/presentation.yaml","path":"fields.date","source":"September 28, 2026"}}]}]},"edit":
+{"frame":
+{"path":"placeholders.subtitle.frame"},"text":
+{"path":"placeholders.subtitle","source":"Board update, ${date}"},"align":
+{"path":"placeholders.subtitle.align"},"valign":
+{"path":"placeholders.subtitle.valign"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"layout","rect":[60,180,840,90],"used":true},
+{"kind":"placeholder","name":"subtitle","owner":"layout","rect":[60,280,840,40],"used":true}]},
+{"id":"full-year","number":2,"title":"Full-year results","layout":"section","section":"Full-year results","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Confidential. Prepared for board discussion.","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"presentations/default-theme/presentation.yaml","path":"fields.footer","source":"Confidential. Prepared for board discussion."}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/section.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/section.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"2","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/section.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/section.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[60,200,840,70],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":40,"color":"#000000"},"runs":[
+{"text":"Full-year results","font":"Arial","size":40,"color":"#000000","field":"section","fieldEdit":
+{"file":"presentations/default-theme/presentation.yaml","path":"slides[2].section","source":"Full-year results"}}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"${section}"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"summary","owner":"slide","kind":"text","role":"placeholder","frame":[60,280,840,60],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":18,"color":"#808080"},"runs":[
+{"text":"Fiscal years 2023 to 2025, from the S-1/A filed June 3, 2026","font":"Arial","size":18,"color":"#808080"}]}]},"edit":
+{"frame":
+{"path":"placeholders.summary.frame"},"text":
+{"path":"placeholders.summary","source":"Fiscal years 2023 to 2025, from the S-1/A filed June 3, 2026"},"align":
+{"path":"placeholders.summary.align"},"valign":
+{"path":"placeholders.summary.valign"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"layout","rect":[60,200,840,70],"used":true},
+{"kind":"placeholder","name":"summary","owner":"layout","rect":[60,280,840,60],"used":true}]},
+{"id":"income-statement","number":3,"title":"Revenue rose $4.7B in 2025 while costs rose $7.7B","layout":"content","section":"Full-year results","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Confidential. Prepared for board discussion.","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"presentations/default-theme/presentation.yaml","path":"fields.footer","source":"Confidential. Prepared for board discussion."}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"3","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Revenue rose $4.7B in 2025 while costs rose $7.7B","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Revenue rose $4.7B in 2025 while costs rose $7.7B"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"table","owner":"slide","kind":"table","frame":[40,100,880,370],"table":
+{"widths":[400,160,160,160],"heights":[null,null,null,null,null,null,null,null,null,null],"cells":[
+{"row":1,"column":1,"rows":2,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"USD millions","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":1,"column":2,"rows":1,"columns":3,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"Fiscal year","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":2,"column":2,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"2023","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":2,"column":3,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"2024","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":2,"column":4,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"2025","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":3,"column":1,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Revenue","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":2,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"10,387","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":3,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"14,015","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":4,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"18,674","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":4,"column":1,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Cost of revenue","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":4,"column":2,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"6,110","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":4,"column":3,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"7,996","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":4,"column":4,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"9,451","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":5,"column":1,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Research and development","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":5,"column":2,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"2,105","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":5,"column":3,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"3,464","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":5,"column":4,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"8,643","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":6,"column":1,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Selling, general and administrative","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":6,"column":2,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"1,665","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":6,"column":3,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"1,813","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":6,"column":4,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"2,644","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":7,"column":1,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Restructuring charges","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":7,"column":2,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"237","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":7,"column":3,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"213","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":7,"column":4,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"487","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":8,"column":1,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Impairment","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":8,"column":2,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"3,775","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":8,"column":3,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"63","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":8,"column":4,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"38","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":9,"column":1,"rows":1,"columns":1,"borderTop":
+{"color":"#808080","width":0.75,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"Total costs and expenses","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":9,"column":2,"rows":1,"columns":1,"borderTop":
+{"color":"#808080","width":0.75,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"13,892","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":9,"column":3,"rows":1,"columns":1,"borderTop":
+{"color":"#808080","width":0.75,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"13,549","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":9,"column":4,"rows":1,"columns":1,"borderTop":
+{"color":"#808080","width":0.75,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"21,263","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":10,"column":1,"rows":1,"columns":1,"borderTop":
+{"color":"#000000","width":1,"dash":"solid"},"borderBottom":
+{"color":"#000000","width":2,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"Operating income (loss)","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":10,"column":2,"rows":1,"columns":1,"borderTop":
+{"color":"#000000","width":1,"dash":"solid"},"borderBottom":
+{"color":"#000000","width":2,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#C00000","bold":true},"runs":[
+{"text":"(3,505)","font":"Arial","size":16,"color":"#C00000","bold":true}]}]}},
+{"row":10,"column":3,"rows":1,"columns":1,"borderTop":
+{"color":"#000000","width":1,"dash":"solid"},"borderBottom":
+{"color":"#000000","width":2,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"466","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":10,"column":4,"rows":1,"columns":1,"borderTop":
+{"color":"#000000","width":1,"dash":"solid"},"borderBottom":
+{"color":"#000000","width":2,"dash":"solid"},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#C00000","bold":true},"runs":[
+{"text":"(2,589)","font":"Arial","size":16,"color":"#C00000","bold":true}]}]}}]},"edit":
+{"frame":
+{"path":"elements.table.frame","source":"[40, 100, 880, 370]"},"delete":
+{"path":"elements.table","source":"id: table\n    table: income-statement\n    frame: [40, 100, 880, 370]"}}},
+{"id":"source","owner":"slide","kind":"text","frame":[40,482,600,20],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":9,"color":"#808080","italic":true},"runs":[
+{"text":"Source: Acme S-1/A, consolidated statements of operations. USD millions.","font":"Arial","size":9,"color":"#808080","italic":true}]}]},"edit":
+{"frame":
+{"path":"elements.source.frame","source":"[40, 482, 600, 20]"},"text":
+{"path":"elements.source.text","source":"\"Source: Acme S-1/A, consolidated statements of operations. USD millions.\""},"delete":
+{"path":"elements.source","source":"id: source\n    text: \"Source: Acme S-1/A, consolidated statements of operations. USD millions.\"\n    style: source\n    frame: [40, 482, 600, 20]"},"fill":
+{"path":"elements.source.fill"},"stroke":
+{"path":"elements.source.stroke"},"strokeColor":
+{"path":"elements.source.stroke.color"},"strokeWidth":
+{"path":"elements.source.stroke.width"},"align":
+{"path":"elements.source.align"},"valign":
+{"path":"elements.source.valign"},"style":
+{"path":"elements.source.style","source":"source"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"segment-ebitda","number":4,"title":"Connectivity carries adjusted EBITDA as AI turns negative","layout":"content","section":"Full-year results","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Confidential. Prepared for board discussion.","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"presentations/default-theme/presentation.yaml","path":"fields.footer","source":"Confidential. Prepared for board discussion."}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"4","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Connectivity carries adjusted EBITDA as AI turns negative","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Connectivity carries adjusted EBITDA as AI turns negative"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"chart","owner":"slide","kind":"chart","frame":[40,100,430,380],"chart":
+{"type":"clustered_column","family":"column","grouping":"clustered","legend":"bottom","categories":["2023","2024","2025"],"series":[
+{"name":"Space","values":[997,1154,653],"type":"column","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$1.0B","$1.2B","$0.7B"]},
+{"name":"Connectivity","values":[1602,3849,7168],"type":"column","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$1.6B","$3.8B","$7.2B"]},
+{"name":"AI","values":[1222,347,-1237],"type":"column","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$1.2B","$0.3B","($1.2B)"]}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":-2000,"max":8000,"step":1000,"format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"gridlines":true,"reverse":false,"tickLabels":["($2.0B)","($1.0B)","$0.0B","$1.0B","$2.0B","$3.0B","$4.0B","$5.0B","$6.0B","$7.0B","$8.0B"]},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"overlap":0,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.chart.frame","source":"left"},"delete":
+{"path":"elements.chart","source":"id: chart\n    chart: segment-ebitda\n    frame: left"}}},
+{"id":"commentary","owner":"slide","kind":"text","frame":[490,100,430,380],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":6,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":18,"color":"#000000","bold":true},"runs":[
+{"text":"Adjusted EBITDA of $6.6B in 2025, up from $3.8B in 2023","font":"Arial","size":18,"color":"#000000","bold":true}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Connectivity: ","font":"Arial","size":16,"color":"#000000"},
+{"text":"$7.2B","font":"Arial","size":16,"color":"#4472C4","bold":true},
+{"text":", from $1.6B in 2023","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Space: $0.7B, down from $1.2B in 2024","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"AI: ","font":"Arial","size":16,"color":"#000000"},
+{"text":"–$1.2B","font":"Arial","size":16,"color":"#C00000"},
+{"text":", from $1.2B in 2023","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.commentary.frame","source":"right"},"text":
+{"path":"elements.commentary.text","source":"|\n      {.lead}\n      Adjusted EBITDA of $6.6B in 2025, up from $3.8B in 2023\n      - Connectivity: [$7.2B]{.emphasis}, from $1.6B in 2023\n      - Space: $0.7B, down from $1.2B in 2024\n      - AI: [–$1.2B]{.negative}, from $1.2B in 2023\n"},"delete":
+{"path":"elements.commentary","source":"id: commentary\n    text: |\n      {.lead}\n      Adjusted EBITDA of $6.6B in 2025, up from $3.8B in 2023\n      - Connectivity: [$7.2B]{.emphasis}, from $1.6B in 2023\n      - Space: $0.7B, down from $1.2B in 2024\n      - AI: [–$1.2B]{.negative}, from $1.2B in 2023\n    frame: right"},"fill":
+{"path":"elements.commentary.fill"},"stroke":
+{"path":"elements.commentary.stroke"},"strokeColor":
+{"path":"elements.commentary.stroke.color"},"strokeWidth":
+{"path":"elements.commentary.stroke.width"},"align":
+{"path":"elements.commentary.align"},"valign":
+{"path":"elements.commentary.valign"},"style":
+{"path":"elements.commentary.style"}}},
+{"id":"source","owner":"slide","kind":"text","frame":[40,482,430,20],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":9,"color":"#808080","italic":true},"runs":[
+{"text":"Source: Acme S-1/A, segment adjusted EBITDA.","font":"Arial","size":9,"color":"#808080","italic":true}]}]},"edit":
+{"frame":
+{"path":"elements.source.frame","source":"[40, 482, 430, 20]"},"text":
+{"path":"elements.source.text","source":"\"Source: Acme S-1/A, segment adjusted EBITDA.\""},"delete":
+{"path":"elements.source","source":"id: source\n    text: \"Source: Acme S-1/A, segment adjusted EBITDA.\"\n    style: source\n    frame: [40, 482, 430, 20]"},"fill":
+{"path":"elements.source.fill"},"stroke":
+{"path":"elements.source.stroke"},"strokeColor":
+{"path":"elements.source.stroke.color"},"strokeWidth":
+{"path":"elements.source.stroke.width"},"align":
+{"path":"elements.source.align"},"valign":
+{"path":"elements.source.valign"},"style":
+{"path":"elements.source.style","source":"source"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":true},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"operating-income-bridge","number":5,"title":"Connectivity profit did not cover AI losses in 2025","layout":"content","section":"Full-year results","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Confidential. Prepared for board discussion.","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"presentations/default-theme/presentation.yaml","path":"fields.footer","source":"Confidential. Prepared for board discussion."}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"5","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Connectivity profit did not cover AI losses in 2025","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Connectivity profit did not cover AI losses in 2025"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"space","owner":"slide","kind":"shape","frame":[40,120,260,70],"fill":"#DBDBDB","shape":"rounded_rectangle","adjust":
+{"corner":8},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Space","font":"Arial","size":16,"color":"#000000","bold":true}]},
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"–$0.7B","font":"Arial","size":16,"color":"#C00000"}]}]},"edit":
+{"frame":
+{"path":"elements.space.frame","source":"[40, 120, 260, 70]"},"text":
+{"path":"elements.space.text","source":"|\n      **Space**\n      [–$0.7B]{.negative}\n"},"delete":
+{"path":"elements.space","source":"id: space\n    shape: rounded_rectangle\n    adjust: { corner: 8 }\n    frame: [40, 120, 260, 70]\n    fill: accent3 lighter 60\n    stroke: none\n    text: |\n      **Space**\n      [–$0.7B]{.negative}\n"},"fill":
+{"path":"elements.space.fill","source":"accent3 lighter 60"},"stroke":
+{"path":"elements.space.stroke","source":"none"},"strokeColor":
+{"path":"elements.space.stroke.color"},"strokeWidth":
+{"path":"elements.space.stroke.width"},"align":
+{"path":"elements.space.align"},"valign":
+{"path":"elements.space.valign"},"style":
+{"path":"elements.space.style"}}},
+{"id":"connectivity","owner":"slide","kind":"shape","frame":[40,220,260,70],"fill":"#4472C4","shape":"rounded_rectangle","adjust":
+{"corner":8},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#FFFFFF"},"runs":[
+{"text":"Connectivity","font":"Arial","size":16,"color":"#FFFFFF","bold":true}]},
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#FFFFFF"},"runs":[
+{"text":"$4.4B","font":"Arial","size":16,"color":"#FFFFFF"}]}]},"edit":
+{"frame":
+{"path":"elements.connectivity.frame","source":"[40, 220, 260, 70]"},"text":
+{"path":"elements.connectivity.text","source":"|\n      **Connectivity**\n      $4.4B\n"},"delete":
+{"path":"elements.connectivity","source":"id: connectivity\n    shape: rounded_rectangle\n    adjust: { corner: 8 }\n    frame: [40, 220, 260, 70]\n    fill: accent1\n    stroke: none\n    color: light1\n    text: |\n      **Connectivity**\n      $4.4B\n"},"fill":
+{"path":"elements.connectivity.fill","source":"accent1"},"stroke":
+{"path":"elements.connectivity.stroke","source":"none"},"strokeColor":
+{"path":"elements.connectivity.stroke.color"},"strokeWidth":
+{"path":"elements.connectivity.stroke.width"},"align":
+{"path":"elements.connectivity.align"},"valign":
+{"path":"elements.connectivity.valign"},"style":
+{"path":"elements.connectivity.style"}}},
+{"id":"ai","owner":"slide","kind":"shape","frame":[40,320,260,70],"fill":"#DBDBDB","shape":"rounded_rectangle","adjust":
+{"corner":8},"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"AI","font":"Arial","size":16,"color":"#000000","bold":true}]},
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"–$6.4B","font":"Arial","size":16,"color":"#C00000"}]}]},"edit":
+{"frame":
+{"path":"elements.ai.frame","source":"[40, 320, 260, 70]"},"text":
+{"path":"elements.ai.text","source":"|\n      **AI**\n      [–$6.4B]{.negative}\n"},"delete":
+{"path":"elements.ai","source":"id: ai\n    shape: rounded_rectangle\n    adjust: { corner: 8 }\n    frame: [40, 320, 260, 70]\n    fill: accent3 lighter 60\n    stroke: none\n    text: |\n      **AI**\n      [–$6.4B]{.negative}\n"},"fill":
+{"path":"elements.ai.fill","source":"accent3 lighter 60"},"stroke":
+{"path":"elements.ai.stroke","source":"none"},"strokeColor":
+{"path":"elements.ai.stroke.color"},"strokeWidth":
+{"path":"elements.ai.stroke.width"},"align":
+{"path":"elements.ai.align"},"valign":
+{"path":"elements.ai.valign"},"style":
+{"path":"elements.ai.style"}}},
+{"id":"space-link","owner":"slide","kind":"line","stroke":
+{"color":"#808080","width":1.5,"dash":"solid"},"from":[310,155],"to":[590,245],"start":"oval","end":"triangle","edit":
+{"from":
+{"path":"elements.space-link.line.from","source":"[310, 155]"},"to":
+{"path":"elements.space-link.line.to","source":"[590, 245]"},"delete":
+{"path":"elements.space-link","source":"id: space-link\n    line: { from: [310, 155], to: [590, 245] }\n    stroke: { color: muted, width: 1.5 }\n    start: oval\n    end: triangle"},"stroke":
+{"path":"elements.space-link.stroke","source":"{ color: muted, width: 1.5 }"},"strokeColor":
+{"path":"elements.space-link.stroke.color","source":"muted"},"strokeWidth":
+{"path":"elements.space-link.stroke.width","source":"1.5"}}},
+{"id":"connectivity-link","owner":"slide","kind":"line","stroke":
+{"color":"#4472C4","width":2.5,"dash":"solid"},"from":[310,255],"to":[590,255],"start":"oval","end":"triangle","edit":
+{"from":
+{"path":"elements.connectivity-link.line.from","source":"[310, 255]"},"to":
+{"path":"elements.connectivity-link.line.to","source":"[590, 255]"},"delete":
+{"path":"elements.connectivity-link","source":"id: connectivity-link\n    line: { from: [310, 255], to: [590, 255] }\n    stroke: { color: accent1, width: 2.5 }\n    start: oval\n    end: triangle"},"stroke":
+{"path":"elements.connectivity-link.stroke","source":"{ color: accent1, width: 2.5 }"},"strokeColor":
+{"path":"elements.connectivity-link.stroke.color","source":"accent1"},"strokeWidth":
+{"path":"elements.connectivity-link.stroke.width","source":"2.5"}}},
+{"id":"ai-link","owner":"slide","kind":"line","stroke":
+{"color":"#C00000","width":1.5,"dash":"dash"},"from":[310,355],"to":[590,265],"start":"oval","end":"stealth","edit":
+{"from":
+{"path":"elements.ai-link.line.from","source":"[310, 355]"},"to":
+{"path":"elements.ai-link.line.to","source":"[590, 265]"},"delete":
+{"path":"elements.ai-link","source":"id: ai-link\n    line: { from: [310, 355], to: [590, 265] }\n    stroke: { color: negative, width: 1.5, dash: dash }\n    start: oval\n    end: stealth"},"stroke":
+{"path":"elements.ai-link.stroke","source":"{ color: negative, width: 1.5, dash: dash }"},"strokeColor":
+{"path":"elements.ai-link.stroke.color","source":"negative"},"strokeWidth":
+{"path":"elements.ai-link.stroke.width","source":"1.5"}}},
+{"id":"total","owner":"slide","kind":"shape","frame":[600,200,320,110],"fill":"#E7E6E6","stroke":
+{"color":"#000000","width":1,"dash":"solid"},"shape":"hexagon","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Operating loss","font":"Arial","size":16,"color":"#000000","bold":true}]},
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"–$2.6B","font":"Arial","size":24,"color":"#C00000"}]}]},"edit":
+{"frame":
+{"path":"elements.total.frame","source":"[600, 200, 320, 110]"},"text":
+{"path":"elements.total.text","source":"|\n      **Operating loss**\n      [–$2.6B]{.negative size=24}\n"},"delete":
+{"path":"elements.total","source":"id: total\n    shape: hexagon\n    frame: [600, 200, 320, 110]\n    fill: light2\n    stroke: { color: dark1, width: 1 }\n    text: |\n      **Operating loss**\n      [–$2.6B]{.negative size=24}\n"},"fill":
+{"path":"elements.total.fill","source":"light2"},"stroke":
+{"path":"elements.total.stroke","source":"{ color: dark1, width: 1 }"},"strokeColor":
+{"path":"elements.total.stroke.color","source":"dark1"},"strokeWidth":
+{"path":"elements.total.stroke.width","source":"1"},"align":
+{"path":"elements.total.align"},"valign":
+{"path":"elements.total.valign"},"style":
+{"path":"elements.total.style"}}},
+{"id":"source","owner":"slide","kind":"text","frame":[40,482,600,20],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":9,"color":"#808080","italic":true},"runs":[
+{"text":"Source: Acme S-1/A, reportable segments, fiscal 2025 operating income (loss).","font":"Arial","size":9,"color":"#808080","italic":true}]}]},"edit":
+{"frame":
+{"path":"elements.source.frame","source":"[40, 482, 600, 20]"},"text":
+{"path":"elements.source.text","source":"\"Source: Acme S-1/A, reportable segments, fiscal 2025 operating income (loss).\""},"delete":
+{"path":"elements.source","source":"id: source\n    text: \"Source: Acme S-1/A, reportable segments, fiscal 2025 operating income (loss).\"\n    style: source\n    frame: [40, 482, 600, 20]"},"fill":
+{"path":"elements.source.fill"},"stroke":
+{"path":"elements.source.stroke"},"strokeColor":
+{"path":"elements.source.stroke.color"},"strokeWidth":
+{"path":"elements.source.stroke.width"},"align":
+{"path":"elements.source.align"},"valign":
+{"path":"elements.source.valign"},"style":
+{"path":"elements.source.style","source":"source"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"first-half","number":6,"title":"First-half revenue rose to $12.5B as losses widened","layout":"content","section":"First half of 2026","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Confidential. Prepared for board discussion.","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"presentations/default-theme/presentation.yaml","path":"fields.footer","source":"Confidential. Prepared for board discussion."}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"6","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"First-half revenue rose to $12.5B as losses widened","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"First-half revenue rose to $12.5B as losses widened"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"h1-2025","owner":"slide","kind":"text","frame":[40,100,430,380],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":6,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":18,"color":"#000000","bold":true},"runs":[
+{"text":"First half of 2025","font":"Arial","size":18,"color":"#000000","bold":true}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Revenue: $8.1B","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Research and development: $3.5B","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Operating loss: $0.9B","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Net loss: $1.5B","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.h1-2025.frame","source":"left"},"text":
+{"path":"elements.h1-2025.text","source":"|\n      {.lead}\n      First half of 2025\n      - Revenue: $8.1B\n      - Research and development: $3.5B\n      - Operating loss: $0.9B\n      - Net loss: $1.5B\n"},"delete":
+{"path":"elements.h1-2025","source":"id: h1-2025\n    text: |\n      {.lead}\n      First half of 2025\n      - Revenue: $8.1B\n      - Research and development: $3.5B\n      - Operating loss: $0.9B\n      - Net loss: $1.5B\n    frame: left"},"fill":
+{"path":"elements.h1-2025.fill"},"stroke":
+{"path":"elements.h1-2025.stroke"},"strokeColor":
+{"path":"elements.h1-2025.stroke.color"},"strokeWidth":
+{"path":"elements.h1-2025.stroke.width"},"align":
+{"path":"elements.h1-2025.align"},"valign":
+{"path":"elements.h1-2025.valign"},"style":
+{"path":"elements.h1-2025.style"}}},
+{"id":"h1-2026","owner":"slide","kind":"text","frame":[490,100,430,380],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":6,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":18,"color":"#000000","bold":true},"runs":[
+{"text":"First half of 2026","font":"Arial","size":18,"color":"#000000","bold":true}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Revenue: ","font":"Arial","size":16,"color":"#000000"},
+{"text":"$12.5B","font":"Arial","size":16,"color":"#548235"}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Research and development: $7.1B","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Operating loss: ","font":"Arial","size":16,"color":"#000000"},
+{"text":"$2.1B","font":"Arial","size":16,"color":"#C00000"}]},
+{"align":"left","spaceBefore":6,"spaceAfter":0,"indent":18,"hanging":18,"bullet":"•","mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Net loss: ","font":"Arial","size":16,"color":"#000000"},
+{"text":"$4.8B","font":"Arial","size":16,"color":"#C00000"}]}]},"edit":
+{"frame":
+{"path":"elements.h1-2026.frame","source":"right"},"text":
+{"path":"elements.h1-2026.text","source":"|\n      {.lead}\n      First half of 2026\n      - Revenue: [$12.5B]{.positive}\n      - Research and development: $7.1B\n      - Operating loss: [$2.1B]{.negative}\n      - Net loss: [$4.8B]{.negative}\n"},"delete":
+{"path":"elements.h1-2026","source":"id: h1-2026\n    text: |\n      {.lead}\n      First half of 2026\n      - Revenue: [$12.5B]{.positive}\n      - Research and development: $7.1B\n      - Operating loss: [$2.1B]{.negative}\n      - Net loss: [$4.8B]{.negative}\n    frame: right"},"fill":
+{"path":"elements.h1-2026.fill"},"stroke":
+{"path":"elements.h1-2026.stroke"},"strokeColor":
+{"path":"elements.h1-2026.stroke.color"},"strokeWidth":
+{"path":"elements.h1-2026.stroke.width"},"align":
+{"path":"elements.h1-2026.align"},"valign":
+{"path":"elements.h1-2026.valign"},"style":
+{"path":"elements.h1-2026.style"}}},
+{"id":"source","owner":"slide","kind":"text","frame":[40,482,600,20],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":9,"color":"#808080","italic":true},"runs":[
+{"text":"Source: Acme 10-Q filed August 4, 2026, consolidated statements of operations.","font":"Arial","size":9,"color":"#808080","italic":true}]}]},"edit":
+{"frame":
+{"path":"elements.source.frame","source":"[40, 482, 600, 20]"},"text":
+{"path":"elements.source.text","source":"\"Source: Acme 10-Q filed August 4, 2026, consolidated statements of operations.\""},"delete":
+{"path":"elements.source","source":"id: source\n    text: \"Source: Acme 10-Q filed August 4, 2026, consolidated statements of operations.\"\n    style: source\n    frame: [40, 482, 600, 20]"},"fill":
+{"path":"elements.source.fill"},"stroke":
+{"path":"elements.source.stroke"},"strokeColor":
+{"path":"elements.source.stroke.color"},"strokeWidth":
+{"path":"elements.source.stroke.width"},"align":
+{"path":"elements.source.align"},"valign":
+{"path":"elements.source.valign"},"style":
+{"path":"elements.source.style","source":"source"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":true},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]}],"variants":[],"picks":[],"resolved":[],"comments":[],"fonts":[]}
