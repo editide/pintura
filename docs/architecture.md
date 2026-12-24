@@ -197,7 +197,7 @@ A theme can ship font files in `fonts/`, which the page registers under the fami
 
 ## Loading and provenance
 
-The loader parses YAML with YamlDotNet, keeping each node's file, line, and column, and rejects unknown keys as Libreta does.
+The loader parses YAML with saphyr-parser, keeping each node's file, line, and column, and rejects unknown keys as Libreta does.
 Every effective property can name its origin: `size 16 ← themes/acme/styles.yaml:4 text.size`.
 That answers "why is this 16pt" in one step, the question the blog post shows taking a scavenger hunt through a `.pptx`.
 
@@ -219,14 +219,14 @@ Looking at a presentation:
 - `--screenshot revenue`: a PNG of the rendered slide, the agent's way to look at it.
 - `--check`, and `--json` on any of these.
 
-Screenshots and text measurement need a browser whether or not anyone has the page open, so Pintura drives headless Chromium through Playwright.
-It launches an installed Edge or Chrome through Playwright's channels, so the measurement matches the browser most people preview in, and fetches Playwright's own headless Chromium only where neither is installed, as on WSL, where Windows' Edge can't be driven from Linux.
+Screenshots and text measurement need a browser whether or not anyone has the page open, so Pintura drives headless Chromium over its DevTools protocol.
+It launches an installed Edge or Chrome, so the measurement matches the browser most people preview in, and fetches a headless Chromium, the build Playwright pins, only where neither is installed, as on WSL, where Windows' Edge can't be driven from Linux.
 It sees the fonts fontconfig sees; on WSL, a `<dir>/mnt/c/Windows/Fonts</dir>` entry in `/etc/fonts/local.conf` gives it the Windows fonts, Office's included, and `--check` names that fix when a theme font is missing.
 A running server launches the browser on the first request and keeps it; without one, the command starts a headless server in the background, which keeps the browser until it has been idle five minutes.
 
 ## Preview
 
-The server is Libreta's: ASP.NET minimal API, file watchers over the presentation and its theme, server-sent events announcing changes, and load errors shown in the page rather than stopping the server.
+The server is Libreta's: axum, file watchers over the presentation and its theme, server-sent events announcing changes, and load errors shown in the page rather than stopping the server.
 It keeps Libreta's lifecycle too: launching a presentation already served reuses that server, `--url` prints the address without opening a tab, and the server stops shortly after its last tab closes.
 
 Each slide is a 960 × 540 stage in which one CSS pixel is one point, scaled to fit with a transform.
@@ -236,7 +236,7 @@ The page offers a sidebar of thumbnails grouped by section, one slide at fit, a 
 Overlays show areas, placeholders, and markers where checks fail.
 The inspector shows the selected element's findings, changes, and what its file sets, with every effective property and its provenance folded beneath.
 
-Charts reproduce PowerPoint's defaults (gap width, overlap, label placement), and every value axis is scaled in C# by `AxisScale.cs`, so the page draws it and the export fixes the same min, max, and step in PowerPoint.
+Charts reproduce PowerPoint's defaults (gap width, overlap, label placement), and every value axis is scaled in Rust by `axis_scale.rs`, so the page draws it and the export fixes the same min, max, and step in PowerPoint.
 Shapes are hand-written SVG paths; sixteen don't need a geometry evaluator.
 
 ## Fidelity: the preview is not PowerPoint
@@ -271,7 +271,7 @@ A selection of several elements moves or deletes as one request to `api/edit`, w
 
 Write-back is a patch, never a re-serialization.
 The loader keeps the source of each value, and the page sends it back with the edit: the value's key path, such as `elements.chart.frame`, where a list entry is named by its id, the source it drew, and the new value.
-`Patcher.cs` parses the file again, finds the value by its path, and replaces its span alone, preserving comments, formatting, and whatever else changed in the file since.
+`patcher.rs` parses the file again, finds the value by its path, and replaces its span alone, preserving comments, formatting, and whatever else changed in the file since.
 It reads the result back and tries the next way of writing the value, such as quoting it, until it reads as the edit meant.
 A value a gesture moves lands on a whole point or the edge it snapped to, and the rest keep the layout's values, to a hundredth of a point.
 
@@ -320,7 +320,7 @@ A presentation includes books with the `books:` entries Libreta uses to compose 
 - **Tracing**: Ctrl-clicking a linked number, in text, a table cell, or a chart's point, opens Libreta's inspector at that cell, so a board slide traces back to the filing.
 
 Pintura and Libreta each work without the other.
-The link crosses a process boundary, the Libreta CLI's JSON output, in `Books.cs`.
+The link crosses a process boundary, the Libreta CLI's JSON output, in `books.rs`.
 The loader reads every line of a book with one `libreta --lines`, the first time a slide references it, and each view a table presents with `libreta --view`, so a reference resolves where it is parsed and fails with the file and line like an unknown field.
 Answers are kept until a file in the book changes, so a reload for a slide's edit starts no Libreta.
 A reference stays a field in the model, named as written, and the scene fills it in with the book's value, remembering the book's entry in `presentation.yaml` as its origin; a chart or table from a book holds the values it read, as one from a CSV does.
@@ -383,14 +383,13 @@ Whether rasterizing happens in the CLI or the export service is for when it gets
 
 ## Stack and layout
 
-Everything mirrors Libreta: .NET 10, ASP.NET minimal API, YamlDotNet, and vanilla JavaScript with no build.
+Everything mirrors Libreta: Rust, axum, and vanilla JavaScript with no build.
 
 ```text
 pintura/
-  src/Pintura/              CLI, server, loader, model, checks, patcher, exporter, importer
-    Resources/              blank.pptx
-    wwwroot/                index.html, headless.html, slide.css, app.css, scripts, fonts/
-  src/Pintura.Tests/        C# tests, node page tests, fixtures/
+  crates/                   pintura-model, -loader, -scene, -edit, -browser, -export, -import, -server, and -cli
+  interface/                index.html, headless.html, slide.css, app.css, scripts, fonts/
+  tests/                    interface/ for the page's node tests, fixtures/
   themes/                   default/, acme/, meridian/
   presentations/            example/, board-update/, default-theme/, balance-sheet/
   scripts/                  install and build helpers

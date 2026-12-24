@@ -12,13 +12,13 @@ Presentation commands take the folder holding `presentation.yaml` before any opt
 scripts/install-from-source.sh
 ```
 
-The script builds Pintura in place and links `~/.local/bin/pintura` to the build, so run it again after changing the C#.
-`scripts/install-windows-from-wsl.sh [folder]` publishes a Debug build for Windows to `%USERPROFILE%\dev\pintura`, or the folder given, for Windows apps such as Claude Desktop that can't reach WSL; rerun it after any change, page included.
-Users install a release instead, with `curl -fsSL https://raw.githubusercontent.com/editide/pintura/main/install.sh | sh`, or `irm https://raw.githubusercontent.com/editide/pintura/main/install.ps1 | iex` on Windows, which put a self-contained build in `~/.local/lib/pintura` or `%LOCALAPPDATA%\Programs\pintura`; `PINTURA_RELEASE_URL` points either at other archives.
+The script builds Pintura in place and links `~/.local/bin/pintura` to the build, so run it again after changing the Rust.
+`scripts/install-windows-from-wsl.sh [folder]` builds for Windows into `%USERPROFILE%\dev\pintura`, or `pintura` in the folder given, for Windows apps such as Claude Desktop that can't reach WSL; rerun it after any change, page included.
+Users install a release instead, with `curl -fsSL https://raw.githubusercontent.com/editide/pintura/main/install.sh | sh`, or `irm https://raw.githubusercontent.com/editide/pintura/main/install.ps1 | iex` on Windows, which put a build in `~/.local/lib/pintura` or `%LOCALAPPDATA%\Programs\pintura`; `PINTURA_RELEASE_URL` points either at other archives.
 The preview, checks, screenshots, and the HTML and PDF exports need no account; `--export`, `--import`, and `--diff` against a `.pptx` run on editide's API and need an API key.
 `pintura --login` reads one from the dashboard, unechoed, or from standard input, checks it with editide's `whoami`, and keeps it in `pintura/account.json`: on Windows in the local application data folder, which stays on the machine, encrypted so only that Windows account can read it, and elsewhere under the user's config folder, readable only by its owner; `EDITIDE_API_KEY` stands in for the key while it's set, `--whoami` shows the plan and the slides exported this billing period, and `--logout` forgets the key.
-Pushing a `v*` tag runs `.github/workflows/release.yml`, which publishes trimmed, self-contained, multi-file builds for Linux, macOS (`arm64` and `x64`), and Windows, installs and checks each native build on its platform, and attaches them to a GitHub release of that tag, the newest of which the install scripts fetch.
-The build stays inside the repository because a development build serves the page from source.
+Pushing a `v*` tag runs `.github/workflows/release.yml`, which publishes builds for Linux, macOS (`arm64` and `x64`), and Windows, installs and checks each native build on its platform, and attaches them to a GitHub release of that tag, the newest of which the install scripts fetch.
+The build stays inside the repository because it serves the page from source.
 
 ## Read the format
 
@@ -337,8 +337,8 @@ Otherwise the first run starts a headless server in the background, which costs 
 It opens no tab, and stops after five minutes without a request; one started by an older build of Pintura is replaced.
 It holds none of the command's handles, so a shell reading the command's output is done when the command is, and the command finds its address in the instance registry.
 It writes to `headless-<process id>.log` in that same folder, which the command that started it relays while it runs and names if the server fails to start, and which the server deletes when it stops.
-The browser is an installed Edge, or else an installed Chrome, through Playwright's channels.
-Where neither is installed, as on WSL, whose Linux can't drive Windows' Edge, the first run fetches Playwright's headless Chromium, about 115 MB and 260 MB unpacked, into `~/.cache/ms-playwright` or wherever `PLAYWRIGHT_BROWSERS_PATH` points.
+The browser is an installed Edge, or else an installed Chrome or Chromium.
+Where neither is installed, as on WSL, whose Linux can't drive Windows' Edge, the first run fetches headless Chromium, about 120 MB and 260 MB unpacked, the build Playwright pins, into `~/.cache/ms-playwright` or wherever `PLAYWRIGHT_BROWSERS_PATH` points.
 `pintura --install-browser` fetches it up front, such as for a machine that is offline later, and goes through the proxy `HTTPS_PROXY` names.
 
 ## Export
@@ -417,10 +417,10 @@ It lists whatever it couldn't write back, and writes only into an empty folder o
 ## Develop
 
 ```bash
-dotnet watch --project src/Pintura run -- presentations/example
-dotnet test src/Pintura.Tests
-node --test src/Pintura.Tests/*.js
+cargo run -- presentations/example
+cargo test --workspace
+node --test tests/interface/*.js
 ```
 
-A Debug build serves `src/Pintura/wwwroot` from source, so an edit to the page reloads it without a rebuild.
-`scripts/refresh-pptx-fixtures.sh` re-exports and reads back the fixture decks under `src/Pintura.Tests/fixtures/pptx/` through editide's API when a fixture or mapping changes; pass fixture names to refresh a subset.
+A build serves `interface/` from the repository, so an edit to the page reloads it without a rebuild.
+`scripts/refresh-pptx-fixtures.sh` re-exports and reads back the fixture decks under `tests/fixtures/pptx/` through editide's API when a fixture or mapping changes; pass fixture names to refresh a subset.

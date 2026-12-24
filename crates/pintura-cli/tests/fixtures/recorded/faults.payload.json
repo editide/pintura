@@ -1,0 +1,1006 @@
+{"name":"Seeded faults","size":[960,540],"version":0,"sections":[
+{"slides":["overflow","shrunk","missing-font","long-table","low-contrast","runt-cell"]},
+{"name":"Geometry","slides":["off-slide","overlap","chart-label","near-miss","uneven-row","squeezed-axis","wide-table"]},
+{"name":"Consistency","slides":["moved-title","small-body","broken"]}],"slides":[
+{"id":"overflow","number":1,"title":"Text overflowing its box","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"1","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Text overflowing its box","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Text overflowing its box"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"body","owner":"slide","kind":"text","frame":[40,100,430,380],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Body text.","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.body.frame","source":"left"},"text":
+{"path":"elements.body.text","source":"Body text."},"delete":
+{"path":"elements.body","source":"id: body\n    text: Body text.\n    frame: left"},"fill":
+{"path":"elements.body.fill"},"stroke":
+{"path":"elements.body.stroke"},"strokeColor":
+{"path":"elements.body.stroke.color"},"strokeWidth":
+{"path":"elements.body.stroke.width"},"align":
+{"path":"elements.body.align"},"valign":
+{"path":"elements.body.valign"},"style":
+{"path":"elements.body.style"}}},
+{"id":"long","owner":"slide","kind":"text","frame":[490,100,430,40],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"One line of text.","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Another line of text.","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"A third line of text.","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"A fourth line of text.","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.long.frame","source":"[490, 100, 430, 40]"},"text":
+{"path":"elements.long.text","source":"|\n      One line of text.\n      Another line of text.\n      A third line of text.\n      A fourth line of text.\n"},"delete":
+{"path":"elements.long","source":"id: long\n    text: |\n      One line of text.\n      Another line of text.\n      A third line of text.\n      A fourth line of text.\n    frame: [490, 100, 430, 40]"},"fill":
+{"path":"elements.long.fill"},"stroke":
+{"path":"elements.long.stroke"},"strokeColor":
+{"path":"elements.long.stroke.color"},"strokeWidth":
+{"path":"elements.long.stroke.width"},"align":
+{"path":"elements.long.align"},"valign":
+{"path":"elements.long.valign"},"style":
+{"path":"elements.long.style"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"shrunk","number":2,"title":"Text shrunk below the theme's threshold","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"2","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Text shrunk below the theme's threshold","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Text shrunk below the theme's threshold"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"body","owner":"slide","kind":"text","frame":[40,100,430,380],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Body text.","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.body.frame","source":"left"},"text":
+{"path":"elements.body.text","source":"Body text."},"delete":
+{"path":"elements.body","source":"id: body\n    text: Body text.\n    frame: left"},"fill":
+{"path":"elements.body.fill"},"stroke":
+{"path":"elements.body.stroke"},"strokeColor":
+{"path":"elements.body.stroke.color"},"strokeWidth":
+{"path":"elements.body.stroke.width"},"align":
+{"path":"elements.body.align"},"valign":
+{"path":"elements.body.valign"},"style":
+{"path":"elements.body.style"}}},
+{"id":"squeezed","owner":"slide","kind":"text","frame":[490,100,430,40],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"shrink","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"One line of text.","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Another line of text.","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"A third line of text.","font":"Arial","size":16,"color":"#000000"}]},
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"A fourth line of text.","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.squeezed.frame","source":"[490, 100, 430, 40]"},"text":
+{"path":"elements.squeezed.text","source":"|\n      One line of text.\n      Another line of text.\n      A third line of text.\n      A fourth line of text.\n"},"delete":
+{"path":"elements.squeezed","source":"id: squeezed\n    text: |\n      One line of text.\n      Another line of text.\n      A third line of text.\n      A fourth line of text.\n    fit: shrink\n    frame: [490, 100, 430, 40]"},"fill":
+{"path":"elements.squeezed.fill"},"stroke":
+{"path":"elements.squeezed.stroke"},"strokeColor":
+{"path":"elements.squeezed.stroke.color"},"strokeWidth":
+{"path":"elements.squeezed.stroke.width"},"align":
+{"path":"elements.squeezed.align"},"valign":
+{"path":"elements.squeezed.valign"},"style":
+{"path":"elements.squeezed.style"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"missing-font","number":3,"title":"A font that isn't installed","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"3","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"A font that isn't installed","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"A font that isn't installed"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"body","owner":"slide","kind":"text","frame":[40,100,430,380],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Body text.","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.body.frame","source":"left"},"text":
+{"path":"elements.body.text","source":"Body text."},"delete":
+{"path":"elements.body","source":"id: body\n    text: Body text.\n    frame: left"},"fill":
+{"path":"elements.body.fill"},"stroke":
+{"path":"elements.body.stroke"},"strokeColor":
+{"path":"elements.body.stroke.color"},"strokeWidth":
+{"path":"elements.body.stroke.width"},"align":
+{"path":"elements.body.align"},"valign":
+{"path":"elements.body.valign"},"style":
+{"path":"elements.body.style"}}},
+{"id":"branded","owner":"slide","kind":"text","frame":[490,100,430,40],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Nonexistent Sans","size":16,"color":"#000000"},"runs":[
+{"text":"Set in a font nobody has.","font":"Nonexistent Sans","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.branded.frame","source":"[490, 100, 430, 40]"},"text":
+{"path":"elements.branded.text","source":"Set in a font nobody has."},"delete":
+{"path":"elements.branded","source":"id: branded\n    text: Set in a font nobody has.\n    font: Nonexistent Sans\n    frame: [490, 100, 430, 40]"},"fill":
+{"path":"elements.branded.fill"},"stroke":
+{"path":"elements.branded.stroke"},"strokeColor":
+{"path":"elements.branded.stroke.color"},"strokeWidth":
+{"path":"elements.branded.stroke.width"},"align":
+{"path":"elements.branded.align"},"valign":
+{"path":"elements.branded.valign"},"style":
+{"path":"elements.branded.style"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"long-table","number":4,"title":"Table rows growing past its frame","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"4","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Table rows growing past its frame","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Table rows growing past its frame"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"table","owner":"slide","kind":"table","frame":[40,100,880,150],"table":
+{"widths":[293.3333333333333,293.3333333333333,293.3333333333333],"heights":[null,120,null,null],"cells":[
+{"row":1,"column":1,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"segment","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":1,"column":2,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"revenue","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":1,"column":3,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"share","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":2,"column":1,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Space","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":2,"column":2,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"4086","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":2,"column":3,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"0.22","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":1,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Connectivity","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":2,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"11387","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":3,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"0.61","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":4,"column":1,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"AI","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":4,"column":2,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"3201","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":4,"column":3,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"0.17","font":"Arial","size":16,"color":"#000000"}]}]}}]},"edit":
+{"frame":
+{"path":"elements.table.frame","source":"[40, 100, 880, 150]"},"delete":
+{"path":"elements.table","source":"id: table\n    table: long\n    frame: [40, 100, 880, 150]"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"low-contrast","number":5,"title":"White text on gold","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"5","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"White text on gold","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"White text on gold"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"band","owner":"slide","kind":"text","frame":[40,120,430,40],"fill":"#FFC000","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#FFFFFF"},"runs":[
+{"text":"White on gold is hard for anyone to read.","font":"Arial","size":16,"color":"#FFFFFF"}]}]},"edit":
+{"frame":
+{"path":"elements.band.frame","source":"[40, 120, 430, 40]"},"text":
+{"path":"elements.band.text","source":"White on gold is hard for anyone to read."},"delete":
+{"path":"elements.band","source":"id: band\n    text: White on gold is hard for anyone to read.\n    fill: accent4\n    color: light1\n    frame: [40, 120, 430, 40]"},"fill":
+{"path":"elements.band.fill","source":"accent4"},"stroke":
+{"path":"elements.band.stroke"},"strokeColor":
+{"path":"elements.band.stroke.color"},"strokeWidth":
+{"path":"elements.band.stroke.width"},"align":
+{"path":"elements.band.align"},"valign":
+{"path":"elements.band.valign"},"style":
+{"path":"elements.band.style"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"runt-cell","number":6,"title":"A table cell wrapping onto one word","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"6","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"A table cell wrapping onto one word","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"A table cell wrapping onto one word"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"table","owner":"slide","kind":"table","frame":[40,100,295,150],"table":
+{"widths":[175,120],"heights":[null,null,null],"cells":[
+{"row":1,"column":1,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"segment","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":1,"column":2,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"revenue","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":2,"column":1,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Space and defence systems","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":2,"column":2,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"4086","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":1,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Connectivity","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":2,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"11387","font":"Arial","size":16,"color":"#000000"}]}]}}]},"edit":
+{"frame":
+{"path":"elements.table.frame","source":"[40, 100, 295, 150]"},"delete":
+{"path":"elements.table","source":"id: table\n    table: runt\n    frame: [40, 100, 295, 150]"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"off-slide","number":7,"title":"An element running off the slide","layout":"content","section":"Geometry","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"7","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"An element running off the slide","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"An element running off the slide"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"body","owner":"slide","kind":"text","frame":[40,100,430,380],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Body text.","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.body.frame","source":"left"},"text":
+{"path":"elements.body.text","source":"Body text."},"delete":
+{"path":"elements.body","source":"id: body\n    text: Body text.\n    frame: left"},"fill":
+{"path":"elements.body.fill"},"stroke":
+{"path":"elements.body.stroke"},"strokeColor":
+{"path":"elements.body.stroke.color"},"strokeWidth":
+{"path":"elements.body.stroke.width"},"align":
+{"path":"elements.body.align"},"valign":
+{"path":"elements.body.valign"},"style":
+{"path":"elements.body.style"}}},
+{"id":"note","owner":"slide","kind":"text","frame":[490,400,430,40],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","italic":true},"runs":[
+{"text":"A note.","font":"Arial","size":16,"color":"#000000","italic":true}]}]},"edit":
+{"frame":
+{"path":"elements.note.frame","source":"[490, 400, 430, 40]"},"text":
+{"path":"elements.note.text","source":"A note."},"delete":
+{"path":"elements.note","source":"id: note\n    text: A note.\n    italic: true\n    frame: [490, 400, 430, 40]"},"fill":
+{"path":"elements.note.fill"},"stroke":
+{"path":"elements.note.stroke"},"strokeColor":
+{"path":"elements.note.stroke.color"},"strokeWidth":
+{"path":"elements.note.stroke.width"},"align":
+{"path":"elements.note.align"},"valign":
+{"path":"elements.note.valign"},"style":
+{"path":"elements.note.style"}}},
+{"id":"badge","owner":"slide","kind":"shape","frame":[880,180,120,60],"fill":"#E7E6E6","stroke":
+{"color":"#808080","width":1,"dash":"solid"},"shape":"rectangle","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[]},"edit":
+{"frame":
+{"path":"elements.badge.frame","source":"[880, 180, 120, 60]"},"delete":
+{"path":"elements.badge","source":"id: badge\n    shape: rectangle\n    frame: [880, 180, 120, 60]"},"fill":
+{"path":"elements.badge.fill"},"stroke":
+{"path":"elements.badge.stroke"},"strokeColor":
+{"path":"elements.badge.stroke.color"},"strokeWidth":
+{"path":"elements.badge.stroke.width"},"align":
+{"path":"elements.badge.align"},"valign":
+{"path":"elements.badge.valign"},"style":
+{"path":"elements.badge.style"}}},
+{"id":"pointer","owner":"slide","kind":"shape","frame":[490,260,200,60],"fill":"#E7E6E6","stroke":
+{"color":"#808080","width":1,"dash":"solid"},"shape":"callout","tail":[600,360],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"center","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Look here.","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.pointer.frame","source":"[490, 260, 200, 60]"},"text":
+{"path":"elements.pointer.text","source":"Look here."},"delete":
+{"path":"elements.pointer","source":"id: pointer\n    shape: callout\n    frame: [490, 260, 200, 60]\n    tail: [600, 360]\n    text: Look here."},"fill":
+{"path":"elements.pointer.fill"},"stroke":
+{"path":"elements.pointer.stroke"},"strokeColor":
+{"path":"elements.pointer.stroke.color"},"strokeWidth":
+{"path":"elements.pointer.stroke.width"},"align":
+{"path":"elements.pointer.align"},"valign":
+{"path":"elements.pointer.valign"},"style":
+{"path":"elements.pointer.style"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"overlap","number":8,"title":"Elements that overlap","layout":"content","section":"Geometry","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"8","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Elements that overlap","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Elements that overlap"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"body","owner":"slide","kind":"text","frame":[40,100,430,380],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Body text.","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.body.frame","source":"left"},"text":
+{"path":"elements.body.text","source":"Body text."},"delete":
+{"path":"elements.body","source":"id: body\n    text: Body text.\n    frame: left"},"fill":
+{"path":"elements.body.fill"},"stroke":
+{"path":"elements.body.stroke"},"strokeColor":
+{"path":"elements.body.stroke.color"},"strokeWidth":
+{"path":"elements.body.stroke.width"},"align":
+{"path":"elements.body.align"},"valign":
+{"path":"elements.body.valign"},"style":
+{"path":"elements.body.style"}}},
+{"id":"note","owner":"slide","kind":"text","frame":[490,400,430,40],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","italic":true},"runs":[
+{"text":"A note.","font":"Arial","size":16,"color":"#000000","italic":true}]}]},"edit":
+{"frame":
+{"path":"elements.note.frame","source":"[490, 400, 430, 40]"},"text":
+{"path":"elements.note.text","source":"A note."},"delete":
+{"path":"elements.note","source":"id: note\n    text: A note.\n    italic: true\n    frame: [490, 400, 430, 40]"},"fill":
+{"path":"elements.note.fill"},"stroke":
+{"path":"elements.note.stroke"},"strokeColor":
+{"path":"elements.note.stroke.color"},"strokeWidth":
+{"path":"elements.note.stroke.width"},"align":
+{"path":"elements.note.align"},"valign":
+{"path":"elements.note.valign"},"style":
+{"path":"elements.note.style"}}},
+{"id":"first","owner":"slide","kind":"shape","frame":[490,100,200,100],"fill":"#E7E6E6","stroke":
+{"color":"#808080","width":1,"dash":"solid"},"shape":"rectangle","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[]},"edit":
+{"frame":
+{"path":"elements.first.frame","source":"[490, 100, 200, 100]"},"delete":
+{"path":"elements.first","source":"id: first\n    shape: rectangle\n    frame: [490, 100, 200, 100]"},"fill":
+{"path":"elements.first.fill"},"stroke":
+{"path":"elements.first.stroke"},"strokeColor":
+{"path":"elements.first.stroke.color"},"strokeWidth":
+{"path":"elements.first.stroke.width"},"align":
+{"path":"elements.first.align"},"valign":
+{"path":"elements.first.valign"},"style":
+{"path":"elements.first.style"}}},
+{"id":"second","owner":"slide","kind":"shape","frame":[640,160,200,100],"fill":"#E7E6E6","stroke":
+{"color":"#808080","width":1,"dash":"solid"},"shape":"rectangle","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[]},"edit":
+{"frame":
+{"path":"elements.second.frame","source":"[640, 160, 200, 100]"},"delete":
+{"path":"elements.second","source":"id: second\n    shape: rectangle\n    frame: [640, 160, 200, 100]"},"fill":
+{"path":"elements.second.fill"},"stroke":
+{"path":"elements.second.stroke"},"strokeColor":
+{"path":"elements.second.stroke.color"},"strokeWidth":
+{"path":"elements.second.stroke.width"},"align":
+{"path":"elements.second.align"},"valign":
+{"path":"elements.second.valign"},"style":
+{"path":"elements.second.style"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"chart-label","number":9,"title":"Text over a chart's labels","layout":"content","section":"Geometry","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"9","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Text over a chart's labels","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Text over a chart's labels"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"chart","owner":"slide","kind":"chart","frame":[40,100,880,380],"chart":
+{"type":"clustered_column","family":"column","grouping":"clustered","legend":"bottom","categories":["2024","2025"],"series":[
+{"name":"Space","values":[3796,4086],"type":"column","secondary":false},
+{"name":"Connectivity","values":[7599,11387],"type":"column","secondary":false}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":12000,"step":2000,"gridlines":true,"reverse":false},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"overlap":0,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.chart.frame","source":"content"},"delete":
+{"path":"elements.chart","source":"id: chart\n    chart: revenue\n    frame: content"}}},
+{"id":"note","owner":"slide","kind":"text","frame":[40,440,880,30],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"A note laid over the category axis.","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.note.frame","source":"[40, 440, 880, 30]"},"text":
+{"path":"elements.note.text","source":"A note laid over the category axis."},"delete":
+{"path":"elements.note","source":"id: note\n    text: A note laid over the category axis.\n    frame: [40, 440, 880, 30]"},"fill":
+{"path":"elements.note.fill"},"stroke":
+{"path":"elements.note.stroke"},"strokeColor":
+{"path":"elements.note.stroke.color"},"strokeWidth":
+{"path":"elements.note.stroke.width"},"align":
+{"path":"elements.note.align"},"valign":
+{"path":"elements.note.valign"},"style":
+{"path":"elements.note.style"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":true},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"near-miss","number":10,"title":"An edge that nearly meets an area","layout":"content","section":"Geometry","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"10","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"An edge that nearly meets an area","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"An edge that nearly meets an area"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"body","owner":"slide","kind":"text","frame":[42,100,430,380],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Body text.","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.body.frame","source":"[42, 100, 430, 380]"},"text":
+{"path":"elements.body.text","source":"Body text."},"delete":
+{"path":"elements.body","source":"id: body\n    text: Body text.\n    frame: [42, 100, 430, 380]"},"fill":
+{"path":"elements.body.fill"},"stroke":
+{"path":"elements.body.stroke"},"strokeColor":
+{"path":"elements.body.stroke.color"},"strokeWidth":
+{"path":"elements.body.stroke.width"},"align":
+{"path":"elements.body.align"},"valign":
+{"path":"elements.body.valign"},"style":
+{"path":"elements.body.style"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"uneven-row","number":11,"title":"A row of three unevenly spaced inside a box","layout":"content","section":"Geometry","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"11","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"A row of three unevenly spaced inside a box","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"A row of three unevenly spaced inside a box"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"box","owner":"slide","kind":"shape","frame":[40,120,400,160],"fill":"#E7E6E6","stroke":
+{"color":"#808080","width":1,"dash":"solid"},"shape":"rectangle","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[]},"edit":
+{"frame":
+{"path":"elements.box.frame","source":"[40, 120, 400, 160]"},"delete":
+{"path":"elements.box","source":"id: box\n    shape: rectangle\n    frame: [40, 120, 400, 160]"},"fill":
+{"path":"elements.box.fill"},"stroke":
+{"path":"elements.box.stroke"},"strokeColor":
+{"path":"elements.box.stroke.color"},"strokeWidth":
+{"path":"elements.box.stroke.width"},"align":
+{"path":"elements.box.align"},"valign":
+{"path":"elements.box.valign"},"style":
+{"path":"elements.box.style"}}},
+{"id":"first","owner":"slide","kind":"shape","frame":[80,180,80,40],"fill":"#E7E6E6","stroke":
+{"color":"#808080","width":1,"dash":"solid"},"shape":"rectangle","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[]},"edit":
+{"frame":
+{"path":"elements.first.frame","source":"[80, 180, 80, 40]"},"delete":
+{"path":"elements.first","source":"{ id: first, shape: rectangle, frame: [80, 180, 80, 40] }"},"fill":
+{"path":"elements.first.fill"},"stroke":
+{"path":"elements.first.stroke"},"strokeColor":
+{"path":"elements.first.stroke.color"},"strokeWidth":
+{"path":"elements.first.stroke.width"},"align":
+{"path":"elements.first.align"},"valign":
+{"path":"elements.first.valign"},"style":
+{"path":"elements.first.style"}}},
+{"id":"second","owner":"slide","kind":"shape","frame":[200,180,80,40],"fill":"#E7E6E6","stroke":
+{"color":"#808080","width":1,"dash":"solid"},"shape":"rectangle","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[]},"edit":
+{"frame":
+{"path":"elements.second.frame","source":"[200, 180, 80, 40]"},"delete":
+{"path":"elements.second","source":"{ id: second, shape: rectangle, frame: [200, 180, 80, 40] }"},"fill":
+{"path":"elements.second.fill"},"stroke":
+{"path":"elements.second.stroke"},"strokeColor":
+{"path":"elements.second.stroke.color"},"strokeWidth":
+{"path":"elements.second.stroke.width"},"align":
+{"path":"elements.second.align"},"valign":
+{"path":"elements.second.valign"},"style":
+{"path":"elements.second.style"}}},
+{"id":"third","owner":"slide","kind":"shape","frame":[300,180,80,40],"fill":"#E7E6E6","stroke":
+{"color":"#808080","width":1,"dash":"solid"},"shape":"rectangle","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"middle","fit":"none","wrap":true,"columns":1,"paragraphs":[]},"edit":
+{"frame":
+{"path":"elements.third.frame","source":"[300, 180, 80, 40]"},"delete":
+{"path":"elements.third","source":"{ id: third, shape: rectangle, frame: [300, 180, 80, 40] }"},"fill":
+{"path":"elements.third.fill"},"stroke":
+{"path":"elements.third.stroke"},"strokeColor":
+{"path":"elements.third.stroke.color"},"strokeWidth":
+{"path":"elements.third.stroke.width"},"align":
+{"path":"elements.third.align"},"valign":
+{"path":"elements.third.valign"},"style":
+{"path":"elements.third.style"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"squeezed-axis","number":12,"title":"A units line pressed against the value axis","layout":"content","section":"Geometry","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"12","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"A units line pressed against the value axis","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"A units line pressed against the value axis"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"units","owner":"slide","kind":"text","frame":[40,100,200,24],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"(in $ millions)","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.units.frame","source":"[40, 100, 200, 24]"},"text":
+{"path":"elements.units.text","source":"(in $ millions)"},"delete":
+{"path":"elements.units","source":"id: units\n    text: (in $ millions)\n    frame: [40, 100, 200, 24]"},"fill":
+{"path":"elements.units.fill"},"stroke":
+{"path":"elements.units.stroke"},"strokeColor":
+{"path":"elements.units.stroke.color"},"strokeWidth":
+{"path":"elements.units.stroke.width"},"align":
+{"path":"elements.units.align"},"valign":
+{"path":"elements.units.valign"},"style":
+{"path":"elements.units.style"}}},
+{"id":"chart","owner":"slide","kind":"chart","frame":[40,124,880,348],"chart":
+{"type":"clustered_column","family":"column","grouping":"clustered","legend":"bottom","categories":["2024","2025"],"series":[
+{"name":"Space","values":[3796,4086],"type":"column","secondary":false},
+{"name":"Connectivity","values":[7599,11387],"type":"column","secondary":false}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":12000,"step":2000,"gridlines":true,"reverse":false},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"overlap":0,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.chart.frame","source":"[40, 124, 880, 348]"},"delete":
+{"path":"elements.chart","source":"id: chart\n    chart: revenue\n    frame: [40, 124, 880, 348]"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"wide-table","number":13,"title":"Table columns wider than its frame","layout":"content","section":"Geometry","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"13","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Table columns wider than its frame","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Table columns wider than its frame"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"table","owner":"slide","kind":"table","frame":[40,100,880,380],"table":
+{"widths":[400,300,300],"heights":[null,null,null,null],"cells":[
+{"row":1,"column":1,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"segment","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":1,"column":2,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"revenue","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":1,"column":3,"rows":1,"columns":1,"fill":"#E7E6E6","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","bold":true},"runs":[
+{"text":"share","font":"Arial","size":16,"color":"#000000","bold":true}]}]}},
+{"row":2,"column":1,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Space","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":2,"column":2,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"4086","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":2,"column":3,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"0.22","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":1,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Connectivity","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":2,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"11387","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":3,"column":3,"rows":1,"columns":1,"fill":"#F3F3F3","text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"0.61","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":4,"column":1,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"AI","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":4,"column":2,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"3201","font":"Arial","size":16,"color":"#000000"}]}]}},
+{"row":4,"column":3,"rows":1,"columns":1,"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"0.17","font":"Arial","size":16,"color":"#000000"}]}]}}]},"edit":
+{"frame":
+{"path":"elements.table.frame","source":"content"},"delete":
+{"path":"elements.table","source":"id: table\n    table: wide\n    frame: content"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":true},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":false},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"moved-title","number":14,"title":"A title moved off its layout frame","layout":"content","section":"Consistency","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"14","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,30,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"A title moved off its layout frame","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame","source":"[40, 30, 880, 56]"},"text":
+{"path":"title.text","source":"A title moved off its layout frame"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"body","owner":"slide","kind":"text","frame":[40,100,430,380],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000"},"runs":[
+{"text":"Body text.","font":"Arial","size":16,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.body.frame","source":"left"},"text":
+{"path":"elements.body.text","source":"Body text."},"delete":
+{"path":"elements.body","source":"id: body\n    text: Body text.\n    frame: left"},"fill":
+{"path":"elements.body.fill"},"stroke":
+{"path":"elements.body.stroke"},"strokeColor":
+{"path":"elements.body.stroke.color"},"strokeWidth":
+{"path":"elements.body.stroke.width"},"align":
+{"path":"elements.body.align"},"valign":
+{"path":"elements.body.valign"},"style":
+{"path":"elements.body.style"}}},
+{"id":"note","owner":"slide","kind":"text","frame":[490,400,430,40],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":16,"color":"#000000","italic":true},"runs":[
+{"text":"A note.","font":"Arial","size":16,"color":"#000000","italic":true}]}]},"edit":
+{"frame":
+{"path":"elements.note.frame","source":"[490, 400, 430, 40]"},"text":
+{"path":"elements.note.text","source":"A note."},"delete":
+{"path":"elements.note","source":"id: note\n    text: A note.\n    italic: true\n    frame: [490, 400, 430, 40]"},"fill":
+{"path":"elements.note.fill"},"stroke":
+{"path":"elements.note.stroke"},"strokeColor":
+{"path":"elements.note.stroke.color"},"strokeWidth":
+{"path":"elements.note.stroke.width"},"align":
+{"path":"elements.note.align"},"valign":
+{"path":"elements.note.valign"},"style":
+{"path":"elements.note.style"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"small-body","number":15,"title":"Body text at another size","layout":"content","section":"Consistency","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Seeded faults","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/faults/presentation.yaml","path":"fields.footer","source":"Seeded faults"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"15","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Body text at another size","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Body text at another size"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"body","owner":"slide","kind":"text","frame":[40,100,430,380],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":14,"color":"#000000"},"runs":[
+{"text":"Body text.","font":"Arial","size":14,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"elements.body.frame","source":"left"},"text":
+{"path":"elements.body.text","source":"Body text."},"delete":
+{"path":"elements.body","source":"id: body\n    text: Body text.\n    size: 14\n    frame: left"},"fill":
+{"path":"elements.body.fill"},"stroke":
+{"path":"elements.body.stroke"},"strokeColor":
+{"path":"elements.body.stroke.color"},"strokeWidth":
+{"path":"elements.body.stroke.width"},"align":
+{"path":"elements.body.align"},"valign":
+{"path":"elements.body.valign"},"style":
+{"path":"elements.body.style"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"broken","number":16,"section":"Consistency","error":"unknown style nonexistent in tests/fixtures/faults/slides/broken.yaml:6; see pintura --docs styles"}],"variants":[],"picks":[],"resolved":[],"comments":[],"fonts":[]}

@@ -22,7 +22,7 @@ In particular, only text is a placeholder; charts, tables and pictures take an a
 `presentations/board-update` is a five-slide one on Meridian, a banker's theme in Arial with no callouts.
 `presentations/default-theme` and `presentations/balance-sheet` are on the default theme, written by agents that read only `docs/topics`.
 All four tell Acme's story, and are the fixtures the loader and renderer are built against, and must check clean.
-`src/Pintura.Tests/fixtures/faults` seeds one fault per slide for the checks to find, and `src/Pintura.Tests/fixtures/charts` draws every chart type.
+`tests/fixtures/faults` seeds one fault per slide for the checks to find, and `tests/fixtures/charts` draws every chart type.
 
 ## Conventions
 
@@ -35,11 +35,14 @@ Units are points, and every default lives in a theme file.
 ## Running it
 
 ```bash
-dotnet watch --project src/Pintura run -- presentations/example
+cargo run -- presentations/example
 ```
 
+Presentations and the page reload as you edit; Rust does not.
+Launching a presentation that is already served reuses the old server, so stop it before running a rebuilt one.
+
 Start a server only when the user asks to review something, since starting one opens a tab in their browser.
-Before killing processes, check for an instance the user is already running with `pgrep -af Pintura`, and match `pkill` patterns tightly enough to spare it.
+Before killing processes, check for an instance the user is already running with `pgrep -af pintura`, and match `pkill` patterns tightly enough to spare it.
 Headless servers show up there as `--headless-server`; they are safe to kill, and a rebuild replaces them on the next command anyway.
 `--list`, `--slide`, and `--element` answer most questions without a server.
 When asked to go through the comments, run `--comments`, make each change, and mark each entry in `comments.yaml`, or its last reply when it has replies, `done:` with what changed or `skipped:` with why, leaving the reviewer to resolve or answer it.
@@ -47,18 +50,17 @@ Resolve only the comments the reviewer names, with `--resolve`, never by deletin
 
 ## Code
 
-The stack mirrors Libreta's: .NET 10, ASP.NET minimal API, YamlDotNet, and vanilla JavaScript served from source with no build step.
-On WSL, use a Linux SDK inside the distribution, never `dotnet.exe`.
+The stack mirrors Libreta's: Rust, axum, and vanilla JavaScript served from source with no build step.
 
-`Payload.cs` resolves the model into what the page draws, so change it and `wwwroot/app.js` together.
+`pintura-scene`'s `payload.rs` resolves the model into what the page draws, so change it and `interface/app.js` together.
 Export and import draw every fixture as the preview does, except what the export's warnings list.
 Gaps in editide's tools are fixed on editide's side; drop the exporter's workaround for each as it lands.
-The exporter's notes on those workarounds go through `Workaround`, which release builds compile out.
-Tests live in `src/Pintura.Tests`: `dotnet test src/Pintura.Tests` for the C#, and `node --test src/Pintura.Tests/*.js` for the page.
+The exporter's notes on those workarounds go through `Workarounds`, which release builds leave out.
+Test the Rust with `cargo test --workspace`, and the page with `node --test tests/interface/*.js`.
+`recorded_output_tests.rs` compares what Pintura prints with recordings; when a change to it is meant, run that test with `PINTURA_RECORD=1` and review the recordings' diff.
 
 ## Style
 
-- Two blank lines before the closing brace of a class with behavior; none for data-only types.
 - Markdown gets one sentence per line.
 - Comments earn their place or do not appear.
   Write for someone reading the file cold, never narrating the edit — git already records what changed.

@@ -1,0 +1,161 @@
+$ pintura presentations/example --element revenue takeaway
+revenue/takeaway: shape on the slide, presentations/example/slides/revenue.yaml:8 elements.takeaway
+  frame          [490, 100, 430, 170]          ← presentations/example/slides/revenue.yaml:11 elements.takeaway.frame
+  shape          rounded_rectangle             ← presentations/example/slides/revenue.yaml:9 elements.takeaway.shape
+  adjust.corner  8                             ← presentations/example/slides/revenue.yaml:10 elements.takeaway.adjust.corner
+  fill           accent1 lighter 80 (#C6DCF0)  ← presentations/example/slides/revenue.yaml:12 elements.takeaway.fill
+  style          callout                       ← presentations/example/slides/revenue.yaml:14 elements.takeaway.style
+  stroke         none                          ← presentations/example/slides/revenue.yaml:13 elements.takeaway.stroke
+  font           body (Arial)                  ← themes/acme/styles.yaml:2 text.font
+  size           16                            ← themes/acme/styles.yaml:29 styles.callout.size
+  color          dark2 (#1F3A5F)               ← themes/acme/styles.yaml:29 styles.callout.color
+  align          left                          ← presentations/example/slides/revenue.yaml:15 elements.takeaway.align
+  valign         top                           ← presentations/example/slides/revenue.yaml:16 elements.takeaway.valign
+  insets         [7.2, 3.6, 7.2, 3.6]          ← themes/acme/styles.yaml:7 text.insets
+
+  paragraph 1 {.lead}: "2025 revenue by segment"
+    size         18    ← themes/acme/styles.yaml:27 styles.lead.size
+    bold         true  ← themes/acme/styles.yaml:27 styles.lead.bold
+    space_after  6     ← themes/acme/styles.yaml:27 styles.lead.space_after
+
+  paragraph 2 level 1: "Connectivity: $11.4B"
+    bullet        •   ← themes/acme/styles.yaml:9 text.levels.1.bullet
+    indent        18  ← themes/acme/styles.yaml:9 text.levels.1.indent
+    hanging       18  ← themes/acme/styles.yaml:9 text.levels.1.indent
+    space_before  6   ← themes/acme/styles.yaml:9 text.levels.1.space_before
+    run "Connectivity: "
+    run "$11.4B" .emphasis
+      color  accent1 (#1F4E79)  ← themes/acme/styles.yaml:33 styles.emphasis.color
+      bold   true               ← themes/acme/styles.yaml:33 styles.emphasis.bold
+
+  paragraph 3 level 1: "Space: $4.1B"
+    bullet        •   ← themes/acme/styles.yaml:9 text.levels.1.bullet
+    indent        18  ← themes/acme/styles.yaml:9 text.levels.1.indent
+    hanging       18  ← themes/acme/styles.yaml:9 text.levels.1.indent
+    space_before  6   ← themes/acme/styles.yaml:9 text.levels.1.space_before
+
+  paragraph 4 level 1: "AI: $3.2B"
+    bullet        •   ← themes/acme/styles.yaml:9 text.levels.1.bullet
+    indent        18  ← themes/acme/styles.yaml:9 text.levels.1.indent
+    hanging       18  ← themes/acme/styles.yaml:9 text.levels.1.indent
+    space_before  6   ← themes/acme/styles.yaml:9 text.levels.1.space_before
+
+$ pintura presentations/example --element revenue takeaway --json
+{"slide":"revenue","id":"takeaway","owner":"slide","kind":"shape","origin":"presentations/example/slides/revenue.yaml:8 elements.takeaway","properties":[{"key":"frame","value":[490,100,430,170],"origin":"presentations/example/slides/revenue.yaml:11 elements.takeaway.frame"},{"key":"shape","value":"rounded_rectangle","origin":"presentations/example/slides/revenue.yaml:9 elements.takeaway.shape"},{"key":"adjust.corner","value":8,"origin":"presentations/example/slides/revenue.yaml:10 elements.takeaway.adjust.corner"},{"key":"fill","value":"accent1 lighter 80","display":"accent1 lighter 80 (#C6DCF0)","origin":"presentations/example/slides/revenue.yaml:12 elements.takeaway.fill"},{"key":"style","value":"callout","origin":"presentations/example/slides/revenue.yaml:14 elements.takeaway.style"},{"key":"stroke","value":"none","origin":"presentations/example/slides/revenue.yaml:13 elements.takeaway.stroke"},{"key":"font","value":"body","display":"body (Arial)","origin":"themes/acme/styles.yaml:2 text.font"},{"key":"size","value":16,"origin":"themes/acme/styles.yaml:29 styles.callout.size"},{"key":"color","value":"dark2","display":"dark2 (#1F3A5F)","origin":"themes/acme/styles.yaml:29 styles.callout.color"},{"key":"align","value":"left","origin":"presentations/example/slides/revenue.yaml:15 elements.takeaway.align"},{"key":"valign","value":"top","origin":"presentations/example/slides/revenue.yaml:16 elements.takeaway.valign"},{"key":"insets","value":[7.2,3.6,7.2,3.6],"origin":"themes/acme/styles.yaml:7 text.insets"}],"paragraphs":[{"number":1,"text":"2025 revenue by segment","level":0,"style":"lead","properties":[{"key":"size","value":18,"origin":"themes/acme/styles.yaml:27 styles.lead.size"},{"key":"bold","value":true,"origin":"themes/acme/styles.yaml:27 styles.lead.bold"},{"key":"space_after","value":6,"origin":"themes/acme/styles.yaml:27 styles.lead.space_after"}],"runs":[]},{"number":2,"text":"Connectivity: $11.4B","level":1,"properties":[{"key":"bullet","value":"•","origin":"themes/acme/styles.yaml:9 text.levels.1.bullet"},{"key":"indent","value":18,"origin":"themes/acme/styles.yaml:9 text.levels.1.indent"},{"key":"hanging","value":18,"origin":"themes/acme/styles.yaml:9 text.levels.1.indent"},{"key":"space_before","value":6,"origin":"themes/acme/styles.yaml:9 text.levels.1.space_before"}],"runs":[{"text":"Connectivity: ","properties":[]},{"text":"$11.4B","styles":["emphasis"],"properties":[{"key":"color","value":"accent1","display":"accent1 (#1F4E79)","origin":"themes/acme/styles.yaml:33 styles.emphasis.color"},{"key":"bold","value":true,"origin":"themes/acme/styles.yaml:33 styles.emphasis.bold"}]}]},{"number":3,"text":"Space: $4.1B","level":1,"properties":[{"key":"bullet","value":"•","origin":"themes/acme/styles.yaml:9 text.levels.1.bullet"},{"key":"indent","value":18,"origin":"themes/acme/styles.yaml:9 text.levels.1.indent"},{"key":"hanging","value":18,"origin":"themes/acme/styles.yaml:9 text.levels.1.indent"},{"key":"space_before","value":6,"origin":"themes/acme/styles.yaml:9 text.levels.1.space_before"}],"runs":[]},{"number":4,"text":"AI: $3.2B","level":1,"properties":[{"key":"bullet","value":"•","origin":"themes/acme/styles.yaml:9 text.levels.1.bullet"},{"key":"indent","value":18,"origin":"themes/acme/styles.yaml:9 text.levels.1.indent"},{"key":"hanging","value":18,"origin":"themes/acme/styles.yaml:9 text.levels.1.indent"},{"key":"space_before","value":6,"origin":"themes/acme/styles.yaml:9 text.levels.1.space_before"}],"runs":[]}]}
+
+$ pintura presentations/example --element capital connectivity
+capital/connectivity: shape on the slide, presentations/example/slides/capital.yaml:9 elements.connectivity
+  frame          [40, 124, 200, 72]    ← presentations/example/slides/capital.yaml:12 elements.connectivity.frame
+  shape          rounded_rectangle     ← presentations/example/slides/capital.yaml:10 elements.connectivity.shape
+  adjust.corner  6                     ← presentations/example/slides/capital.yaml:11 elements.connectivity.adjust.corner
+  fill           light2 (#E9EDF2)      ← themes/acme/styles.yaml:30 styles.tile.fill
+  style          tile                  ← presentations/example/slides/capital.yaml:13 elements.connectivity.style
+  stroke         none                  ← themes/acme/styles.yaml:30 styles.tile.stroke
+  font           body (Arial)          ← themes/acme/styles.yaml:2 text.font
+  size           16                    ← themes/acme/styles.yaml:3 text.size
+  color          dark1 (#1B1B1B)       ← themes/acme/styles.yaml:4 text.color
+  align          center                ← themes/acme/styles.yaml:13 shape_text.align
+  valign         middle                ← themes/acme/styles.yaml:13 shape_text.valign
+  insets         [7.2, 3.6, 7.2, 3.6]  ← themes/acme/styles.yaml:7 text.insets
+
+  paragraph 1: "Connectivity"
+
+  paragraph 2: "$4.7B"
+    run "$4.7B" .figure .positive
+      font   heading (Georgia)   ← themes/acme/styles.yaml:28 styles.figure.font
+      size   28                  ← themes/acme/styles.yaml:28 styles.figure.size
+      color  positive (#3B8F5A)  ← themes/acme/styles.yaml:34 styles.positive.color
+      bold   true                ← themes/acme/styles.yaml:28 styles.figure.bold
+
+$ pintura presentations/example --element capital connectivity --json
+{"slide":"capital","id":"connectivity","owner":"slide","kind":"shape","origin":"presentations/example/slides/capital.yaml:9 elements.connectivity","properties":[{"key":"frame","value":[40,124,200,72],"origin":"presentations/example/slides/capital.yaml:12 elements.connectivity.frame"},{"key":"shape","value":"rounded_rectangle","origin":"presentations/example/slides/capital.yaml:10 elements.connectivity.shape"},{"key":"adjust.corner","value":6,"origin":"presentations/example/slides/capital.yaml:11 elements.connectivity.adjust.corner"},{"key":"fill","value":"light2","display":"light2 (#E9EDF2)","origin":"themes/acme/styles.yaml:30 styles.tile.fill"},{"key":"style","value":"tile","origin":"presentations/example/slides/capital.yaml:13 elements.connectivity.style"},{"key":"stroke","value":"none","origin":"themes/acme/styles.yaml:30 styles.tile.stroke"},{"key":"font","value":"body","display":"body (Arial)","origin":"themes/acme/styles.yaml:2 text.font"},{"key":"size","value":16,"origin":"themes/acme/styles.yaml:3 text.size"},{"key":"color","value":"dark1","display":"dark1 (#1B1B1B)","origin":"themes/acme/styles.yaml:4 text.color"},{"key":"align","value":"center","origin":"themes/acme/styles.yaml:13 shape_text.align"},{"key":"valign","value":"middle","origin":"themes/acme/styles.yaml:13 shape_text.valign"},{"key":"insets","value":[7.2,3.6,7.2,3.6],"origin":"themes/acme/styles.yaml:7 text.insets"}],"paragraphs":[{"number":1,"text":"Connectivity","level":0,"properties":[],"runs":[]},{"number":2,"text":"$4.7B","level":0,"properties":[],"runs":[{"text":"$4.7B","styles":["figure","positive"],"properties":[{"key":"font","value":"heading","display":"heading (Georgia)","origin":"themes/acme/styles.yaml:28 styles.figure.font"},{"key":"size","value":28,"origin":"themes/acme/styles.yaml:28 styles.figure.size"},{"key":"color","value":"positive","display":"positive (#3B8F5A)","origin":"themes/acme/styles.yaml:34 styles.positive.color"},{"key":"bold","value":true,"origin":"themes/acme/styles.yaml:28 styles.figure.bold"}]}]}]}
+
+$ pintura presentations/example --element capital ai
+capital/ai: shape on the slide, presentations/example/slides/capital.yaml:17 elements.ai
+  frame          [40, 228, 200, 72]    ← presentations/example/slides/capital.yaml:20 elements.ai.frame
+  shape          rounded_rectangle     ← presentations/example/slides/capital.yaml:18 elements.ai.shape
+  adjust.corner  6                     ← presentations/example/slides/capital.yaml:19 elements.ai.adjust.corner
+  fill           light2 (#E9EDF2)      ← themes/acme/styles.yaml:30 styles.tile.fill
+  style          tile                  ← presentations/example/slides/capital.yaml:21 elements.ai.style
+  stroke         none                  ← themes/acme/styles.yaml:30 styles.tile.stroke
+  font           body (Arial)          ← themes/acme/styles.yaml:2 text.font
+  size           16                    ← themes/acme/styles.yaml:3 text.size
+  color          dark1 (#1B1B1B)       ← themes/acme/styles.yaml:4 text.color
+  align          center                ← themes/acme/styles.yaml:13 shape_text.align
+  valign         middle                ← themes/acme/styles.yaml:13 shape_text.valign
+  insets         [7.2, 3.6, 7.2, 3.6]  ← themes/acme/styles.yaml:7 text.insets
+
+  paragraph 1: "AI"
+
+  paragraph 2: "$0.5B"
+    run "$0.5B" .figure
+      font  heading (Georgia)  ← themes/acme/styles.yaml:28 styles.figure.font
+      size  28                 ← themes/acme/styles.yaml:28 styles.figure.size
+      bold  true               ← themes/acme/styles.yaml:28 styles.figure.bold
+
+$ pintura presentations/example --element capital ai --json
+{"slide":"capital","id":"ai","owner":"slide","kind":"shape","origin":"presentations/example/slides/capital.yaml:17 elements.ai","properties":[{"key":"frame","value":[40,228,200,72],"origin":"presentations/example/slides/capital.yaml:20 elements.ai.frame"},{"key":"shape","value":"rounded_rectangle","origin":"presentations/example/slides/capital.yaml:18 elements.ai.shape"},{"key":"adjust.corner","value":6,"origin":"presentations/example/slides/capital.yaml:19 elements.ai.adjust.corner"},{"key":"fill","value":"light2","display":"light2 (#E9EDF2)","origin":"themes/acme/styles.yaml:30 styles.tile.fill"},{"key":"style","value":"tile","origin":"presentations/example/slides/capital.yaml:21 elements.ai.style"},{"key":"stroke","value":"none","origin":"themes/acme/styles.yaml:30 styles.tile.stroke"},{"key":"font","value":"body","display":"body (Arial)","origin":"themes/acme/styles.yaml:2 text.font"},{"key":"size","value":16,"origin":"themes/acme/styles.yaml:3 text.size"},{"key":"color","value":"dark1","display":"dark1 (#1B1B1B)","origin":"themes/acme/styles.yaml:4 text.color"},{"key":"align","value":"center","origin":"themes/acme/styles.yaml:13 shape_text.align"},{"key":"valign","value":"middle","origin":"themes/acme/styles.yaml:13 shape_text.valign"},{"key":"insets","value":[7.2,3.6,7.2,3.6],"origin":"themes/acme/styles.yaml:7 text.insets"}],"paragraphs":[{"number":1,"text":"AI","level":0,"properties":[],"runs":[]},{"number":2,"text":"$0.5B","level":0,"properties":[],"runs":[{"text":"$0.5B","styles":["figure"],"properties":[{"key":"font","value":"heading","display":"heading (Georgia)","origin":"themes/acme/styles.yaml:28 styles.figure.font"},{"key":"size","value":28,"origin":"themes/acme/styles.yaml:28 styles.figure.size"},{"key":"bold","value":true,"origin":"themes/acme/styles.yaml:28 styles.figure.bold"}]}]}]}
+
+$ pintura presentations/example --element capital space
+capital/space: shape on the slide, presentations/example/slides/capital.yaml:25 elements.space
+  frame          [40, 332, 200, 72]    ← presentations/example/slides/capital.yaml:28 elements.space.frame
+  shape          rounded_rectangle     ← presentations/example/slides/capital.yaml:26 elements.space.shape
+  adjust.corner  6                     ← presentations/example/slides/capital.yaml:27 elements.space.adjust.corner
+  fill           light2 (#E9EDF2)      ← themes/acme/styles.yaml:30 styles.tile.fill
+  style          tile                  ← presentations/example/slides/capital.yaml:29 elements.space.style
+  stroke         none                  ← themes/acme/styles.yaml:30 styles.tile.stroke
+  font           body (Arial)          ← themes/acme/styles.yaml:2 text.font
+  size           16                    ← themes/acme/styles.yaml:3 text.size
+  color          dark1 (#1B1B1B)       ← themes/acme/styles.yaml:4 text.color
+  align          center                ← themes/acme/styles.yaml:13 shape_text.align
+  valign         middle                ← themes/acme/styles.yaml:13 shape_text.valign
+  insets         [7.2, 3.6, 7.2, 3.6]  ← themes/acme/styles.yaml:7 text.insets
+
+  paragraph 1: "Space"
+
+  paragraph 2: "($0.6B)"
+    run "($0.6B)" .figure .negative
+      font   heading (Georgia)   ← themes/acme/styles.yaml:28 styles.figure.font
+      size   28                  ← themes/acme/styles.yaml:28 styles.figure.size
+      color  negative (#C0392B)  ← themes/acme/styles.yaml:35 styles.negative.color
+      bold   true                ← themes/acme/styles.yaml:28 styles.figure.bold
+
+$ pintura presentations/example --element capital space --json
+{"slide":"capital","id":"space","owner":"slide","kind":"shape","origin":"presentations/example/slides/capital.yaml:25 elements.space","properties":[{"key":"frame","value":[40,332,200,72],"origin":"presentations/example/slides/capital.yaml:28 elements.space.frame"},{"key":"shape","value":"rounded_rectangle","origin":"presentations/example/slides/capital.yaml:26 elements.space.shape"},{"key":"adjust.corner","value":6,"origin":"presentations/example/slides/capital.yaml:27 elements.space.adjust.corner"},{"key":"fill","value":"light2","display":"light2 (#E9EDF2)","origin":"themes/acme/styles.yaml:30 styles.tile.fill"},{"key":"style","value":"tile","origin":"presentations/example/slides/capital.yaml:29 elements.space.style"},{"key":"stroke","value":"none","origin":"themes/acme/styles.yaml:30 styles.tile.stroke"},{"key":"font","value":"body","display":"body (Arial)","origin":"themes/acme/styles.yaml:2 text.font"},{"key":"size","value":16,"origin":"themes/acme/styles.yaml:3 text.size"},{"key":"color","value":"dark1","display":"dark1 (#1B1B1B)","origin":"themes/acme/styles.yaml:4 text.color"},{"key":"align","value":"center","origin":"themes/acme/styles.yaml:13 shape_text.align"},{"key":"valign","value":"middle","origin":"themes/acme/styles.yaml:13 shape_text.valign"},{"key":"insets","value":[7.2,3.6,7.2,3.6],"origin":"themes/acme/styles.yaml:7 text.insets"}],"paragraphs":[{"number":1,"text":"Space","level":0,"properties":[],"runs":[]},{"number":2,"text":"($0.6B)","level":0,"properties":[],"runs":[{"text":"($0.6B)","styles":["figure","negative"],"properties":[{"key":"font","value":"heading","display":"heading (Georgia)","origin":"themes/acme/styles.yaml:28 styles.figure.font"},{"key":"size","value":28,"origin":"themes/acme/styles.yaml:28 styles.figure.size"},{"key":"color","value":"negative","display":"negative (#C0392B)","origin":"themes/acme/styles.yaml:35 styles.negative.color"},{"key":"bold","value":true,"origin":"themes/acme/styles.yaml:28 styles.figure.bold"}]}]}]}
+
+$ pintura tests/fixtures/charts --element lines left
+lines/left: chart on the slide, tests/fixtures/charts/slides/lines.yaml:5 elements.left
+  frame                             left [40, 100, 430, 380]                  ← tests/fixtures/charts/slides/lines.yaml:7 elements.left.frame
+  chart                             line                                      ← tests/fixtures/charts/slides/lines.yaml:6 elements.left.chart
+  type                              line                                      ← tests/fixtures/charts/charts/line.yaml:1 type
+  data                              segment-revenue.csv                       ← tests/fixtures/charts/charts/line.yaml:3 data
+  series.Space.dash                 dash                                      ← tests/fixtures/charts/charts/line.yaml:9 series.Space.dash
+  series.Space.data_labels.show     none                                      ← tests/fixtures/charts/charts/line.yaml:10 series.Space.data_labels.show
+  series.Space.points.2025.data_labels.format  billions_of_dollars                       ← tests/fixtures/charts/charts/line.yaml:5 data_labels.format
+  series.Space.points.2025.data_labels.show  value                                     ← tests/fixtures/charts/charts/line.yaml:12 series.Space.points.2025.data_labels.show
+  series.Space.points.2025.data_labels.position  above                                     ← tests/fixtures/charts/charts/line.yaml:5 data_labels.position
+  series.Space.markers.shape        diamond                                   ← tests/fixtures/charts/charts/line.yaml:6 markers.shape
+  series.Space.markers.size         6                                         ← tests/fixtures/charts/charts/line.yaml:6 markers.size
+  title                             Revenue by segment                        ← tests/fixtures/charts/charts/line.yaml:2 title
+  legend                            bottom                                    ← themes/default/styles.yaml:45 chart.legend
+  data_labels.show                  value                                     ← tests/fixtures/charts/charts/line.yaml:5 data_labels.show
+  data_labels.format                billions_of_dollars                       ← tests/fixtures/charts/charts/line.yaml:5 data_labels.format
+  data_labels.position              above                                     ← tests/fixtures/charts/charts/line.yaml:5 data_labels.position
+  value_axis.visible                true                                      ← (PowerPoint's default)
+  value_axis.min                    0                                         ← (the automatic scale)
+  value_axis.max                    12000                                     ← (the automatic scale)
+  value_axis.step                   2000                                      ← (the automatic scale)
+  value_axis.format                 billions_of_dollars                       ← tests/fixtures/charts/charts/line.yaml:4 value_axis.format
+  value_axis.gridlines              true                                      ← themes/default/styles.yaml:44 chart.value_axis.gridlines
+  category_axis.visible             true                                      ← (PowerPoint's default)
+  category_axis.labels              true                                      ← (PowerPoint's default)
+  series_colors                     accent1 (#4472C4), accent2 (#ED7D31), accent3 (#A5A5A5), accent4 (#FFC000), accent5 (#5B9BD5), accent6 (#70AD47)  ← themes/default/styles.yaml:41 chart.series_colors
+  markers.shape                     diamond                                   ← tests/fixtures/charts/charts/line.yaml:6 markers.shape
+  markers.size                      6                                         ← tests/fixtures/charts/charts/line.yaml:6 markers.size
+  text.font                         body                                      ← themes/default/styles.yaml:2 text.font
+  text.size                         11                                        ← themes/default/styles.yaml:42 chart.text.size
+  text.color                        dark1 (#000000)                           ← themes/default/styles.yaml:42 chart.text.color
+
+$ pintura tests/fixtures/charts --element lines left --json
+{"slide":"lines","id":"left","owner":"slide","kind":"chart","origin":"tests/fixtures/charts/slides/lines.yaml:5 elements.left","properties":[{"key":"frame","value":{"area":"left","rect":[40,100,430,380]},"origin":"tests/fixtures/charts/slides/lines.yaml:7 elements.left.frame"},{"key":"chart","value":"line","origin":"tests/fixtures/charts/slides/lines.yaml:6 elements.left.chart"},{"key":"type","value":"line","origin":"tests/fixtures/charts/charts/line.yaml:1 type"},{"key":"data","value":"segment-revenue.csv","origin":"tests/fixtures/charts/charts/line.yaml:3 data"},{"key":"series.Space.dash","value":"dash","origin":"tests/fixtures/charts/charts/line.yaml:9 series.Space.dash"},{"key":"series.Space.data_labels.show","value":"none","origin":"tests/fixtures/charts/charts/line.yaml:10 series.Space.data_labels.show"},{"key":"series.Space.points.2025.data_labels.format","value":"billions_of_dollars","origin":"tests/fixtures/charts/charts/line.yaml:5 data_labels.format"},{"key":"series.Space.points.2025.data_labels.show","value":"value","origin":"tests/fixtures/charts/charts/line.yaml:12 series.Space.points.2025.data_labels.show"},{"key":"series.Space.points.2025.data_labels.position","value":"above","origin":"tests/fixtures/charts/charts/line.yaml:5 data_labels.position"},{"key":"series.Space.markers.shape","value":"diamond","origin":"tests/fixtures/charts/charts/line.yaml:6 markers.shape"},{"key":"series.Space.markers.size","value":6,"origin":"tests/fixtures/charts/charts/line.yaml:6 markers.size"},{"key":"title","value":"Revenue by segment","origin":"tests/fixtures/charts/charts/line.yaml:2 title"},{"key":"legend","value":"bottom","origin":"themes/default/styles.yaml:45 chart.legend"},{"key":"data_labels.show","value":"value","origin":"tests/fixtures/charts/charts/line.yaml:5 data_labels.show"},{"key":"data_labels.format","value":"billions_of_dollars","origin":"tests/fixtures/charts/charts/line.yaml:5 data_labels.format"},{"key":"data_labels.position","value":"above","origin":"tests/fixtures/charts/charts/line.yaml:5 data_labels.position"},{"key":"value_axis.visible","value":true},{"key":"value_axis.min","value":0},{"key":"value_axis.max","value":12000},{"key":"value_axis.step","value":2000},{"key":"value_axis.format","value":"billions_of_dollars","origin":"tests/fixtures/charts/charts/line.yaml:4 value_axis.format"},{"key":"value_axis.gridlines","value":true,"origin":"themes/default/styles.yaml:44 chart.value_axis.gridlines"},{"key":"category_axis.visible","value":true},{"key":"category_axis.labels","value":true},{"key":"series_colors","value":["accent1","accent2","accent3","accent4","accent5","accent6"],"display":"accent1 (#4472C4), accent2 (#ED7D31), accent3 (#A5A5A5), accent4 (#FFC000), accent5 (#5B9BD5), accent6 (#70AD47)","origin":"themes/default/styles.yaml:41 chart.series_colors"},{"key":"markers.shape","value":"diamond","origin":"tests/fixtures/charts/charts/line.yaml:6 markers.shape"},{"key":"markers.size","value":6,"origin":"tests/fixtures/charts/charts/line.yaml:6 markers.size"},{"key":"text.font","value":"body","origin":"themes/default/styles.yaml:2 text.font"},{"key":"text.size","value":11,"origin":"themes/default/styles.yaml:42 chart.text.size"},{"key":"text.color","value":"dark1","display":"dark1 (#000000)","origin":"themes/default/styles.yaml:42 chart.text.color"}]}
+

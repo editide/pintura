@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs the latest Pintura release, which bundles its own runtime:
+# Installs the latest Pintura release:
 #   curl -fsSL https://raw.githubusercontent.com/editide/pintura/main/install.sh | sh
 set -eu
 
@@ -19,7 +19,7 @@ case "$(uname -m)" in
 esac
 
 # The directory is replaced wholesale, so refuse one that does not already hold Pintura.
-if [ -e "${application_directory}" ] && [ ! -f "${application_directory}/Pintura.dll" ]; then
+if [ -e "${application_directory}" ] && [ ! -f "${application_directory}/pintura" ]; then
   echo "${application_directory} exists and does not hold Pintura; set PINTURA_INSTALL_DIR elsewhere." >&2
   exit 1
 fi

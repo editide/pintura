@@ -1,0 +1,448 @@
+{"name":"Every chart type","size":[960,540],"version":0,"sections":[
+{"slides":["columns","percent-columns-and-bars","stacked-bars","lines","percent-lines-and-pie","doughnut","combinations","waterfalls"]}],"slides":[
+{"id":"columns","number":1,"title":"Clustered and stacked columns","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Every chart type","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/charts/presentation.yaml","path":"fields.footer","source":"Every chart type"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"1","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Clustered and stacked columns","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Clustered and stacked columns"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"left","owner":"slide","kind":"chart","frame":[40,100,430,380],"chart":
+{"type":"clustered_column","family":"column","grouping":"clustered","title":"Segment adjusted EBITDA","legend":"bottom","categories":["2023","2024","2025"],"series":[
+{"name":"Space","values":[997,1154,653],"type":"column","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"outline":
+{"color":"#000000","width":1,"dash":"solid"},"spelledLabels":["$1.0B","$1.2B","$0.7B"]},
+{"name":"Connectivity","values":[1602,3849,7168],"type":"column","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$1.6B","$3.8B","$7.2B"]},
+{"name":"AI","values":[1222,347,-1237],"type":"column","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"colors":[null,null,"#70AD47"],"pointLabels":[null,null,
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"color":"#70AD47","bold":true}],"spelledLabels":["$1.2B","$0.3B","($1.2B)"]}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":-2000,"max":8000,"step":1000,"format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"gridlines":true,"reverse":false,"tickLabels":["($2.0B)","($1.0B)","$0.0B","$1.0B","$2.0B","$3.0B","$4.0B","$5.0B","$6.0B","$7.0B","$8.0B"]},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"overlap":0,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.left.frame","source":"left"},"delete":
+{"path":"elements.left","source":"id: left\n    chart: clustered-column\n    frame: left"}}},
+{"id":"right","owner":"slide","kind":"chart","frame":[490,100,430,380],"chart":
+{"type":"stacked_column","family":"column","grouping":"stacked","title":"Revenue by segment","legend":"bottom","categories":["2023","2024","2025"],"series":[
+{"name":"Space","values":[3557,3796,4086],"type":"column","secondary":false,"labels":
+{"show":"value","position":"center","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$3.6B","$3.8B","$4.1B"]},
+{"name":"Connectivity","values":[3869,7599,11387],"type":"column","secondary":false,"labels":
+{"show":"value","position":"center","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"colors":[null,null,"none"],"outlines":[null,null,
+{"color":"#000000","width":0.75,"dash":"dash"}],"spelledLabels":["$3.9B","$7.6B","$11.4B"]},
+{"name":"AI","values":[2961,2620,3201],"type":"column","secondary":false,"labels":
+{"show":"value","position":"center","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$3.0B","$2.6B","$3.2B"]}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":20000,"step":2000,"format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"gridlines":true,"reverse":false,"tickLabels":["$0.0B","$2.0B","$4.0B","$6.0B","$8.0B","$10.0B","$12.0B","$14.0B","$16.0B","$18.0B","$20.0B"]},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"overlap":100,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.right.frame","source":"right"},"delete":
+{"path":"elements.right","source":"id: right\n    chart: stacked-column\n    frame: right"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":true},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"percent-columns-and-bars","number":2,"title":"Percent stacked columns and clustered bars","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Every chart type","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/charts/presentation.yaml","path":"fields.footer","source":"Every chart type"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"2","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Percent stacked columns and clustered bars","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Percent stacked columns and clustered bars"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"left","owner":"slide","kind":"chart","frame":[40,100,430,380],"chart":
+{"type":"percent_stacked_column","family":"column","grouping":"percent_stacked","title":"Share of revenue","legend":"right","categories":["2023","2024","2025"],"series":[
+{"name":"Space","values":[3557,3796,4086],"type":"column","secondary":false},
+{"name":"Connectivity","values":[3869,7599,11387],"type":"column","secondary":false},
+{"name":"AI","values":[2961,2620,3201],"type":"column","secondary":false}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":1,"step":0.1,"gridlines":true,"reverse":false},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"overlap":100,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.left.frame","source":"left"},"delete":
+{"path":"elements.left","source":"id: left\n    chart: percent-stacked-column\n    frame: left"}}},
+{"id":"right","owner":"slide","kind":"chart","frame":[490,100,430,380],"chart":
+{"type":"clustered_bar","family":"bar","grouping":"clustered","title":"Net cash by activity","legend":"bottom","categories":["Operating","Investing","Financing"],"series":[
+{"name":"2023","values":[4520,-4867,422],"type":"bar","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$4.5B","($4.9B)","$0.4B"]},
+{"name":"2024","values":[5776,-10796,11830],"type":"bar","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$5.8B","($10.8B)","$11.8B"]},
+{"name":"2025","values":[6785,-19575,26350],"type":"bar","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$6.8B","($19.6B)","$26.4B"]}],"colors":["#B4C7E7","#7C9CD6","#4472C4"],"valueAxis":
+{"visible":true,"min":-25000,"max":30000,"step":5000,"format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"gridlines":true,"reverse":false,"tickLabels":["($25.0B)","($20.0B)","($15.0B)","($10.0B)","($5.0B)","$0.0B","$5.0B","$10.0B","$15.0B","$20.0B","$25.0B","$30.0B"]},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"overlap":0,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.right.frame","source":"right"},"delete":
+{"path":"elements.right","source":"id: right\n    chart: clustered-bar\n    frame: right"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":true},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"stacked-bars","number":3,"title":"Stacked and percent stacked bars","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Every chart type","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/charts/presentation.yaml","path":"fields.footer","source":"Every chart type"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"3","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Stacked and percent stacked bars","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Stacked and percent stacked bars"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"left","owner":"slide","kind":"chart","frame":[40,100,430,380],"chart":
+{"type":"stacked_bar","family":"bar","grouping":"stacked","title":"Revenue by year","legend":"bottom","categories":["2023","2024","2025"],"series":[
+{"name":"Space","values":[3557,3796,4086],"type":"bar","secondary":false,"labels":
+{"show":"value","position":"inside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$3.6B","$3.8B","$4.1B"]},
+{"name":"Connectivity","values":[3869,7599,11387],"type":"bar","secondary":false,"labels":
+{"show":"value","position":"inside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$3.9B","$7.6B","$11.4B"]},
+{"name":"AI","values":[2961,2620,3201],"type":"bar","secondary":false,"labels":
+{"show":"value","position":"inside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$3.0B","$2.6B","$3.2B"]}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":20000,"step":2000,"format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"gridlines":true,"reverse":false,"tickLabels":["$0.0B","$2.0B","$4.0B","$6.0B","$8.0B","$10.0B","$12.0B","$14.0B","$16.0B","$18.0B","$20.0B"]},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"overlap":100,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.left.frame","source":"left"},"delete":
+{"path":"elements.left","source":"id: left\n    chart: stacked-bar\n    frame: left"}}},
+{"id":"right","owner":"slide","kind":"chart","frame":[490,100,430,380],"chart":
+{"type":"percent_stacked_bar","family":"bar","grouping":"percent_stacked","title":"Share of revenue by year","legend":"top","categories":["2023","2024","2025"],"series":[
+{"name":"Space","values":[3557,3796,4086],"type":"bar","secondary":false,"labels":
+{"show":"value","position":"center","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$3.6B","$3.8B","$4.1B"]},
+{"name":"Connectivity","values":[3869,7599,11387],"type":"bar","secondary":false,"labels":
+{"show":"value","position":"center","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$3.9B","$7.6B","$11.4B"]},
+{"name":"AI","values":[2961,2620,3201],"type":"bar","secondary":false,"labels":
+{"show":"value","position":"center","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$3.0B","$2.6B","$3.2B"]}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":1,"step":0.1,"gridlines":true,"reverse":false},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"overlap":100,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.right.frame","source":"right"},"delete":
+{"path":"elements.right","source":"id: right\n    chart: percent-stacked-bar\n    frame: right"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":true},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"lines","number":4,"title":"Lines and stacked lines","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Every chart type","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/charts/presentation.yaml","path":"fields.footer","source":"Every chart type"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"4","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Lines and stacked lines","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Lines and stacked lines"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"left","owner":"slide","kind":"chart","frame":[40,100,430,380],"chart":
+{"type":"line","family":"line","grouping":"clustered","title":"Revenue by segment","legend":"bottom","categories":["2023","2024","2025"],"series":[
+{"name":"Space","values":[3557,3796,4086],"type":"line","secondary":false,"markers":
+{"shape":"diamond","size":6},"pointLabels":[null,null,
+{"show":"value","position":"above","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false}],"dash":"dash","spelledLabels":[null,null,"$4.1B"]},
+{"name":"Connectivity","values":[3869,7599,11387],"type":"line","secondary":false,"labels":
+{"show":"value","position":"above","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"markers":
+{"shape":"diamond","size":6},"spelledLabels":["$3.9B","$7.6B","$11.4B"]},
+{"name":"AI","values":[2961,2620,3201],"type":"line","secondary":false,"labels":
+{"show":"value","position":"above","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"markers":
+{"shape":"diamond","size":6},"spelledLabels":["$3.0B","$2.6B","$3.2B"]}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":12000,"step":2000,"format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"gridlines":true,"reverse":false,"tickLabels":["$0.0B","$2.0B","$4.0B","$6.0B","$8.0B","$10.0B","$12.0B"]},"categoryAxis":true,"categoryLabels":true,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.left.frame","source":"left"},"delete":
+{"path":"elements.left","source":"id: left\n    chart: line\n    frame: left"}}},
+{"id":"right","owner":"slide","kind":"chart","frame":[490,100,430,380],"chart":
+{"type":"stacked_line","family":"line","grouping":"stacked","title":"Cumulative revenue","legend":"bottom","categories":["2023","2024","2025"],"series":[
+{"name":"Space","values":[3557,3796,4086],"type":"line","secondary":false},
+{"name":"Connectivity","values":[3869,7599,11387],"type":"line","secondary":false},
+{"name":"AI","values":[2961,2620,3201],"type":"line","secondary":false}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":20000,"step":2000,"format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"gridlines":true,"reverse":false,"tickLabels":["$0.0B","$2.0B","$4.0B","$6.0B","$8.0B","$10.0B","$12.0B","$14.0B","$16.0B","$18.0B","$20.0B"]},"categoryAxis":true,"categoryLabels":true,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.right.frame","source":"right"},"delete":
+{"path":"elements.right","source":"id: right\n    chart: stacked-line\n    frame: right"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":true},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"percent-lines-and-pie","number":5,"title":"Percent stacked lines and a pie","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Every chart type","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/charts/presentation.yaml","path":"fields.footer","source":"Every chart type"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"5","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Percent stacked lines and a pie","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Percent stacked lines and a pie"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"left","owner":"slide","kind":"chart","frame":[40,100,430,380],"chart":
+{"type":"percent_stacked_line","family":"line","grouping":"percent_stacked","title":"Share of revenue","legend":"left","categories":["2023","2024","2025"],"series":[
+{"name":"Space","values":[3557,3796,4086],"type":"line","secondary":false},
+{"name":"Connectivity","values":[3869,7599,11387],"type":"line","secondary":false},
+{"name":"AI","values":[2961,2620,3201],"type":"line","secondary":false}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":1,"step":0.1,"gridlines":true,"reverse":false},"categoryAxis":false,"categoryLabels":true,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.left.frame","source":"left"},"delete":
+{"path":"elements.left","source":"id: left\n    chart: percent-stacked-line\n    frame: left"}}},
+{"id":"right","owner":"slide","kind":"chart","frame":[490,100,430,380],"chart":
+{"type":"pie","family":"pie","grouping":"clustered","title":"2025 revenue","legend":"right","categories":["Space","Connectivity","AI"],"series":[
+{"name":"2025","values":[4086,11387,3201],"type":"pie","secondary":false,"labels":
+{"show":"percent","position":"outside","bold":false}}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"firstSliceAngle":0,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.right.frame","source":"right"},"delete":
+{"path":"elements.right","source":"id: right\n    chart: pie\n    frame: right"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":true},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"doughnut","number":6,"title":"A doughnut","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Every chart type","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/charts/presentation.yaml","path":"fields.footer","source":"Every chart type"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"6","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"A doughnut","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"A doughnut"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"left","owner":"slide","kind":"chart","frame":[40,100,430,380],"chart":
+{"type":"doughnut","family":"pie","grouping":"clustered","title":"Revenue, 2023 inside and 2025 outside","legend":"bottom","categories":["Space","Connectivity","AI"],"series":[
+{"name":"2023","values":[3557,3869,2961],"type":"pie","secondary":false,"labels":
+{"show":"value","position":"center","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false}},
+{"name":"2024","values":[3796,7599,2620],"type":"pie","secondary":false,"labels":
+{"show":"value","position":"center","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false}},
+{"name":"2025","values":[4086,11387,3201],"type":"pie","secondary":false,"labels":
+{"show":"value","position":"center","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false}}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"firstSliceAngle":0,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.left.frame","source":"left"},"delete":
+{"path":"elements.left","source":"id: left\n    chart: doughnut\n    frame: left"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":false},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"combinations","number":7,"title":"A stack's total, and a line over columns","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Every chart type","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/charts/presentation.yaml","path":"fields.footer","source":"Every chart type"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"7","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"A stack's total, and a line over columns","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"A stack's total, and a line over columns"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"left","owner":"slide","kind":"chart","frame":[40,100,430,380],"chart":
+{"type":"stacked_column","family":"column","grouping":"stacked","title":"Revenue by segment, with its total","legend":"bottom","categories":["2023","2024","2025"],"series":[
+{"name":"Space","values":[3557,3796,4086],"type":"column","secondary":false,"labels":
+{"show":"value","position":"center","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"color":"#FFFFFF","bold":false},"spelledLabels":["$3.6B","$3.8B","$4.1B"]},
+{"name":"Connectivity","values":[3869,7599,11387],"type":"column","secondary":false,"labels":
+{"show":"value","position":"center","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"color":"#FFFFFF","bold":false},"spelledLabels":["$3.9B","$7.6B","$11.4B"]},
+{"name":"AI","values":[2961,2620,3201],"type":"column","secondary":false,"labels":
+{"show":"value","position":"center","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"color":"#FFFFFF","bold":false},"spelledLabels":["$3.0B","$2.6B","$3.2B"]},
+{"name":"Total","values":[10387,14015,18674],"type":"total","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":true},"pointLabels":[
+{"show":"none","position":"","bold":false},null,null],"spelledLabels":[null,"$14.0B","$18.7B"]}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":20000,"step":2000,"format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"gridlines":true,"reverse":false,"tickLabels":["$0.0B","$2.0B","$4.0B","$6.0B","$8.0B","$10.0B","$12.0B","$14.0B","$16.0B","$18.0B","$20.0B"]},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"overlap":100,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.left.frame","source":"left"},"delete":
+{"path":"elements.left","source":"id: left\n    chart: stacked-total\n    frame: left"}}},
+{"id":"right","owner":"slide","kind":"chart","frame":[490,100,430,380],"chart":
+{"type":"clustered_column","family":"column","grouping":"clustered","title":"Revenue and adjusted EBITDA margin","legend":"bottom","categories":["2023","2024","2025"],"series":[
+{"name":"Revenue","values":[10387,14015,18674],"type":"column","secondary":false,"labels":
+{"show":"value","position":"inside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"color":"#FFFFFF","bold":false},"spelledLabels":["$10.4B","$14.0B","$18.7B"]},
+{"name":"Adjusted EBITDA margin","values":[0.368,0.382,0.353],"type":"line","secondary":true,"labels":
+{"show":"value","position":"above","format":
+{"scale":100,"decimals":0,"separator":",","decimal":".","prefix":"","suffix":"%","negative":"minus","negativeColor":"#C00000"},"color":"#000000","bold":false},"markers":
+{"shape":"circle","size":7,"fill":"#FFFFFF"},"spelledLabels":["37%","38%","35%"]}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":20000,"step":2000,"format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"gridlines":true,"reverse":false,"tickLabels":["$0.0B","$2.0B","$4.0B","$6.0B","$8.0B","$10.0B","$12.0B","$14.0B","$16.0B","$18.0B","$20.0B"]},"secondaryAxis":
+{"visible":true,"min":0,"max":0.5,"step":0.05,"format":
+{"scale":100,"decimals":0,"separator":",","decimal":".","prefix":"","suffix":"%","negative":"minus","negativeColor":"#C00000"},"gridlines":false,"reverse":false,"tickLabels":["0%","5%","10%","15%","20%","25%","30%","35%","40%","45%","50%"]},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"overlap":0,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.right.frame","source":"right"},"delete":
+{"path":"elements.right","source":"id: right\n    chart: column-and-line\n    frame: right"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":true},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]},
+{"id":"waterfalls","number":8,"title":"Waterfalls, with and without connector lines","layout":"content","background":"#FFFFFF","items":[
+{"id":"footer","owner":"layout","kind":"text","frame":[40,508,600,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"Every chart type","font":"Arial","size":11,"color":"#808080","field":"footer","fieldEdit":
+{"file":"tests/fixtures/charts/presentation.yaml","path":"fields.footer","source":"Every chart type"}}]}]},"edit":
+{"locked":"footer is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"footer is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"page","owner":"layout","kind":"text","frame":[860,508,60,22],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"right","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":11,"color":"#808080"},"runs":[
+{"text":"8","font":"Arial","size":11,"color":"#808080","field":"slide"}]}]},"edit":
+{"locked":"page is on the layout; change it in themes/default/layouts/content.yaml","textLocked":"page is on the layout; change it in themes/default/layouts/content.yaml"}},
+{"id":"title","owner":"slide","kind":"text","role":"title","frame":[40,24,880,56],"text":
+{"insets":[7.2,3.6,7.2,3.6],"valign":"top","fit":"none","wrap":true,"columns":1,"paragraphs":[
+{"align":"left","spaceBefore":0,"spaceAfter":0,"indent":0,"hanging":0,"mark":
+{"text":"","font":"Arial","size":28,"color":"#000000"},"runs":[
+{"text":"Waterfalls, with and without connector lines","font":"Arial","size":28,"color":"#000000"}]}]},"edit":
+{"frame":
+{"path":"title.frame"},"text":
+{"path":"title","source":"Waterfalls, with and without connector lines"},"align":
+{"path":"title.align"},"valign":
+{"path":"title.valign"}}},
+{"id":"left","owner":"slide","kind":"chart","frame":[40,100,430,380],"chart":
+{"type":"waterfall","family":"column","grouping":"clustered","title":"Adjusted EBITDA, 2024 to 2025","legend":"bottom","categories":["2024","Space","Connectivity","AI","2025"],"series":[
+{"name":"Adjusted EBITDA","values":[5350,-501,3319,-1584,6584],"type":"column","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"spelledLabels":["$5.4B","($0.5B)","$3.3B","($1.6B)","$6.6B"],"bars":[[0,5350],[5350,4849],[4849,8168],[8168,6584],[0,6584]]}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":9000,"step":1000,"format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"gridlines":true,"reverse":false,"tickLabels":["$0.0B","$1.0B","$2.0B","$3.0B","$4.0B","$5.0B","$6.0B","$7.0B","$8.0B","$9.0B"]},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"totals":["2024","2025"],"connectorLines":true,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.left.frame","source":"left"},"delete":
+{"path":"elements.left","source":"id: left\n    chart: waterfall\n    frame: left"}}},
+{"id":"right","owner":"slide","kind":"chart","frame":[490,100,430,380],"chart":
+{"type":"waterfall","family":"column","grouping":"clustered","title":"Revenue, 2024 to 2025","legend":"bottom","categories":["2024","Space","Connectivity","AI","2025"],"series":[
+{"name":"Revenue","values":[14015,290,3788,581,18674],"type":"column","secondary":false,"labels":
+{"show":"value","position":"outside","format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"bold":false},"colors":[null,null,"#70AD47",null,null],"spelledLabels":["$14.0B","$0.3B","$3.8B","$0.6B","$18.7B"],"bars":[[0,14015],[14015,14305],[14305,18093],[18093,18674],[0,18674]]}],"colors":["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47"],"valueAxis":
+{"visible":true,"min":0,"max":20000,"step":2000,"format":
+{"scale":0.001,"decimals":1,"separator":",","decimal":".","prefix":"$","suffix":"B","negative":"parentheses"},"gridlines":true,"reverse":false,"tickLabels":["$0.0B","$2.0B","$4.0B","$6.0B","$8.0B","$10.0B","$12.0B","$14.0B","$16.0B","$18.0B","$20.0B"]},"categoryAxis":true,"categoryLabels":true,"gapWidth":80,"totals":["2024","2025"],"connectorLines":false,"text":
+{"font":"Arial","size":11,"color":"#000000"},"gridColor":"#D9D9D9","axisColor":"#BFBFBF","axisWidth":0.75,"edgeColor":"#FFFFFF"},"edit":
+{"frame":
+{"path":"elements.right.frame","source":"right"},"delete":
+{"path":"elements.right","source":"id: right\n    chart: revenue-waterfall\n    frame: right"}}}],"guides":[
+{"kind":"area","name":"content","owner":"theme","rect":[40,100,880,380],"used":false},
+{"kind":"area","name":"left","owner":"theme","rect":[40,100,430,380],"used":true},
+{"kind":"area","name":"right","owner":"theme","rect":[490,100,430,380],"used":true},
+{"kind":"placeholder","name":"title","owner":"theme","rect":[40,24,880,56],"used":true}]}],"variants":[],"picks":[],"resolved":[],"comments":[],"fonts":[]}

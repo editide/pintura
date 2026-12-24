@@ -1,9 +1,7 @@
 version: 2
 updates:
-  - package-ecosystem: nuget
-    directories:
-      - /src/Pintura
-      - /src/Pintura.Tests
+  - package-ecosystem: cargo
+    directory: /
     schedule:
       interval: weekly
   - package-ecosystem: github-actions
