@@ -1,8 +1,14 @@
 #[cfg(unix)]
+use std::collections::BTreeSet;
+#[cfg(unix)]
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+#[cfg(unix)]
+use std::sync::atomic::AtomicBool;
 use std::sync::atomic::{AtomicU64, Ordering};
+#[cfg(unix)]
+use std::sync::mpsc;
 
 use pintura_model::{
     DiskFiles, FileSystem, Files, GitTree, Temporary, full_path, full_path_from, real_path,
@@ -243,5 +249,140 @@ fn a_repository_removed_after_it_was_found_is_no_longer_found() {
     std::thread::spawn(move || sender.send(Revisions::inside(&root)));
 
     assert_eq!(receiver.recv_timeout(Duration::from_secs(20)), Ok(false));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_file_being_replaced_reads_as_before_or_after_and_never_cut_short() {
+    let dir = temp_dir();
+    let path = dir.join("slide.yaml");
+    let before = vec![b'a'; 64 * 1024];
+    let after = vec![b'b'; 64 * 1024];
+    std::fs::write(&path, &before).unwrap();
+    let done = AtomicBool::new(false);
+    let (reading, started) = mpsc::channel();
+
+    let seen = std::thread::scope(|scope| {
+        let reader = scope.spawn(|| {
+            let mut seen = BTreeSet::new();
+            while !done.load(Ordering::Relaxed) {
+                seen.insert(std::fs::read(&path).unwrap().len());
+                let _ = reading.send(());
+            }
+            seen
+        });
+        // A slow machine can finish every write before the reader first runs, leaving it nothing to race.
+        started.recv().unwrap();
+        for write in 0..200 {
+            let written = Files::replace_bytes(&path, if write % 2 == 0 { &after } else { &before });
+            if written.is_err() {
+                done.store(true, Ordering::Relaxed);
+            }
+            written.unwrap();
+        }
+        done.store(true, Ordering::Relaxed);
+        reader.join().unwrap()
+    });
+
+    assert_eq!(seen, BTreeSet::from([64 * 1024]));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_file_in_a_folder_that_takes_no_new_files_is_written_in_place() {
+    let dir = temp_dir();
+    let slides = dir.join("slides");
+    std::fs::create_dir_all(&slides).unwrap();
+    let one = slides.join("one.yaml");
+    std::fs::write(&one, "title: Before\n").unwrap();
+    std::fs::set_permissions(&slides, std::fs::Permissions::from_mode(0o500)).unwrap();
+
+    let replaced = Files::replace_text(&one, "title: After\n");
+    std::fs::set_permissions(&slides, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+    replaced.unwrap();
+    assert_eq!(std::fs::read_to_string(&one).unwrap(), "title: After\n");
+    assert_eq!(std::fs::read_dir(&slides).unwrap().count(), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[cfg(windows)]
+#[test]
+fn a_file_another_program_holds_open_is_written_in_place() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    const SHARE_READ_AND_WRITE: u32 = 0x1 | 0x2;
+    let dir = temp_dir();
+    let one = dir.join("one.yaml");
+    std::fs::write(&one, "title: Before").unwrap();
+    let held = std::fs::OpenOptions::new().read(true).share_mode(SHARE_READ_AND_WRITE).open(&one).unwrap();
+
+    let replaced = Files::replace_text(&one, "title: After\n");
+    drop(held);
+
+    replaced.unwrap();
+    assert_eq!(std::fs::read_to_string(&one).unwrap(), "title: After\n");
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[cfg(windows)]
+#[test]
+fn a_read_only_file_is_refused_as_writing_it_would_be() {
+    let dir = temp_dir();
+    let path = dir.join("comments.yaml");
+    std::fs::write(&path, "[]\n").unwrap();
+    let writable = std::fs::metadata(&path).unwrap().permissions();
+    let mut read_only = writable.clone();
+    read_only.set_readonly(true);
+    std::fs::set_permissions(&path, read_only).unwrap();
+
+    let err = Files::replace_text(&path, "- id: a1\n").unwrap_err();
+
+    assert_eq!(err.kind(), std::io::ErrorKind::PermissionDenied);
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "[]\n");
+    std::fs::set_permissions(&path, writable).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Runs itself again under a file size limit, so writing the new contents fails partway as on a full disk.
+#[cfg(unix)]
+#[test]
+fn a_file_whose_new_contents_fail_to_write_is_left_as_it_was() {
+    const LIMITED: &str = "PINTURA_TEST_FILE_SIZE_LIMITED";
+    if std::env::var_os(LIMITED).is_none() {
+        let limited = Command::new("sh")
+            .args(["-c", r#"trap '' XFSZ; ulimit -f 1; exec "$0" "$@""#])
+            .arg(std::env::current_exe().unwrap())
+            .args(["--exact", "a_file_whose_new_contents_fail_to_write_is_left_as_it_was"])
+            .env(LIMITED, "1")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&limited.stdout);
+        assert!(limited.status.success() && said.contains("1 passed"), "{said}");
+        return;
+    }
+    let dir = temp_dir();
+    let one = dir.join("one.yaml");
+    std::fs::write(&one, "title: Before\n").unwrap();
+
+    Files::replace_bytes(&one, &vec![b'a'; 64 * 1024]).unwrap_err();
+
+    assert_eq!(std::fs::read_to_string(&one).unwrap(), "title: Before\n");
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_folder_that_does_not_exist_yet_is_made_for_its_user_alone() {
+    let dir = temp_dir();
+    let root = dir.join("cache/pintura");
+
+    Temporary::restrict(&root).unwrap();
+
+    assert_eq!(std::fs::metadata(&root).unwrap().permissions().mode() & 0o777, 0o700);
     let _ = std::fs::remove_dir_all(&dir);
 }

@@ -292,6 +292,9 @@ impl Files {
             ));
         }
 
+        // A file that can't be swapped, as on Windows while another program holds it open, or in a folder that takes no
+        // new files, is written in place. A failure writing the new contents, such as a full disk, would fail in place
+        // too, after cutting the file short, so it is returned instead.
         if !Self::swap(&target, contents)? {
             let mut file = OpenOptions::new()
                 .write(true)
@@ -335,7 +338,7 @@ impl Files {
             Err(err) => return Err(err),
         };
 
-        let write_res = (|| -> io::Result<()> {
+        let swapped = (|| -> io::Result<bool> {
             file.write_all(contents)?;
             file.sync_all()?;
             drop(file);
@@ -343,14 +346,27 @@ impl Files {
             if let Ok(meta) = fs::metadata(target) {
                 let _ = fs::set_permissions(&tmp, meta.permissions());
             }
-            fs::rename(&tmp, target)?;
-            Ok(())
+            Ok(Self::rename(&tmp, target))
         })();
 
-        if write_res.is_err() {
+        if !matches!(swapped, Ok(true)) {
             let _ = fs::remove_file(&tmp);
         }
-        write_res.map(|()| true)
+        swapped
+    }
+
+    /// Retries, since a virus scanner or a sync client holds a file open only for a moment.
+    fn rename(from: &Path, to: &Path) -> bool {
+        const ATTEMPTS: u64 = 3;
+        for attempt in 1..=ATTEMPTS {
+            if fs::rename(from, to).is_ok() {
+                return true;
+            }
+            if attempt < ATTEMPTS {
+                std::thread::sleep(std::time::Duration::from_millis(25 * attempt));
+            }
+        }
+        false
     }
 }
 
