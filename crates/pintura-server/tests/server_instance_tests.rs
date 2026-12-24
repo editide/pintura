@@ -65,11 +65,11 @@ fn stale_records_with_dead_pid_or_unanswered_port_are_pruned_by_find() {
     assert!(!registry.folder().join("999999999.json").exists());
 
     // Closed port on our own live PID is also treated as stale and pruned.
-    drop(listener);
+    // It is a reserved one, since a test running in parallel could be given a port freed here.
     let closed_port = ServerInstance::new(
         std::process::id(),
         fixture.root.to_string_lossy().into_owned(),
-        open_port,
+        1,
         false,
         None,
         None,
