@@ -823,3 +823,29 @@ fn a_presentation_without_comments_says_so() {
     assert_eq!(exit, 0);
     assert_eq!(String::from_utf8(out).unwrap(), "no comments\n");
 }
+
+#[test]
+fn the_check_warns_of_a_comment_on_a_slide_or_element_that_no_longer_exists() {
+    let deck = DeckFixture::new();
+    deck.write(
+        "deck/comments.yaml",
+        "- { id: a1, slide: gone, at: [0, 0], text: Hi }\n\
+         - { id: b2, slide: two, element: chart, at: [0, 0], text: Hi }\n\
+         - { id: c3, slide: two, element: title, at: [0, 0], text: Hi }",
+    );
+
+    let findings: Vec<String> = pintura_edit::Checks::comments(&deck.load())
+        .iter()
+        .map(|f| format!("{} {} {}: {f}", f.level, f.kind, f.where_at))
+        .collect();
+
+    assert_eq!(
+        findings,
+        [
+            "warning comments gone: comment a1 is on slide gone, which no longer exists; move it to a slide or \
+             resolve it in deck/comments.yaml:1; see pintura --docs comments",
+            "warning comments two/chart: comment b2 is on element chart, which no longer exists; move it to an \
+             element or resolve it in deck/comments.yaml:2; see pintura --docs comments",
+        ]
+    );
+}

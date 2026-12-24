@@ -480,3 +480,31 @@ fn the_listing_names_a_renamed_slide_with_the_name_it_had() {
     assert!(lines.contains(&" 2 results (was two)  changed"));
     assert!(!lines.iter().any(|l| l.contains("removed")));
 }
+
+#[test]
+fn a_kept_variant_diffs_against_the_slide_as_offered_and_the_dropped_ones_show_as_removed() {
+    let deck = DeckFixture::new();
+    deck.write(
+        "deck/picks.yaml",
+        "- id: p4kx\n  by: Claude\n  date: 2026-11-02 10:14\n  rev: 3f9a1c2\n  variants:\n    \
+         - slide: two\n      intent: Two charts, side by side\n    \
+         - slide: stacked\n      intent: One stacked chart\n    \
+         - slide: waterfall\n      intent: A waterfall",
+    );
+    let list = deck.read("deck/presentation.yaml").replace("- two", "- pick: p4kx");
+    deck.write("deck/presentation.yaml", &list);
+    deck.write("deck/slides/stacked.yaml", "layout: content\ntitle: Stacked");
+    deck.write("deck/slides/waterfall.yaml", "layout: content\ntitle: Waterfall");
+    let before = deck.load();
+    deck.write("deck/presentation.yaml", &list.replace("pick: p4kx", "stacked"));
+    for gone in ["deck/picks.yaml", "deck/slides/two.yaml", "deck/slides/waterfall.yaml"] {
+        fs::remove_file(deck.path_to(gone)).unwrap();
+    }
+    deck.write("deck/slides/stacked.yaml", "layout: content\ntitle: Stacked, edited");
+
+    let diff = Differ::compare(&before, &deck.load(), false, None);
+
+    let slides: Vec<(&str, &str, bool)> =
+        diff.slides.iter().map(|s| (s.id.as_str(), s.status.as_str(), s.moved)).collect();
+    assert_eq!(slides, [("stacked", "changed", false), ("two", "removed", false)]);
+}

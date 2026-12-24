@@ -3,8 +3,8 @@ mod common;
 use std::collections::HashSet;
 
 use chrono::{Duration, NaiveDate, NaiveDateTime};
-use common::DeckFixture;
-use pintura_edit::{CommentChange, CommentEditor, CommentList, Snapshot};
+use common::{DeckFixture, git, git_commit};
+use pintura_edit::{Checks, CommentChange, CommentEditor, CommentList, Saves, Snapshot};
 use pintura_loader::CommentFile;
 use pintura_model::model::{Comment, Resolution};
 use pintura_model::slide_selection::SlideSelection;
@@ -515,4 +515,52 @@ fn resolved_on_named_slides_lists_the_archive_of_a_deck_that_fails_to_load() {
     )
     .unwrap();
     assert!(String::from_utf8(out).unwrap().contains("a1  two"));
+}
+
+#[test]
+fn the_check_warns_when_comments_go_uncommitted_in_a_repository() {
+    let deck = DeckFixture::new();
+    deck.write("deck/comments.yaml", OPEN);
+    deck.write(
+        "deck/comments-resolved.yaml",
+        &format!("{DONE}\n  resolved: {{ outcome: accepted }}"),
+    );
+    git_commit(&deck.root, "First", &["deck/presentation.yaml", "deck/slides", "theme"]);
+
+    let untracked = Checks::comments(&deck.load());
+    git(&deck.root, &["add", "deck/comments.yaml", "deck/comments-resolved.yaml"]);
+    let tracked = Checks::comments(&deck.load());
+
+    let messages: Vec<&str> = untracked.iter().map(|f| f.message.as_str()).collect();
+    assert_eq!(
+        messages,
+        [
+            "comments.yaml isn't in git, so a thread resolved from it leaves no history; commit it with the slides",
+            "comments-resolved.yaml isn't in git, so the resolved threads in it have no history; commit it with the slides",
+        ]
+    );
+    assert_eq!(tracked, []);
+}
+
+#[test]
+fn the_check_says_nothing_of_comments_outside_a_repository() {
+    let deck = DeckFixture::new();
+    deck.write("deck/comments.yaml", OPEN);
+
+    assert_eq!(Checks::comments(&deck.load()), []);
+}
+
+#[test]
+fn changing_only_the_archive_leaves_nothing_to_save() {
+    let deck = DeckFixture::new();
+    git_commit(&deck.root, "First", &[]);
+
+    deck.write(
+        "deck/comments-resolved.yaml",
+        &format!("{DONE}\n  resolved: {{ outcome: accepted }}"),
+    );
+
+    assert!(!Saves::status(&deck.deck_dir()).unwrap().unsaved);
+    let snapshot = Saves::snapshot(&deck.deck_dir()).unwrap();
+    assert!(!snapshot.uncommitted("one") && !snapshot.uncommitted("two"));
 }

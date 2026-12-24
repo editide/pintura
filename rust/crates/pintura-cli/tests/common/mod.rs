@@ -192,6 +192,23 @@ tables:
         );
     }
 
+    pub fn table(&self, yaml: &str) {
+        self.table_with_csv(yaml, "segment,2024,2025\nSpace,3796,4086\nAI,2620,-3201\nTotal,6416,885");
+    }
+
+    pub fn table_with_csv(&self, yaml: &str, csv: &str) {
+        self.folder.write("deck/tables/results.yaml", yaml);
+        self.folder.write("deck/tables/results.csv", csv);
+        self.folder.write(
+            "deck/slides/table.yaml",
+            "layout: content\nelements:\n  - id: results\n    table: results\n    frame: content\n",
+        );
+        self.folder.write(
+            "deck/presentation.yaml",
+            "name: Test deck\ntheme: ../theme\nslides:\n  - table\n",
+        );
+    }
+
     pub fn load(&self) -> Presentation {
         self.load_with_books(None)
     }

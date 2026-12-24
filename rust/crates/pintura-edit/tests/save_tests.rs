@@ -4,8 +4,9 @@ use std::fs;
 use std::path::Path;
 
 use common::{DeckFixture, STYLES, git, git_commit};
-use pintura_edit::{PageEdits, SaveStatus, Saves};
+use pintura_edit::{DeckDiff, PageEdits, SaveStatus, Saves};
 use pintura_model::files::Revisions;
+use pintura_model::model::Presentation;
 
 fn restyled() -> String {
     STYLES.replace(
@@ -510,4 +511,29 @@ fn snapshot_tracks_commit_and_changed_slides_leaving_comments_aside() {
 fn outside_a_repository_there_is_no_snapshot() {
     let deck = DeckFixture::new();
     assert!(Saves::snapshot(&deck.deck_dir()).is_none());
+}
+
+#[test]
+fn a_draft_falls_back_when_the_last_version_does_not_load() {
+    let deck = DeckFixture::new();
+    deck.write("deck/picks.yaml", "- id: abcd\n  variants:\n    - slide: two");
+    git_commit(&deck.root, "first", &[]);
+    edit(&deck, "deck/picks.yaml", None);
+    edit(&deck, "deck/slides/two.yaml", Some("layout: content\ntitle: Fixed"));
+    let current = deck.load();
+
+    let drafted = Saves::save_box(
+        &deck.deck_dir(),
+        &current,
+        None,
+        None::<fn(&str) -> Option<(Presentation, DeckDiff)>>,
+    )
+    .unwrap();
+    let saved = Saves::save(&deck.deck_dir(), None, Some(&current), None).unwrap();
+
+    assert_eq!(drafted.message, "Edited the presentation's files");
+    let labels: Vec<&str> = drafted.parts.iter().map(|p| p.label.as_str()).collect();
+    assert_eq!(labels, ["Slide 2", "The picks"]);
+    assert_eq!(saved.number, 2);
+    assert_eq!(saved.subject, "Edited the presentation's files");
 }

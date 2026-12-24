@@ -100,17 +100,19 @@ fn a_deck_whose_slides_use_two_masters_is_refused_saying_how_many_use_each() {
 }
 
 #[test]
-fn a_replaced_deck_is_read_again_and_a_broken_cache_entry_is_a_miss() {
+fn a_deck_replaced_under_the_same_time_is_read_again_and_a_broken_cache_entry_is_a_miss() {
     let folder = DeckFixture::new();
     let deck = folder.path_to("deck.pptx");
     let cache = folder.path_to("cache");
     let tools = Masters::new(json!([design("Used", &[1])]));
     folder.write("deck.pptx", "first");
+    let stamp = fs::metadata(&deck).unwrap().modified().unwrap();
     DeckReads::read_cached(&deck, &tools, &cache).unwrap();
     DeckReads::read_cached(&deck, &tools, &cache).unwrap();
     assert_eq!(tools.opened.get(), 1);
 
     folder.write("deck.pptx", "second");
+    fs::File::options().write(true).open(&deck).unwrap().set_modified(stamp).unwrap();
     DeckReads::read_cached(&deck, &tools, &cache).unwrap();
     for entry in fs::read_dir(&cache).unwrap() {
         fs::write(entry.unwrap().path(), "{ cut short").unwrap();

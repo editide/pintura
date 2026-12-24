@@ -5,7 +5,35 @@ use std::collections::BTreeSet;
 #[cfg(unix)]
 use common::RestorePermissions;
 use common::{DeckFixture, Served, TWO_COMMENTS, git_commit};
+use pintura_loader::CommentFile;
 use serde_json::{Value, json};
+
+const DONE: &str = "\
+- id: a1
+  slide: two
+  element: title
+  at: [12, 8]
+  by: Daniel
+  date: 2026-10-07 13:00
+  text: Say what the results are
+  done: Named the 18% growth";
+
+const OPEN: &str = "\
+- id: b2
+  slide: two
+  at: [480, 300]
+  by: Daniel
+  date: 2026-10-07 13:05
+  text: Too empty";
+
+/// Each archived comment's id and how it ended.
+fn archive(deck: &DeckFixture) -> Vec<String> {
+    CommentFile::load_resolved(&deck.deck_dir(), &deck.root, None)
+        .unwrap()
+        .iter()
+        .map(|c| format!("{} {}", c.id, c.resolved.as_ref().unwrap().outcome))
+        .collect()
+}
 
 #[tokio::test]
 async fn an_edit_patches_the_slide_file_once_and_a_second_from_the_same_drawing_is_a_conflict() {
@@ -710,4 +738,106 @@ async fn an_edit_to_a_key_the_mouse_never_writes_is_refused() {
 
     assert_eq!(response.status, 400);
     assert!(deck.read("deck/slides/one.yaml").contains("layout: cover"));
+}
+
+#[tokio::test]
+async fn the_page_adds_a_comment_and_its_undo_removes_it() {
+    let deck = DeckFixture::new();
+    let served = Served::start(&deck).await;
+    let add = json!({ "add": { "slide": "two", "element": "title", "at": [10, 5], "text": "Hi" } });
+
+    let added = served.post_json("/api/comments", &add).await;
+    let undo = added.json()["undo"].clone();
+    let shown = served.get_json("/api/presentation").await["comments"][0].clone();
+    let undone = served.post_json("/api/comments", &undo).await;
+
+    assert_eq!(added.status, 200);
+    assert_eq!(shown["text"], "Hi");
+    assert!(shown["id"].is_string());
+    assert_eq!(shown["id"], undo["remove"]);
+    assert_eq!(undone.status, 200);
+    assert!(!deck.exists("deck/comments.yaml"));
+    assert!(served.store.deck().comments.is_empty());
+}
+
+#[tokio::test]
+async fn the_page_resolves_a_comment_into_the_archive_and_its_undo_reopens_it() {
+    let deck = DeckFixture::new();
+    deck.write("deck/comments.yaml", DONE);
+    let served = Served::start(&deck).await;
+
+    let resolved = served.post_json("/api/comments", &json!({ "resolve": "a1" })).await;
+    let undo = resolved.json()["undo"].clone();
+    let archived = archive(&deck);
+    let reopened = served.post_json("/api/comments", &undo).await;
+
+    assert_eq!(resolved.status, 200);
+    assert_eq!(archived, ["a1 accepted"]);
+    assert_eq!(undo["reopen"], "a1");
+    assert_eq!(reopened.status, 200);
+    assert_eq!(deck.read("deck/comments.yaml"), format!("{DONE}\n"));
+    let left: Vec<String> = served.store.deck().comments.iter().map(|c| c.id.clone()).collect();
+    assert_eq!(left, ["a1"]);
+}
+
+#[tokio::test]
+async fn deleting_a_slide_archives_its_comments_and_the_undo_reopens_them() {
+    let deck = DeckFixture::new();
+    deck.write(
+        "deck/comments.yaml",
+        &format!("{DONE}\n\n{OPEN}\n\n- {{ id: c3, slide: one, at: [0, 0], text: Keep }}"),
+    );
+    let served = Served::start(&deck).await;
+    let delete = json!({ "slide": "two", "from": { "section": "Results" }, "to": null, "delete": true });
+
+    let deleted = served.post_json("/api/move", &delete).await;
+    let undo = deleted.json()["undo"].clone();
+    let archived = archive(&deck);
+    let undone = served.post_json("/api/move", &undo).await;
+
+    assert_eq!(deleted.status, 200);
+    assert_eq!(archived, ["a1 removed", "b2 removed"]);
+    assert_eq!(undone.status, 200);
+    let restored: BTreeSet<String> = deck.load().comments.iter().map(|c| c.id.clone()).collect();
+    assert_eq!(restored, BTreeSet::from(["a1", "b2", "c3"].map(String::from)));
+    assert!(!deck.exists("deck/comments-resolved.yaml"));
+}
+
+#[tokio::test]
+async fn the_preview_keeps_a_variant_and_its_undo_reopens_the_pick() {
+    let deck = DeckFixture::new();
+    deck.write(
+        "deck/picks.yaml",
+        "- id: p4kx\n  by: Claude\n  date: 2026-11-02 10:14\n  rev: 3f9a1c2\n  variants:\n    \
+         - slide: two\n      intent: Two charts, side by side\n    \
+         - slide: stacked\n      intent: One stacked chart\n    \
+         - slide: waterfall\n      intent: A waterfall",
+    );
+    let list = deck.read("deck/presentation.yaml").replace("- two", "- pick: p4kx");
+    deck.write("deck/presentation.yaml", &list);
+    deck.write("deck/slides/stacked.yaml", "layout: content\ntitle: Stacked");
+    deck.write("deck/slides/waterfall.yaml", "layout: content\ntitle: Waterfall");
+    let served = Served::start(&deck).await;
+    let delete = json!({ "slide": "two", "pick": "p4kx", "from": { "section": "Results" }, "delete": true });
+
+    let deleted = served.post_json("/api/move", &delete).await;
+    let offered = served.store.deck();
+    let kept = served.post_json("/api/picks", &json!({ "pick": "p4kx", "keep": "waterfall" })).await;
+    let order: Vec<String> = served.store.deck().slides.iter().map(|s| s.id.clone()).collect();
+    let undo = kept.json()["undo"].clone();
+    let reopened = served.post_json("/api/picks", &undo).await;
+
+    assert_eq!(deleted.status, 400);
+    let slides: Vec<(&str, Option<&str>)> =
+        offered.slides.iter().map(|s| (s.id.as_str(), s.pick.as_deref())).collect();
+    assert_eq!(slides, [("one", None), ("two", Some("p4kx"))]);
+    let variants: Vec<&str> = offered.variants.iter().map(|s| s.id.as_str()).collect();
+    assert_eq!(variants, ["stacked", "waterfall"]);
+    assert_eq!(offered.picks.len(), 1);
+    assert_eq!(offered.picks[0].variants.len(), 3);
+    assert_eq!(kept.status, 200);
+    assert_eq!(order, ["one", "two"]);
+    assert_eq!(reopened.status, 200);
+    assert_eq!(deck.read("deck/presentation.yaml"), list);
+    assert_eq!(served.store.deck().picks.len(), 1);
 }

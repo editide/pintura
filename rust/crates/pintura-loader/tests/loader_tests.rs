@@ -381,6 +381,86 @@ fn a_picture_can_come_from_a_folder_shared_beside_the_presentation() {
 }
 
 #[test]
+fn a_picture_from_a_folder_beside_the_presentation_loads() {
+    let deck = DeckFixture::new();
+    deck.write("shared/logo.png", "logo");
+    deck.write(
+        "deck/slides/two.yaml",
+        "layout: content\nelements:\n  - { id: logo, picture: ../../shared/logo.png, frame: [0, 0, 10, 10] }\n",
+    );
+    let pres = deck.load();
+    let two = pres.slides.iter().find(|s| s.id == "two").unwrap();
+    assert_eq!(two.elements.len(), 1);
+    assert_eq!(two.elements[0].picture_path, Some(deck.folder.path_str("shared/logo.png")));
+}
+
+#[test]
+fn a_picture_that_isnt_an_image_is_refused() {
+    let deck = DeckFixture::new();
+    deck.write("deck/media/notes.txt", "notes");
+    deck.write(
+        "deck/slides/two.yaml",
+        "layout: content\nelements:\n  - { id: notes, picture: ../media/notes.txt, frame: [0, 0, 10, 10] }\n",
+    );
+    let err = deck.error("two").to_string();
+    assert!(err.starts_with("../media/notes.txt isn't a picture"), "{err}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_named_like_a_picture_to_a_file_that_isnt_one_is_refused() {
+    let deck = DeckFixture::new();
+    deck.write("elsewhere/key", "not a picture");
+    fs::create_dir_all(deck.folder.path_to("deck/media")).unwrap();
+    symlink(deck.folder.path_to("elsewhere/key"), deck.folder.path_to("deck/media/logo.png")).unwrap();
+    deck.write(
+        "deck/slides/two.yaml",
+        "layout: content\nelements:\n  - { id: logo, picture: ../media/logo.png, frame: [0, 0, 10, 10] }\n",
+    );
+    let err = deck.error("two").to_string();
+    assert!(err.starts_with("../media/logo.png isn't a picture"), "{err}");
+}
+
+#[test]
+fn a_fill_on_a_picture_that_isnt_an_svg_is_refused() {
+    let deck = DeckFixture::new();
+    deck.write("deck/media/photo.png", "not read");
+    deck.write(
+        "deck/slides/two.yaml",
+        "layout: content\nelements:\n  - { id: photo, picture: ../media/photo.png, frame: [0, 0, 24, 24], fill: accent1 }\n",
+    );
+    assert_eq!(
+        deck.error("two").problem,
+        "fill recolors an SVG picture, and ../media/photo.png isn't one"
+    );
+}
+
+#[test]
+fn a_chart_or_table_reading_a_file_that_isnt_a_csv_is_refused() {
+    let charted = DeckFixture::new();
+    charted.write("deck/charts/figures.txt", "segment,2025\nSpace,4086");
+    charted.chart("type: clustered_column\ndata: figures.txt", None);
+    let tabled = DeckFixture::new();
+    tabled.write("deck/tables/figures.txt", "segment,2025\nSpace,4086");
+    tabled.table("data: figures.txt\nheader_rows: 1", None);
+    for err in [charted.error("chart"), tabled.error("table")] {
+        assert!(err.to_string().starts_with("figures.txt isn't a CSV file"), "{err}");
+    }
+}
+
+#[test]
+fn a_chart_or_table_named_by_a_path_rather_than_a_stem_is_refused() {
+    let deck = DeckFixture::new();
+    deck.write("outside/revenue.yaml", "type: clustered_column\ndata: revenue.csv");
+    deck.write(
+        "deck/slides/two.yaml",
+        "layout: content\nelements:\n  - { id: chart, chart: ../../outside/revenue, frame: left }\n",
+    );
+    let err = deck.error("two").to_string();
+    assert!(err.starts_with("name a chart by its file's stem in charts/"), "{err}");
+}
+
+#[test]
 fn a_repository_is_a_git_folder_with_a_head_or_a_git_file_never_an_empty_git_folder() {
     for (marker, expected) in [
         (None, None),

@@ -1131,3 +1131,17 @@ fn a_reference_rounds_halves_away_from_zero() {
         assert_eq!(format.spell(value), expected);
     }
 }
+
+#[cfg(windows)]
+#[test]
+fn a_missing_libreta_names_how_to_install_it() {
+    let folder = TempFolder::new();
+    folder.write("book/book.yaml", "name: Acme");
+    let missing = folder.path_str("no-libreta");
+    let reader = LibretaReader::new(Some(missing.clone()), None, Some(folder.path_to("kept")));
+
+    let error = reader.lines(&folder.path_str("book")).unwrap_err().to_string();
+
+    assert!(error.starts_with(&format!("reading a book needs Libreta, and there is no {missing}")), "{error}");
+    assert!(error.contains("irm https://raw.githubusercontent.com/editide/libreta/main/install.ps1 | iex"), "{error}");
+}

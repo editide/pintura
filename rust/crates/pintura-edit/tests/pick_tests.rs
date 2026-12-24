@@ -1,18 +1,19 @@
 mod common;
 
 use std::collections::HashSet;
+use std::fs;
 
 use chrono::{NaiveDate, NaiveDateTime};
 use common::{DeckFixture, git_commit};
 use pintura_edit::{
-    CommentChange, CommentEditor, ListEntry, Patcher, PickChange, PickEditor, PickList, SlideMove,
-    Snapshot,
+    Checks, CommentChange, CommentEditor, FontSetting, ListEntry, PageEdits, Patcher, PickChange, PickEditor,
+    PickList, Saves, SlideMove, Snapshot,
 };
 use pintura_loader::PickFile;
 use pintura_model::files::Revisions;
 use pintura_model::model::{Comment, PickResolution, Rejection};
 use pintura_model::yaml::Origin;
-use pintura_scene::PayloadBuilder;
+use pintura_scene::{Measurement, PayloadBuilder};
 
 fn now() -> NaiveDateTime {
     NaiveDate::from_ymd_opt(2026, 11, 2)
@@ -745,4 +746,114 @@ fn a_keep_that_fails_midway_writes_nothing() {
     assert_eq!(deck.read("deck/picks.yaml"), picks);
     assert!(deck.exists("deck/slides/stacked.yaml"));
     assert!(!deck.exists("deck/picks-resolved.yaml"));
+}
+
+#[test]
+fn the_checks_warn_of_an_open_pick_and_reach_its_later_variants() {
+    let deck = offering();
+    fs::remove_file(deck.path_to("deck/slides/waterfall.yaml")).unwrap();
+    deck.write(
+        "deck/slides/stacked.yaml",
+        "layout: content\ntitle: { text: Stacked, frame: [40, 30, 880, 56] }",
+    );
+    let fonts = FontSetting { wsl: false, windows_fonts_visible: false };
+
+    let findings = Checks::all(&deck.load(), &Measurement::default(), &fonts, false);
+
+    let found: Vec<(&str, &str, &str)> =
+        findings.iter().map(|f| (f.level.as_str(), f.kind.as_str(), f.where_at.as_str())).collect();
+    assert_eq!(
+        found,
+        [
+            ("error", "structure", "waterfall"),
+            ("warning", "consistency", "stacked/title"),
+            ("warning", "picks", "two"),
+        ]
+    );
+    assert_eq!(
+        findings[2].to_string(),
+        "pick p4kx waits on the reviewer to keep one of two, stacked, waterfall; the export draws two in \
+         deck/picks.yaml:1; see pintura --docs picks"
+    );
+}
+
+#[test]
+fn a_pick_of_one_variant_or_more_than_three_is_an_error() {
+    for (slides, problem) in [
+        ("two", "pick p4kx offers only two; offer two or three variants, or list the slide in slides"),
+        (
+            "two,stacked,waterfall,four",
+            "pick p4kx offers 4 variants, two, stacked, waterfall, four; offer the three most different at most",
+        ),
+    ] {
+        let deck = offering();
+        deck.write("deck/slides/four.yaml", "layout: content");
+        let variants: Vec<String> =
+            slides.split(',').map(|slide| format!("    - {{ slide: {slide}, intent: It }}")).collect();
+        deck.write("deck/picks.yaml", &format!("- id: p4kx\n  variants:\n{}", variants.join("\n")));
+
+        let findings = Checks::picks(&deck.load());
+
+        assert_eq!(findings.len(), 1);
+        assert_eq!((findings[0].level.as_str(), findings[0].message.as_str()), ("error", problem));
+    }
+}
+
+#[test]
+fn a_draft_says_a_pick_was_resolved_rather_than_its_variants_added_and_removed() {
+    for keep in [Some("waterfall"), None] {
+        let deck = offering();
+        git_commit(&deck.root, "offered", &[]);
+        let change = PickChange {
+            pick: Some("p4kx".to_string()),
+            keep: keep.map(str::to_string),
+            why: Some("Says it best".to_string()),
+            ..Default::default()
+        };
+        let (_, wrote) = PickEditor::apply(&deck.load(), &change, "Daniel", now(), Some(&seen()), None).unwrap();
+        for (path, before) in &wrote {
+            PageEdits::wrote(&deck.deck_dir(), path, before.as_deref());
+        }
+
+        let drafted = Saves::draft(&deck.deck_dir(), None, None).unwrap();
+        let parts = Saves::parts(&deck.deck_dir(), &deck.load()).unwrap();
+
+        assert_eq!(drafted, "Resolved the pick on slide 2", "{keep:?}");
+        assert!(parts.iter().all(|part| part.label != "The theme"), "{parts:?}");
+        assert!(
+            parts.iter().any(|part| {
+                ["deck/picks.yaml", "deck/presentation.yaml"].iter().all(|file| part.files.iter().any(|f| f == file))
+            }),
+            "{parts:?}"
+        );
+    }
+}
+
+#[test]
+fn the_check_on_a_rejected_slide_says_whether_it_changed_since_the_commit_it_was_rejected_at() {
+    for (edited, message) in [
+        (false, "two was rejected in pick p4kx: No; redo it, then delete rejected: p4kx"),
+        (
+            true,
+            "two has changed since it was rejected in pick p4kx: No; if this is the redo, delete rejected: p4kx",
+        ),
+    ] {
+        let deck = offering();
+        git_commit(&deck.root, "offered", &[]);
+        let (_, head, _) = Revisions::run(&deck.root, &["rev-parse", "HEAD"]).unwrap();
+        let seen = Snapshot { rev: head.trim().to_string(), shared: false, slides: HashSet::new() };
+        let change =
+            PickChange { pick: Some("p4kx".to_string()), why: Some("No".to_string()), ..Default::default() };
+        PickEditor::apply(&deck.load(), &change, "Daniel", now(), Some(&seen), None).unwrap();
+        git_commit(&deck.root, "rejected", &[]);
+        if edited {
+            let slide = deck.read("deck/slides/two.yaml");
+            deck.write("deck/slides/two.yaml", &format!("{slide}hide: [page]\n"));
+        }
+
+        let findings = Checks::picks(&deck.load());
+
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].message, message);
+    }
 }
