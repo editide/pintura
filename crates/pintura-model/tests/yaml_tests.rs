@@ -221,6 +221,35 @@ elements:
 }
 
 #[test]
+fn an_anchored_or_tagged_value_spans_only_its_content() {
+    let text = "\
+frame: &frame [1, 2]
+style: !!str lead
+text: &words |
+  hello
+line: &line # shared
+  { from: a }
+copy: *frame
+nested: &nested
+  &key k: v
+";
+    let file = SourceFile::new("/tmp/s.yaml", "s.yaml");
+    let mut map = file.load_text(text, "slides").unwrap().as_map().unwrap();
+
+    for (key, line, column, span) in [
+        ("frame", 1, 15, "[1, 2]"),
+        ("style", 2, 14, "lead"),
+        ("text", 3, 14, "|\n  hello\n"),
+        ("line", 6, 3, "{ from: a }"),
+        ("copy", 1, 15, "[1, 2]"),
+        ("nested", 9, 3, "&key k: v"),
+    ] {
+        let origin = map.require(key).unwrap().origin();
+        assert_eq!((origin.line, origin.column, origin.source.as_deref()), (line, column, Some(span)), "{key}");
+    }
+}
+
+#[test]
 fn duplicate_mapping_keys_report_yamldotnet_error_and_line() {
     let file = SourceFile::new("/tmp/s1.yaml", "slides/s1.yaml");
     let err = file

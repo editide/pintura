@@ -440,6 +440,17 @@ impl<'a> TreeBuilder<'a> {
             .unwrap_or(self.text.len())
     }
 
+    /// Where a node's content starts, as a byte, line, and column. The parser's span includes its anchor and tag.
+    fn content_start(&self, span: &Span, has_anchor: bool, has_tag: bool) -> (usize, usize, usize) {
+        let start = self.byte_at(span.start.index());
+        if !has_anchor && !has_tag {
+            return (start, span.start.line(), span.start.col() + 1);
+        }
+        let start = skip_properties(self.text, start, has_anchor, has_tag);
+        let (line, column) = line_and_column(self.text, start);
+        (start, line, column)
+    }
+
     fn push_node(&mut self, node: YamlNode, anchor: usize) {
         if anchor > 0 {
             self.anchors.insert(anchor, node.clone());
@@ -504,11 +515,9 @@ impl<'input, 'a> SpannedEventReceiver<'input> for TreeBuilder<'a> {
                     self.push_node(node, 0);
                 }
             }
-            Event::Scalar(val, style, anchor, _tag) => {
-                let mut start_byte = self.byte_at(span.start.index());
-                let mut end_byte = self.byte_at(span.end.index());
-                let mut line = span.start.line();
-                let mut column = span.start.col() + 1;
+            Event::Scalar(val, style, anchor, tag) => {
+                let (mut start_byte, mut line, mut column) = self.content_start(&span, anchor > 0, tag.is_some());
+                let mut end_byte = self.byte_at(span.end.index()).max(start_byte);
                 let style = ScalarStyle::from(style);
 
                 if matches!(style, ScalarStyle::Literal | ScalarStyle::Folded) {
@@ -516,19 +525,16 @@ impl<'input, 'a> SpannedEventReceiver<'input> for TreeBuilder<'a> {
                         adjust_block_scalar_span(self.text, start_byte, end_byte);
                 }
 
-                // saphyr-parser 0.0.6 emits Event::Scalar("~", Plain) for omitted/empty values.
-                // Preserve an explicit "~" in the source, and turn synthetic empty scalars into "".
-                let synthetic_empty = style == ScalarStyle::Plain
-                    && val.as_ref() == "~"
-                    && self.text.get(start_byte..end_byte) != Some("~");
+                // The parser places an omitted value where the next token starts, not after its key's colon.
+                let omitted = style == ScalarStyle::Plain && val.is_empty() && anchor == 0 && tag.is_none();
 
-                if synthetic_empty && self.stack.is_empty() {
+                if omitted && self.stack.is_empty() {
                     let node = YamlNode::empty_mapping();
                     self.documents.push((node, true));
                     return;
                 }
 
-                let (value, start_byte, end_byte) = if synthetic_empty {
+                let (value, start_byte, end_byte) = if omitted {
                     let pos = if let Some(Frame::Mapping {
                         pending_key: Some(key),
                         ..
@@ -557,15 +563,15 @@ impl<'input, 'a> SpannedEventReceiver<'input> for TreeBuilder<'a> {
                 };
                 self.push_node(node, anchor);
             }
-            Event::SequenceStart(anchor, _tag) => {
-                let start_byte = self.byte_at(span.start.index());
+            Event::SequenceStart(anchor, tag) => {
+                let (start_byte, line, column) = self.content_start(&span, anchor > 0, tag.is_some());
                 let flow = self.text.as_bytes().get(start_byte) == Some(&b'[');
                 self.stack.push(Frame::Sequence {
                     children: Vec::new(),
                     flow,
                     anchor,
-                    line: span.start.line(),
-                    column: span.start.col() + 1,
+                    line,
+                    column,
                     start_byte,
                 });
             }
@@ -599,8 +605,8 @@ impl<'input, 'a> SpannedEventReceiver<'input> for TreeBuilder<'a> {
                     self.push_node(node, anchor);
                 }
             }
-            Event::MappingStart(anchor, _tag) => {
-                let start_byte = self.byte_at(span.start.index());
+            Event::MappingStart(anchor, tag) => {
+                let (start_byte, line, column) = self.content_start(&span, anchor > 0, tag.is_some());
                 let flow = self.text.as_bytes().get(start_byte) == Some(&b'{');
                 self.stack.push(Frame::Mapping {
                     children: Vec::new(),
@@ -608,8 +614,8 @@ impl<'input, 'a> SpannedEventReceiver<'input> for TreeBuilder<'a> {
                     pending_key: None,
                     flow,
                     anchor,
-                    line: span.start.line(),
-                    column: span.start.col() + 1,
+                    line,
+                    column,
                     start_byte,
                 });
             }
@@ -1020,29 +1026,9 @@ pub fn line_start(text: &str, byte_idx: usize) -> usize {
 
 fn adjust_block_scalar_span(
     text: &str,
-    orig_start: usize,
+    start_byte: usize,
     orig_end: usize,
 ) -> (usize, usize, usize, usize) {
-    let start_byte = if matches!(text.as_bytes().get(orig_start), Some(b'|' | b'>')) {
-        orig_start
-    } else {
-        let mut cursor = line_start(text, orig_start);
-        let mut found = None;
-        while cursor > 0 {
-            let prev_nl = cursor - 1;
-            let prev_start = line_start(text, prev_nl);
-            let line_slice = text[prev_start..prev_nl].trim_end_matches('\r');
-            if !line_slice.trim().is_empty() {
-                if let Some(rel) = find_block_indicator_on_line(line_slice) {
-                    found = Some(prev_start + rel);
-                }
-                break;
-            }
-            cursor = prev_start;
-        }
-        found.unwrap_or(orig_start)
-    };
-
     let mut end_byte = orig_end.max(start_byte);
     if end_byte > start_byte {
         if let Some(rel_nl) = text[start_byte..end_byte].rfind('\n') {
@@ -1055,59 +1041,37 @@ fn adjust_block_scalar_span(
         }
     }
 
-    let line = text[..start_byte].bytes().filter(|&b| b == b'\n').count() + 1;
-    let ls = line_start(text, start_byte);
-    let column = text[ls..start_byte].chars().count() + 1;
+    let (line, column) = line_and_column(text, start_byte);
     (start_byte, end_byte, line, column)
 }
 
-fn find_block_indicator_on_line(line: &str) -> Option<usize> {
-    let bytes = line.as_bytes();
-    let mut in_single = false;
-    let mut in_double = false;
-    let mut escaped = false;
-    let mut code_end = line.len();
+fn line_and_column(text: &str, byte: usize) -> (usize, usize) {
+    let line = text[..byte].bytes().filter(|&b| b == b'\n').count() + 1;
+    let column = text[line_start(text, byte)..byte].chars().count() + 1;
+    (line, column)
+}
 
-    for (idx, &b) in bytes.iter().enumerate() {
-        if in_double {
-            if escaped {
-                escaped = false;
-            } else if b == b'\\' {
-                escaped = true;
-            } else if b == b'"' {
-                in_double = false;
+/// Skips a node's own anchor and tag, and the blanks and comments after them, but not those of its first child.
+fn skip_properties(text: &str, start: usize, mut anchor: bool, mut tag: bool) -> usize {
+    let mut at = start;
+    loop {
+        let rest = &text[at..];
+        at += match rest.as_bytes().first() {
+            Some(b' ' | b'\t' | b'\r' | b'\n') => 1,
+            Some(b'#') => rest.find('\n').unwrap_or(rest.len()),
+            Some(b'!') if tag => {
+                tag = false;
+                if rest.starts_with("!<") { rest.find('>').map_or(rest.len(), |end| end + 1) } else { word_length(rest) }
             }
-        } else if in_single {
-            if b == b'\'' {
-                in_single = false;
+            Some(b'&') if anchor => {
+                anchor = false;
+                word_length(rest)
             }
-        } else {
-            match b {
-                b'"' => in_double = true,
-                b'\'' => in_single = true,
-                b'#' if idx == 0 || bytes[idx - 1] == b' ' || bytes[idx - 1] == b'\t' => {
-                    code_end = idx;
-                    break;
-                }
-                _ => {}
-            }
-        }
+            _ => return at,
+        };
     }
+}
 
-    let mut pos = code_end;
-    while pos > 0 && matches!(bytes[pos - 1], b' ' | b'\t') {
-        pos -= 1;
-    }
-    for _ in 0..2 {
-        if pos > 0 && matches!(bytes[pos - 1], b'+' | b'-' | b'1'..=b'9') {
-            pos -= 1;
-        } else {
-            break;
-        }
-    }
-    if pos > 0 && matches!(bytes[pos - 1], b'|' | b'>') {
-        Some(pos - 1)
-    } else {
-        None
-    }
+fn word_length(text: &str) -> usize {
+    text.find(|c: char| c.is_whitespace() || matches!(c, ',' | '[' | ']' | '{' | '}')).unwrap_or(text.len())
 }
