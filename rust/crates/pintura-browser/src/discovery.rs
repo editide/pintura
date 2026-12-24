@@ -362,6 +362,7 @@ pub fn parse_devtools_ws_url(line: &str) -> Option<String> {
 
 pub fn looks_like_sandbox_error(stderr: &str) -> bool {
     stderr.contains("credentials.cc")
+        || stderr.contains("setuid_sandbox_host.cc")
         || stderr.contains("No usable sandbox")
         || stderr.contains("zygote")
         || stderr.contains("Operation not permitted")

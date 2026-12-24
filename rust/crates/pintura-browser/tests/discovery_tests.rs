@@ -198,5 +198,9 @@ fn parse_devtools_ws_url_and_sandbox_detection() {
     assert!(looks_like_sandbox_error(
         "FATAL:sandbox/linux/services/credentials.cc:131 Function not implemented (38)"
     ));
+    assert!(looks_like_sandbox_error(
+        "FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:172] The SUID sandbox helper binary was found, but is \
+         not configured correctly. Rather than run without sandboxing I'm aborting now."
+    ));
     assert!(!looks_like_sandbox_error("normal startup output"));
 }

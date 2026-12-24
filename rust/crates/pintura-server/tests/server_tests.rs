@@ -5,7 +5,9 @@ use std::path::Path;
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
-use common::{DeckFixture, RestorePermissions, Served, TWO_COMMENTS, git, git_commit};
+#[cfg(unix)]
+use common::RestorePermissions;
+use common::{DeckFixture, Served, TWO_COMMENTS, git, git_commit};
 use indexmap::IndexMap;
 use pintura_loader::{BookError, BookLine, BookReader, BookView};
 use pintura_server::PresentationStore;
