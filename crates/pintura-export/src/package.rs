@@ -24,8 +24,8 @@ pub fn resize(deck: &Path, size: [f64; 2]) -> Result<(), String> {
         loop {
             let event = match reader.read_event().map_err(|error| error.to_string())? {
                 Event::Eof => break,
-                Event::Empty(tag) if tag.local_name().as_ref() == b"sldSz" => Event::Empty(sized(&tag, size)?),
-                Event::Start(tag) if tag.local_name().as_ref() == b"sldSz" => Event::Start(sized(&tag, size)?),
+                Event::Empty(tag) if tag.local_name().as_ref() == "sldSz" => Event::Empty(sized(&tag, size)?),
+                Event::Start(tag) if tag.local_name().as_ref() == "sldSz" => Event::Start(sized(&tag, size)?),
                 event => event.into_owned(),
             };
             writer.write_event(event).map_err(|error| error.to_string())?;
@@ -43,7 +43,7 @@ fn sized(tag: &BytesStart, size: [f64; 2]) -> Result<BytesStart<'static>, String
     for attribute in tag.attributes() {
         let attribute = attribute.map_err(|error| error.to_string())?;
         // A type names a standard size, which this one may not be.
-        if !matches!(attribute.key.as_ref(), b"cx" | b"cy" | b"type") {
+        if !matches!(attribute.key.as_ref(), "cx" | "cy" | "type") {
             resized.push_attribute(attribute);
         }
     }
@@ -58,14 +58,14 @@ pub fn describe(deck: &Path, title: &str) -> Result<(), String> {
 
 fn described(xml: &str, title: &str) -> Result<Vec<u8>, String> {
     let now = Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
-    let mut created = None;
+    let mut created: Option<String> = None;
     let mut reader = NsReader::from_str(xml);
     reader.config_mut().expand_empty_elements = true;
     let mut writer = Writer::new(Vec::new());
     let mut depth = 0;
     let mut dropping = false;
     let mut in_created = false;
-    let mut declared: Vec<Vec<u8>> = Vec::new();
+    let mut declared: Vec<String> = Vec::new();
     loop {
         let (namespace, event) = reader.read_resolved_event().map_err(|error| error.to_string())?;
         match &event {
@@ -73,20 +73,24 @@ fn described(xml: &str, title: &str) -> Result<Vec<u8>, String> {
             Event::Start(tag) => {
                 depth += 1;
                 if depth == 1 {
-                    declared = tag.attributes().flatten().map(|attribute| attribute.key.as_ref().to_vec()).collect();
+                    declared = tag.attributes().flatten().map(|attribute| attribute.key.as_ref().to_string()).collect();
                 }
                 if depth == 2 {
-                    let within = |uri: &str| namespace == ResolveResult::Bound(Namespace(uri.as_bytes()));
+                    let within = |uri: &str| namespace == ResolveResult::Bound(Namespace(uri));
                     let name = tag.local_name();
-                    in_created = within(TERMS) && name.as_ref() == b"created";
+                    in_created = within(TERMS) && name.as_ref() == "created";
                     dropping = in_created
-                        || within(TERMS) && name.as_ref() == b"modified"
-                        || within(DC) && matches!(name.as_ref(), b"title" | b"creator")
-                        || within(CORE) && name.as_ref() == b"lastModifiedBy";
+                        || within(TERMS) && name.as_ref() == "modified"
+                        || within(DC) && matches!(name.as_ref(), "title" | "creator")
+                        || within(CORE) && name.as_ref() == "lastModifiedBy";
                 }
             }
             Event::Text(text) if in_created => {
-                created = Some(text.unescape().map_err(|error| error.to_string())?.into_owned());
+                created.get_or_insert_default().push_str(text);
+            }
+            Event::GeneralRef(reference) if in_created => {
+                let character = reference.resolve_char_ref().map_err(|error| error.to_string())?;
+                created.get_or_insert_default().extend(character);
             }
             Event::End(_) => {
                 depth -= 1;
@@ -112,7 +116,7 @@ fn described(xml: &str, title: &str) -> Result<Vec<u8>, String> {
 
 fn write_property(
     writer: &mut Writer<Vec<u8>>,
-    declared: &[Vec<u8>],
+    declared: &[String],
     name: &str,
     value: &str,
 ) -> Result<(), String> {
@@ -121,7 +125,7 @@ fn write_property(
     let needed: &[(&str, &str)] =
         if dated { &[("xmlns:dcterms", TERMS), ("xmlns:xsi", XSI)] } else { &[("xmlns:dc", DC)] };
     for (prefix, uri) in needed {
-        if !declared.iter().any(|name| name == prefix.as_bytes()) {
+        if !declared.iter().any(|name| name == prefix) {
             tag.push_attribute((*prefix, *uri));
         }
     }
@@ -143,7 +147,7 @@ fn rewrite(deck: &Path, entry: &str, change: impl Fn(&str) -> Result<Vec<u8>, St
     let mut found = false;
     for index in 0..package.len() {
         let mut source = package.by_index(index).map_err(|error| failed(&error))?;
-        if source.name() != entry {
+        if source.name().ok().as_deref() != Some(entry) {
             written.raw_copy_file(source).map_err(|error| failed(&error))?;
             continue;
         }

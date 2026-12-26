@@ -9,7 +9,7 @@ serde_json = { version = "1.0.157", features = ["preserve_order", "float_roundtr
 thiserror = "2.0.21"
 indexmap = { version = "2.15.0", features = ["serde"] }
 regex = "1.13.2"
-quick-xml = "0.37.5"
+quick-xml = "0.43.0"
 sha2 = "0.10.9"
 chrono = { version = "0.4.46", default-features = false, features = ["std", "clock"] }
 axum = "0.8.9"
@@ -29,7 +29,7 @@ image = { version = "0.25.10", default-features = false, features = ["png", "jpe
 webp = { version = "0.3.1", default-features = false }
 moxcms = "0.9.3"
 base64 = "0.23.1"
-zip = { version = "2.6.1", default-features = false, features = ["deflate-flate2", "flate2"] }
+zip = { version = "9.0.5", default-features = false, features = ["deflate-flate2"] }
 icu_normalizer = { version = "2.4.0", default-features = false, features = ["compiled_data"] }
 ureq = { version = "3.6.0", default-features = false, features = ["rustls", "platform-verifier"] }
 rpassword = "7.5.5"

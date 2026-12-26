@@ -1,5 +1,6 @@
-use quick_xml::events::{BytesCData, BytesStart, BytesText, Event};
-use quick_xml::{Reader, Writer};
+use quick_xml::escape::resolve_predefined_entity;
+use quick_xml::events::{BytesCData, BytesRef, BytesStart, BytesText, Event};
+use quick_xml::{Reader, Writer, XmlVersion};
 use regex::Regex;
 use std::collections::HashSet;
 use std::io::Cursor;
@@ -24,11 +25,32 @@ pub fn recolor(svg: &str, hex: &str) -> Result<String, String> {
     let mut writer = Writer::new(Cursor::new(Vec::new()));
     let mut is_root = true;
     let mut style_depth = 0usize;
+    let mut css = String::new();
 
     loop {
-        match reader.read_event() {
+        let event = reader.read_event();
+        if style_depth > 0 {
+            match &event {
+                Ok(Event::Text(t)) => {
+                    css.push_str(&t.xml10_content());
+                    continue;
+                }
+                Ok(Event::GeneralRef(r)) => {
+                    css.push_str(&referenced(r)?);
+                    continue;
+                }
+                _ if !css.is_empty() => {
+                    writer
+                        .write_event(Event::Text(BytesText::new(&declarations(&css, hex))))
+                        .map_err(|err| err.to_string())?;
+                    css.clear();
+                }
+                _ => {}
+            }
+        }
+        match event {
             Ok(Event::Start(e)) => {
-                let local = local_name_str(e.local_name().as_ref());
+                let local = e.local_name().as_ref().to_string();
                 let is_style_el = local == "style";
                 let updated = rewrite_start(e, hex, is_root);
                 is_root = false;
@@ -47,7 +69,7 @@ pub fn recolor(svg: &str, hex: &str) -> Result<String, String> {
                     .map_err(|err| err.to_string())?;
             }
             Ok(Event::End(e)) => {
-                let local = local_name_str(e.local_name().as_ref());
+                let local = e.local_name().as_ref().to_string();
                 if local == "style" && style_depth > 0 {
                     style_depth -= 1;
                 }
@@ -55,23 +77,9 @@ pub fn recolor(svg: &str, hex: &str) -> Result<String, String> {
                     .write_event(Event::End(e))
                     .map_err(|err| err.to_string())?;
             }
-            Ok(Event::Text(t)) => {
-                if style_depth > 0 {
-                    let raw = t.unescape().map_err(|err| err.to_string())?;
-                    let replaced = declarations(&raw, hex);
-                    writer
-                        .write_event(Event::Text(BytesText::new(&replaced)))
-                        .map_err(|err| err.to_string())?;
-                } else {
-                    writer
-                        .write_event(Event::Text(t))
-                        .map_err(|err| err.to_string())?;
-                }
-            }
             Ok(Event::CData(c)) => {
                 if style_depth > 0 {
-                    let raw = std::str::from_utf8(c.as_ref()).map_err(|err| err.to_string())?;
-                    let replaced = declarations(raw, hex);
+                    let replaced = declarations(c.as_ref(), hex);
                     writer
                         .write_event(Event::CData(BytesCData::new(replaced)))
                         .map_err(|err| err.to_string())?;
@@ -104,36 +112,45 @@ pub fn paints(svg: &str) -> Result<usize, String> {
     let mut reader = Reader::from_str(svg);
     let mut seen: HashSet<String> = HashSet::new();
     let mut style_depth = 0usize;
+    let mut css = String::new();
 
     loop {
-        match reader.read_event() {
+        let event = reader.read_event();
+        if style_depth > 0 {
+            match &event {
+                Ok(Event::Text(t)) => {
+                    css.push_str(&t.xml10_content());
+                    continue;
+                }
+                Ok(Event::GeneralRef(r)) => {
+                    css.push_str(&referenced(r)?);
+                    continue;
+                }
+                _ => {
+                    collect_css_paints(&css, &mut seen);
+                    css.clear();
+                }
+            }
+        }
+        match event {
             Ok(Event::Start(e)) => {
-                let local = local_name_str(e.local_name().as_ref());
+                let local = e.local_name().as_ref().to_string();
                 collect_element_paints(&e, &local, &mut seen);
                 if local == "style" {
                     style_depth += 1;
                 }
             }
             Ok(Event::Empty(e)) => {
-                let local = local_name_str(e.local_name().as_ref());
+                let local = e.local_name().as_ref().to_string();
                 collect_element_paints(&e, &local, &mut seen);
             }
             Ok(Event::End(e)) => {
-                let local = local_name_str(e.local_name().as_ref());
+                let local = e.local_name().as_ref().to_string();
                 if local == "style" && style_depth > 0 {
                     style_depth -= 1;
                 }
             }
-            Ok(Event::Text(t)) if style_depth > 0 => {
-                if let Ok(css) = t.unescape() {
-                    collect_css_paints(&css, &mut seen);
-                }
-            }
-            Ok(Event::CData(c)) if style_depth > 0 => {
-                if let Ok(css) = std::str::from_utf8(c.as_ref()) {
-                    collect_css_paints(css, &mut seen);
-                }
-            }
+            Ok(Event::CData(c)) if style_depth > 0 => collect_css_paints(c.as_ref(), &mut seen),
             Ok(Event::Eof) => break,
             Ok(_) => {}
             Err(err) => return Err(err.to_string()),
@@ -159,7 +176,7 @@ pub fn malformed(svg: &str) -> Option<String> {
                         Ok(a) => a,
                         Err(err) => return Some(err.to_string()),
                     };
-                    if let Err(err) = attr.unescape_value() {
+                    if let Err(err) = attr.normalized_value(XmlVersion::Implicit1_0) {
                         return Some(err.to_string());
                     }
                 }
@@ -175,7 +192,7 @@ pub fn malformed(svg: &str) -> Option<String> {
                         Ok(a) => a,
                         Err(err) => return Some(err.to_string()),
                     };
-                    if let Err(err) = attr.unescape_value() {
+                    if let Err(err) = attr.normalized_value(XmlVersion::Implicit1_0) {
                         return Some(err.to_string());
                     }
                 }
@@ -188,11 +205,15 @@ pub fn malformed(svg: &str) -> Option<String> {
                 depth -= 1;
             }
             Ok(Event::Text(t)) => {
-                let s = match t.unescape() {
-                    Ok(s) => s,
-                    Err(err) => return Some(err.to_string()),
-                };
-                if depth == 0 && !s.trim().is_empty() {
+                if depth == 0 && !t.trim().is_empty() {
+                    return Some("unexpected text outside root element".to_string());
+                }
+            }
+            Ok(Event::GeneralRef(r)) => {
+                if let Err(err) = referenced(&r) {
+                    return Some(err);
+                }
+                if depth == 0 {
                     return Some("unexpected text outside root element".to_string());
                 }
             }
@@ -211,13 +232,20 @@ pub fn malformed(svg: &str) -> Option<String> {
     }
 }
 
-fn local_name_str(bytes: &[u8]) -> String {
-    String::from_utf8_lossy(bytes).into_owned()
+/// The text a reference stands for, which the reader gives apart from the text around it.
+fn referenced(reference: &BytesRef) -> Result<String, String> {
+    if let Some(character) = reference.resolve_char_ref().map_err(|err| err.to_string())? {
+        return Ok(character.to_string());
+    }
+    let name: &str = reference.as_ref();
+    resolve_predefined_entity(name)
+        .map(str::to_string)
+        .ok_or_else(|| format!("undeclared entity `{name}`"))
 }
 
 fn rewrite_start<'a>(e: BytesStart<'a>, hex: &str, is_root: bool) -> BytesStart<'static> {
-    let tag_name = String::from_utf8_lossy(e.name().as_ref()).into_owned();
-    let local = local_name_str(e.local_name().as_ref());
+    let tag_name = e.name().as_ref().to_string();
+    let local = e.local_name().as_ref().to_string();
     let is_animate = local.starts_with("animate");
 
     let mut attrs: Vec<(String, String)> = Vec::new();
@@ -226,12 +254,12 @@ fn rewrite_start<'a>(e: BytesStart<'a>, hex: &str, is_root: bool) -> BytesStart<
     let mut has_color_attr = false;
 
     for attr in e.attributes().flatten() {
-        let full_key = String::from_utf8_lossy(attr.key.as_ref()).into_owned();
-        let attr_local = String::from_utf8_lossy(attr.key.local_name().as_ref()).into_owned();
+        let full_key = attr.key.as_ref().to_string();
+        let attr_local = attr.key.local_name().as_ref().to_string();
         let mut val = attr
-            .unescape_value()
+            .normalized_value(XmlVersion::Implicit1_0)
             .map(|v| v.into_owned())
-            .unwrap_or_else(|_| String::from_utf8_lossy(&attr.value).into_owned());
+            .unwrap_or_else(|_| attr.value.to_string());
 
         if attr_local == "fill" {
             has_fill_attr = true;
@@ -277,11 +305,11 @@ fn collect_element_paints(e: &BytesStart<'_>, element_local: &str, seen: &mut Ha
     let is_animate = element_local.starts_with("animate");
     for attr in e.attributes().flatten() {
         let local_name = attr.key.local_name();
-        let attr_local = String::from_utf8_lossy(local_name.as_ref());
-        let Ok(val) = attr.unescape_value() else {
+        let attr_local: &str = local_name.as_ref();
+        let Ok(val) = attr.normalized_value(XmlVersion::Implicit1_0) else {
             continue;
         };
-        if !is_animate && PAINT_KEYS.contains(&attr_local.as_ref()) {
+        if !is_animate && PAINT_KEYS.contains(&attr_local) {
             let norm = val.trim().to_ascii_lowercase();
             if painted(&norm) && !norm.starts_with("url(") {
                 seen.insert(norm);

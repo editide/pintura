@@ -109,7 +109,7 @@ pub mod power_point {
         let mut made = 0;
         for index in 0..source.len() {
             let mut entry = source.by_index(index).expect("a part");
-            let name = entry.name().to_string();
+            let name = entry.name().expect("a name").into_owned();
             let Some((_, change)) = changes.iter().find(|(part, _)| *part == name) else {
                 target.raw_copy_file(entry).expect("copy a part");
                 continue;
