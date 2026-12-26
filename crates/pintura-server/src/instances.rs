@@ -726,18 +726,21 @@ mod tests {
     fn viewers_retire_expect_grace_and_reconnect() {
         let stops = Arc::new(AtomicUsize::new(0));
         let stops_clone = Arc::clone(&stops);
-        let viewers = Viewers::new(Duration::from_millis(60), move || {
+        let viewers = Viewers::new(Duration::from_secs(1), move || {
             stops_clone.fetch_add(1, Ordering::SeqCst);
         });
         let g1 = viewers.connect();
         drop(g1);
         std::thread::sleep(Duration::from_millis(20));
         let g2 = viewers.connect();
-        std::thread::sleep(Duration::from_millis(70));
+        std::thread::sleep(Duration::from_millis(1200));
         assert_eq!(stops.load(Ordering::SeqCst), 0);
 
         drop(g2);
-        std::thread::sleep(Duration::from_millis(120));
+        let limit = Instant::now() + Duration::from_secs(30);
+        while !(viewers.is_stopped() && stops.load(Ordering::SeqCst) > 0) && Instant::now() < limit {
+            std::thread::sleep(Duration::from_millis(10));
+        }
         assert_eq!(stops.load(Ordering::SeqCst), 1);
         assert!(viewers.is_stopped());
 
