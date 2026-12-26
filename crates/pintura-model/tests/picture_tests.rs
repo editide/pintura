@@ -142,3 +142,13 @@ fn content_types_and_intrinsic_sizes_read_headers() {
     assert_eq!(pictures::intrinsic(&webp_path, None), Some([120.0, 90.0]));
     let _ = std::fs::remove_dir_all(webp_path.parent().unwrap());
 }
+
+#[test]
+fn a_stylesheet_split_by_references_is_read_as_one() {
+    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg"><style>.a { fill: &#35;ff0000; font-family: &quot;A&quot;; stroke: #00&#102;f00 }</style><text>a &amp; b</text></svg>"#;
+
+    assert_eq!(svg_paint::paints(svg), Ok(2));
+    let recolored = svg_paint::recolor(svg, "#123456").unwrap();
+    assert!(recolored.contains("fill: #123456; font-family: &quot;A&quot;; stroke: #123456 }</style>"), "{recolored}");
+    assert!(recolored.contains("<text>a &amp; b</text>"), "{recolored}");
+}

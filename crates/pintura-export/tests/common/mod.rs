@@ -127,7 +127,7 @@ pub fn entries(package: &Path) -> IndexMap<String, Vec<u8>> {
             let mut entry = archive.by_index(index).unwrap();
             let mut bytes = Vec::new();
             entry.read_to_end(&mut bytes).unwrap();
-            (entry.name().to_string(), bytes)
+            (entry.name().unwrap().into_owned(), bytes)
         })
         .collect()
 }

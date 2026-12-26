@@ -12,6 +12,7 @@ use pintura_export::Workarounds;
 use pintura_export::tools::hex;
 use pintura_export::vocabulary::DEFAULT_SECTION;
 use pintura_model::files::decode_utf8_text;
+use quick_xml::XmlVersion;
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::name::{Namespace, ResolveResult};
 use quick_xml::reader::NsReader;
@@ -189,8 +190,9 @@ impl Package {
             .zip
             .borrow()
             .file_names()
+            .flatten()
             .filter(|part| part.starts_with("ppt/slideLayouts/") && part.ends_with(".xml") && !part.contains("/_rels/"))
-            .map(str::to_string)
+            .map(|part| part.into_owned())
             .collect();
         let mut layouts = HashMap::new();
         for part in parts {
@@ -397,25 +399,21 @@ impl Document {
 
 impl Element {
     fn read(reader: &NsReader<&[u8]>, start: &BytesStart, parent: Option<usize>) -> Result<Self, String> {
-        let (namespace, name) = reader.resolve_element(start.name());
+        let (namespace, name) = reader.resolver().resolve_element(start.name());
         let mut attributes = Vec::new();
         for attribute in start.attributes() {
             let attribute = attribute.map_err(|error| error.to_string())?;
-            let (space, key) = reader.resolve_attribute(attribute.key);
-            let value = attribute.unescape_value().map_err(|error| error.to_string())?.into_owned();
-            attributes.push((bound(space), utf8(key.as_ref()), value));
+            let (space, key) = reader.resolver().resolve_attribute(attribute.key);
+            let value = attribute.normalized_value(XmlVersion::Implicit1_0).map_err(|error| error.to_string())?;
+            attributes.push((bound(space), key.as_ref().to_string(), value.into_owned()));
         }
-        Ok(Self { parent, end: 0, namespace: bound(namespace), name: utf8(name.as_ref()), attributes })
+        Ok(Self { parent, end: 0, namespace: bound(namespace), name: name.as_ref().to_string(), attributes })
     }
 }
 
 fn bound(namespace: ResolveResult) -> Option<String> {
     match namespace {
-        ResolveResult::Bound(Namespace(name)) => Some(utf8(name)),
+        ResolveResult::Bound(Namespace(name)) => Some(name.to_string()),
         _ => None,
     }
-}
-
-fn utf8(bytes: &[u8]) -> String {
-    String::from_utf8_lossy(bytes).into_owned()
 }
